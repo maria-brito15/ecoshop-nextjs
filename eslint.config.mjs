@@ -15,6 +15,7 @@ const config = [
       "node_modules/**",
       "next-env.d.ts",
       "public/**",
+      "web/**",
       "prisma/migrations/**",
     ],
   },

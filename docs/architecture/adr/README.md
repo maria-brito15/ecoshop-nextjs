@@ -28,3 +28,4 @@
 | [ADR-0021](0021-short-access-token-revocable-refresh.md) | Session with a short access token (JWT, 15 min) and an opaque, revocable refresh token in Redis | Accepted | supersedes ADR-0007 |
 | [ADR-0022](0022-english-as-the-single-project-language.md) | English as the single language of code, comments, messages and documentation | Superseded | superseded by ADR-0023 |
 | [ADR-0023](0023-english-wire-and-data-contract.md) | English wire and data contract, with the migrations restarted from zero | Accepted | supersedes ADR-0022 |
+| [ADR-0024](0024-astro-frontend-with-next-as-internal-api.md) | Astro frontend as the public server, with Next.js as the internal API | Accepted |  |
