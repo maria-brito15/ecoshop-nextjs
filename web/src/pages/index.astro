@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
+import Page from "../islands/HomePage";
 export const prerender = true;
 ---
 
-<Base><main><h1>EcoShop</h1></main></Base>
+<Base><Page client:load  /></Base>

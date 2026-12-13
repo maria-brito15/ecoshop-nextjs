@@ -1,18 +1,37 @@
 ---
+// Shared layout (spec 017): the old app/layout.tsx, with Header and FloatingChat as islands.
 import "../styles.css";
+import Header from "../islands/Header";
+import FloatingChat from "../islands/FloatingChat";
+
 interface Props {
   title?: string;
 }
-const { title = "EcoShop" } = Astro.props;
+const defaultTitle = "EcoShop — Your choice makes a difference";
+const { title } = Astro.props;
+const fullTitle = title ? `${title} | EcoShop` : defaultTitle;
+const description = "Discover sustainable products that care for you and the planet.";
 ---
 
-<html lang="en">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content="EcoShop" />
+    <meta property="og:description" content="Sustainable products for a better future." />
+    <meta property="og:type" content="website" />
+    <noscript>
+      <style>
+        /* Without JS no animation runs: keep animated content visible (REQ-CONT-06). */
+        .animate-on-scroll, [data-reveal] { opacity: 1 !important; transform: none !important; }
+      </style>
+    </noscript>
   </head>
-  <body>
+  <body class="antialiased">
+    <Header client:load />
     <slot />
+    <FloatingChat client:load />
   </body>
 </html>

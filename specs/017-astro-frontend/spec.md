@@ -12,6 +12,8 @@ The UI is ten Next.js pages that are all `"use client"` and fetch their data fro
 
 ## Decisions already taken by the owner (2026-12-13)
 
+- **Animations (added after G2, owner request):** use `motion` (the Framer Motion library) for entrance and open/close animations, honoring reduced motion (REQ-CONT-07).
+
 - **Scope:** frontend only. Next.js stays as the API and data backend (route handlers, `services/`, Prisma, Redis, jose).
 - **Interactivity:** React 19 islands, reusing the current components where possible.
 
@@ -19,7 +21,7 @@ The UI is ten Next.js pages that are all `"use client"` and fetch their data fro
 
 - Any change to API paths, JSON keys, status codes, error messages or the database (the wire contract of spec 016 stays as is).
 - Porting API routes, `services/` or Prisma to Astro.
-- New features, new screens, i18n, a visual redesign.
+- New features, new screens, i18n, a visual redesign. (Exception added by the owner on 2026-12-13: motion animations, REQ-CONT-07.)
 - Changing the session model (ADR-0021).
 
 ## Current behavior (fact, with file evidence)
@@ -40,6 +42,7 @@ The UI is ten Next.js pages that are all `"use client"` and fetch their data fro
 | REQ-AUTZ-09 | When a request for a protected page has no valid access token, the Astro server shall, if a `refresh` cookie is present, redirect to `/api/auth/refresh?next=<path+query>`; otherwise redirect to `/sign-in?next=<path>`. When the session is valid but not ADMIN on an admin page, it shall redirect to `/`. This runs before rendering. | Anonymous `GET /profile`, `/ai-scan`, `/dashboard` → 302 to `/sign-in?next=…`; with only a refresh cookie → 302 to `/api/auth/refresh?next=…`; CUSTOMER `GET /dashboard` → 302 to `/`; ADMIN → 200. Rules come from one shared source (`config/protected-routes.ts`), not a copy. | New (moves page protection of REQ-AUTZ-08) |
 | REQ-CONT-06 | The home, about and education pages shall be rendered to HTML on the server with no client JS except the islands they need. | The HTML response of each contains the page text; the page works with JS disabled apart from Header and FloatingChat. | New |
 | REQ-CAT-11 | The product list and detail pages shall keep today's behavior (filter by brand, price sort, gallery, linked certificates, impact metrics). | Existing CAT, PROD and MIDIA acceptance criteria hold when checked against the Astro UI. | Changes (UI layer only) |
+| REQ-CONT-07 | Where an element scrolls into view, opens or appears (scroll-in sections, product cards, chat panel), the UI shall animate it with `motion`; when the user's OS asks for reduced motion, the UI shall show the end state without animation; without JS, the content shall stay visible. | Playwright: scroll-in elements reach opacity 1 and the `visible` class; product cards animate to opacity 1; chat panel opens and closes; with `reducedMotion: reduce` every element is visible at once; with JS disabled no animated element has opacity below 1. | New (owner request, 2026-12-13) |
 | REQ-OPS-27 | The build, Docker image and compose files shall produce and run both apps (Astro frontend and Next API). | `docker compose up` brings the stack up; the health check passes; CI builds both. | New |
 | REQ-OPS-29 | The Playwright suite in `web/` shall cover the REQ-AUTZ-09 redirects and one smoke test per page. | `npm run test:e2e --prefix web` passes against the local stack; each test title carries its REQ ID. | New |
 | REQ-OPS-28 | The suite of API integration tests shall pass unchanged. | `npm run test:quiet` is green with no edit to existing tests. | New |

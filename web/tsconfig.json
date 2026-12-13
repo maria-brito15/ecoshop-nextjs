@@ -5,6 +5,12 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react",
-    "paths": { "@shared/*": ["../*"] }
+    "paths": {
+      "@shared/*": ["../*"],
+      "@/*": ["../*"],
+      "next/link": ["./src/shims/next-link.tsx"],
+      "next/navigation": ["./src/shims/next-navigation.ts"],
+      "next/image": ["./src/shims/next-image.tsx"]
+    }
   }
 }

@@ -16,6 +16,12 @@ export default defineConfig({
       alias: {
         // Shared, framework-free modules of the API project (route rules, pure JWT verify).
         "@shared": fileURLToPath(new URL("../", import.meta.url)),
+        // The islands keep the API project's imports: "@/" is the repo root (hooks, types),
+        // and next/* resolve to small stand-ins (src/shims).
+        "@/": fileURLToPath(new URL("../", import.meta.url)),
+        "next/link": fileURLToPath(new URL("./src/shims/next-link.tsx", import.meta.url)),
+        "next/navigation": fileURLToPath(new URL("./src/shims/next-navigation.ts", import.meta.url)),
+        "next/image": fileURLToPath(new URL("./src/shims/next-image.tsx", import.meta.url)),
       },
     },
   },

@@ -13,7 +13,9 @@ A new Astro app in `web/` (`output: "server"`, `@astrojs/node` standalone, `@ast
 - **Guard logic** mirrors `middleware.ts` exactly (no token → refresh redirect if `refresh` cookie, else `/sign-in?next=`; admin rule with non-ADMIN → `/`).
 - **Next side:** `middleware.ts` keeps the API rules (`/api/users/`, `/api/admin`); its page rules become redundant but stay as defense in depth until the owner decides otherwise (not removed in this change).
 - **Build/delivery:** new `web` stage in the `Dockerfile` and a `web` service in the compose files; `app` stops publishing a port. CI builds and checks both.
-- **Tests:** Playwright in `web/` with a `webServer` that starts the stack against the test database.
+- **Tests:** Playwright in `web/` with a `webServer` that builds and starts Next (`next start -p 3001`; `next dev` compiles routes on first hit and made timings flaky) and the built Astro server. Needs a migrated and seeded database (`SEED_USER_PASSWORD`).
+- **How the port was done:** the page and component files were copied to `web/src/islands/` almost verbatim. Vite aliases map `next/link`, `next/navigation` and `next/image` to small shims in `web/src/shims/`, and `@/` to the repo root, so the islands keep using the shared `lib/hooks` and `types`. Hand edits: `ProductPage` takes `id` as a prop instead of `use(params)`; the one `styled-jsx` block moved to `styles.css`; fonts come from `@fontsource` instead of `next/font`.
+- **Animations (REQ-CONT-07, owner request after G2):** `motion` drives the scroll-in of `.animate-on-scroll` elements (one shared hook replaces three local IntersectionObserver hooks), the product card entrance and the chat panel open/close (`AnimatePresence`). `MotionGlobalConfig.skipAnimations` is set when the OS asks for reduced motion; a `<noscript>` style keeps animated content visible without JS.
 
 ## Constitution Check
 | Article | Applies? | Met? | Note |
@@ -24,7 +26,7 @@ A new Astro app in `web/` (`output: "server"`, `@astrojs/node` standalone, `@ast
 | V Layers | yes | yes | Pages still call the API, not the database |
 | VI Validation/types | yes | yes | TS strict in `web/`; no new inputs |
 | VII Errors | yes | yes | API `error` message still shown; proxy returns 502 with `{ error }` if Next is down |
-| VIII External dependencies | yes | yes | New deps: `astro`, `@astrojs/node`, `@astrojs/react`, `@playwright/test` (pinned by lockfile); proxy has a timeout |
+| VIII External dependencies | yes | yes | New deps: `astro`, `@astrojs/node`, `@astrojs/react`, `motion`, `@fontsource/*`, `@playwright/test`, `jose` (pinned by lockfile); proxy has a timeout |
 | IX Cache | no | — | |
 | X Data/schema | no | — | |
 | XI No invented data | yes | yes | Copy is moved verbatim |
