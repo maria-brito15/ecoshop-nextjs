@@ -21,7 +21,7 @@
  * - JWT_SECRET: secret key used to sign tokens (minimum 32 characters)
  */
 
-import { SignJWT, jwtVerify, type JWTPayload } from "jose";
+import { SignJWT, type JWTPayload } from "jose";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
@@ -31,31 +31,13 @@ import {
   ACCESS_TOKEN_SECONDS,
   REFRESH_TOKEN_SECONDS,
 } from "./constants";
+import { getSecret, verifyAccessToken } from "./verify";
 import type {
   JwtPayload,
   TokenIssuer,
   TokenVerifier,
   SessionReader,
 } from "@/types/auth";
-
-/**
- * Reads the secret key from the environment and converts it to a Uint8Array.
- *
- * Format expected by the jose library:
- * - TextEncoder().encode() converts a string to UTF-8 bytes
- *
- * @returns Secret key as a Uint8Array
- * @throws Error if JWT_SECRET is not configured
- */
-function getSecret(): Uint8Array {
-  const JWT_SECRET = process.env.JWT_SECRET;
-  if (!JWT_SECRET) {
-    throw new Error(
-      "[lib/auth] JWT_SECRET is not set. Configure the environment variable.",
-    );
-  }
-  return new TextEncoder().encode(JWT_SECRET);
-}
 
 /**
  * JWT service implementing the three authentication interfaces.
@@ -103,19 +85,8 @@ export class JwtService
    * @returns Decoded payload, or null if invalid
    */
   async verify(token: string): Promise<JwtPayload | null> {
-    try {
-      const { payload } = await jwtVerify(token, getSecret());
-      const typedPayload = payload as unknown as JwtPayload;
-
-      // Additional validation: required fields must exist
-      if (typedPayload.id && typedPayload.email && typedPayload.type) {
-        return typedPayload;
-      }
-      return null;
-    } catch {
-      // Any error (invalid signature, expired token, malformed)
-      return null;
-    }
+    // Single rule shared with the Astro page guard (lib/auth/verify.ts, ADR-0024)
+    return verifyAccessToken(token);
   }
 
   /**
