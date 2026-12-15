@@ -1,66 +1,123 @@
-# 🌿 EcoShop
+# EcoShop
 
-A showcase (catalog) of sustainable products with an AI material scanner. Full-stack portfolio project: Next.js 15, TypeScript, PostgreSQL, Redis, Docker, Azure Custom Vision and Google Gemini.
+**Português** · [English](README.en.md)
 
-> **Scope:** EcoShop is a catalog. There is no cart, order or payment.
-> **Status:** under development, not in production. What is implemented and what is missing is in [`docs/capabilities/README.md`](docs/capabilities/README.md) (written in Portuguese).
+Catálogo de produtos sustentáveis com um identificador de materiais por IA. É uma vitrine: não há carrinho, pedidos nem pagamento.
 
-## What it does
+![Next.js 15](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-FF4438?logo=redis&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Gemini API](https://img.shields.io/badge/Gemini_API-8E75B2?logo=googlegemini&logoColor=white)
 
-- Catalog with search, category filter and product detail (including certifications).
-- Sign-up and sign-in (JWT in an httpOnly cookie, `SameSite=lax`), user profile.
-- ADMIN panel for products, categories, brands and certificates.
-- **EcoScan:** upload a photo, identify the material (Azure Custom Vision) and explain its sustainability (Gemini).
-- Sustainability chat API (no UI yet).
+> **Status:** em desenvolvimento, fora de produção. O que já existe e o que falta está em [`docs/capabilities/`](docs/capabilities/README.md).
 
-## Run
+<img src="prints/home.png" alt="Página inicial do EcoShop" width="420" />
 
-Requirements: Node 22 (`.nvmrc`), Docker.
+## Funcionalidades
+
+- Catálogo com busca, filtro por categoria e página de cada produto, com certificações
+- Cadastro, login e perfil de usuário
+- Painel administrativo de produtos, categorias, marcas e certificados
+- EcoScan: identifica o material de uma foto e explica a sustentabilidade dele
+- API de conversa sobre sustentabilidade, ainda sem interface
+
+## Tecnologias
+
+| Camada | Escolha |
+|---|---|
+| Framework | Next.js 15 (App Router) e React 19 |
+| Linguagem | TypeScript |
+| Estilos | Tailwind CSS |
+| Banco de dados | PostgreSQL 16 com Prisma 7 |
+| Cache | Redis 7 |
+| IA | Azure Custom Vision e Google Gemini |
+| Login e validação | JWT (jose) em cookie `httpOnly` e Zod |
+| Infraestrutura | Docker Compose e GitHub Actions |
+
+## Como executar
+
+É preciso ter Docker e, para rodar sem containers, Node.js 22.
 
 ```bash
-cp .env.example .env        # fill in the REQUIRED variables (below) and, for AI, GEMINI_KEY and AZURE_VISION_*
-docker compose up --build   # app at http://localhost:3000 · GET /api/health
+git clone https://github.com/maria-brito15/ecoshop-nextjs.git
+cd ecoshop-nextjs
+cp .env.example .env
+docker compose up --build   # http://localhost:3000
 ```
 
-No secret has a default value: without `JWT_SECRET`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `ADMIN_PASSWORD` (12+ characters) and `SEED_USER_PASSWORD` (12+ characters), `docker compose up` fails naming the missing variable. `.env.example` explains how to generate each value. In development Compose also loads `docker-compose.override.yml`, which publishes Postgres and Redis on `127.0.0.1` and runs the demo seed; the ADMIN is created by `prisma/seed-admin.ts`.
+Preencha o `.env` antes de iniciar. Estas variáveis são obrigatórias, e o Docker Compose avisa se alguma faltar:
 
-Without Docker: start Postgres 16 and Redis 7, export `DATABASE_URL` and `REDIS_URL` (templates in `.env.example`), then run `npm ci && npx prisma migrate deploy && npm run dev`. To create the ADMIN outside Docker, with `ADMIN_PASSWORD` set in `.env` (or `.env.local`):
+| Variável | Observação |
+|---|---|
+| `JWT_SECRET` | Segredo das sessões |
+| `POSTGRES_PASSWORD`, `REDIS_PASSWORD` | Senhas dos serviços |
+| `ADMIN_PASSWORD`, `SEED_USER_PASSWORD` | Pelo menos 12 caracteres |
+| `GEMINI_KEY`, `AZURE_VISION_*` | Só para os recursos de IA |
+
+O `.env.example` explica como gerar cada valor. Em desenvolvimento, o Compose também cadastra dados de demonstração.
+
+**Sem Docker:** inicie o PostgreSQL 16 e o Redis 7, defina `DATABASE_URL` e `REDIS_URL` e rode:
 
 ```bash
-npx tsx prisma/seed-admin.ts
+npm ci
+npx prisma migrate deploy
+npx tsx prisma/seed-admin.ts   # cria o administrador
+npm run dev
 ```
 
-> `npm run seed:admin` **does not work**: the `seed` and `seed:admin` scripts sit under the `"prisma"` key of `package.json`, not under `"scripts"`.
+O comando `npm run seed:admin` não funciona, pois está no lugar errado do `package.json`. Mais detalhes em [`docs/guides/run-and-test.md`](docs/guides/run-and-test.md).
 
-See [`docs/guides/run-and-test.md`](docs/guides/run-and-test.md).
+## Estrutura do projeto
 
-## Verify
+```
+app/            # páginas e rotas da API
+services/       # regras de negócio
+lib/            # código compartilhado
+prisma/         # modelo de dados, migrações e dados iniciais
+tests/          # testes
+specs/          # especificações das mudanças
+docs/           # capacidades, arquitetura e guias
+scripts/        # verificações do projeto
+```
+
+## Documentação
+
+O projeto segue Spec-Driven Development. O código e a documentação são em inglês.
+
+| Assunto | Documento |
+|---|---|
+| Regras do projeto | [`constitution.md`](.specify/memory/constitution.md) |
+| Comportamento por funcionalidade | [`docs/capabilities/`](docs/capabilities/README.md) |
+| Decisões de arquitetura | [`docs/architecture/adr/`](docs/architecture/adr/README.md) |
+| Fluxo de trabalho | [`docs/guides/sdd-flow.md`](docs/guides/sdd-flow.md) |
+| Instruções para o Claude Code | [`CLAUDE.md`](CLAUDE.md) |
+
+## Testes
 
 ```bash
 npm run lint && npx tsc --noEmit && npm test && npm run sdd:check && npm run build
 ```
 
-`npm test` needs Postgres and Redis, **using a test database** (tests create `@test.local` users); use a separate database and, preferably, another Redis db (e.g. `redis://localhost:6379/1`).
+O `npm test` precisa do PostgreSQL e do Redis. Use um banco separado, pois os testes criam usuários.
 
-## Verified status (2026-11-10)
+## Limitações
 
-Snapshot in [`docs/discovery/2026-11-coleta/`](docs/discovery/2026-11-coleta) (Portuguese):
+Situação verificada em 10/11/2026, com detalhes em [`docs/discovery/2026-11-coleta/`](docs/discovery/2026-11-coleta):
 
-- `npm run lint`: 0 errors, 32 warnings · `npx tsc --noEmit`: clean.
-- `npm test`: 47 tests (40 pass, 6 `todo`, 1 `skip`); the `todo`s cover known defects.
-- **CI:** all 5 recorded GitHub Actions runs failed in the `Lint & Build` job (logs expired; cause unknown).
-- `npm run sdd:check` fails **on Windows** because of path separators in the scripts (`scripts/sdd/lib.mjs`); not confirmed on Linux.
-- Observed defects: `/ia-scan` is open to visitors (REQ-AUTZ-08 requires login) and the profile's viewed-products history is never written (REQ-PERF-05).
-- The real Azure Custom Vision integration was not exercised (placeholder endpoint in the local environment).
+- Dos 47 testes, 40 passam, 6 estão marcados como pendentes por defeitos conhecidos e 1 é ignorado.
+- As 5 execuções registradas no GitHub Actions falharam na etapa `Lint & Build`.
+- `npm run sdd:check` falha: três tarefas em `specs/` não citam um requisito. No Windows, há também um problema com os caminhos dos arquivos.
+- A página `/ia-scan` está aberta a visitantes, mas deveria exigir login.
+- O histórico de produtos vistos no perfil ainda não é gravado.
+- A integração real com o Azure Custom Vision não foi testada.
 
-## Spec-Driven Development
+## Licença
 
-Project rules: [`.specify/memory/constitution.md`](.specify/memory/constitution.md) · behavior per capability: [`docs/capabilities/`](docs/capabilities/README.md) · decisions: [`docs/architecture/adr/`](docs/architecture/adr/README.md) · workflow: [`docs/guides/sdd-flow.md`](docs/guides/sdd-flow.md) · Claude Code instructions: [`CLAUDE.md`](CLAUDE.md). The code base and the documentation are English-only (ADR-0022); `docs/discovery/` is a frozen snapshot and stays in Portuguese.
+Projeto de portfólio, livre para uso como referência.
 
-## Stack
+---
 
-Next.js 15 (App Router) · React 19 · TypeScript · Prisma 7 + PostgreSQL 16 · Redis 7 · Zod · jose · Tailwind · GitHub Actions.
-
-## License
-
-Portfolio project. Free to use as a reference.
+Desenvolvido por [Maria Brito](https://mariabdev.netlify.app/)
