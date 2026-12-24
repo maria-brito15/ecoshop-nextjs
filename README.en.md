@@ -120,4 +120,4 @@ Portfolio project. Free to use as a reference.
 
 ---
 
-Developed by [Maria Brito](https://mariabdev.netlify.app/)
+Developed by [Maria Brito](https://dudabrito.netlify.app/)
