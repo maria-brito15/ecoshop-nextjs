@@ -20,12 +20,16 @@ const FORBIDDEN = [
   "CLIENTE", "PENDENTE", "APROVADA", "REJEITADA", "TipoUsuario", "StatusMarca",
   "impacto_ambiental", "tempo_decomposicao", "onde_descartar", "reciclabilidade",
   "dicas_sustentaveis", "beneficios_reciclagem", "analise_sustentabilidade", "material_provavel",
+  // Portuguese prose and helper names in tests, comments and messages (not only contract names).
+  "esperava", "toda", "todas", "todos", "rota", "rotas", "recebe", "atualiza", "imagens", "imagem",
+  "comNodeEnv", "para", "sem", "não", "nao", "uma", "dos", "das", "pelo", "pela", "quando", "deve",
+  "devem", "também", "apenas", "então", "porque", "ainda",
 ];
 const FORBIDDEN_RE = new RegExp(`\\b(${FORBIDDEN.join("|")})\\b`);
 
-const SOURCE_DIRS = ["app", "lib", "services", "types", "config", "prisma", "scripts/ops", "tests"];
+const SOURCE_DIRS = ["app", "lib", "services", "types", "config", "prisma", "scripts/ops", "tests", "web/src", "web/e2e"];
 const SOURCE_FILES = ["middleware.ts", "next.config.ts", "eslint.config.mjs"];
-const SOURCE_EXT = /\.(ts|tsx|mjs|prisma|sql)$/;
+const SOURCE_EXT = /\.(ts|tsx|astro|mjs|prisma|sql)$/;
 
 /** This file lists the old names on purpose. */
 const SELF = "tests/integration/english-contract.test.ts";
@@ -93,7 +97,7 @@ test("REQ-OPS-22: the old Portuguese API paths and page folders no longer exist"
     "app/(store)/produtos",
   ];
   for (const p of gone) assert.ok(!existsSync(p), `${p} should not exist`);
-  for (const p of ["app/api/products", "app/api/brands", "app/api/users", "app/api/ai", "app/(admin)/dashboard"]) {
+  for (const p of ["app/api/products", "app/api/brands", "app/api/users", "app/api/ai", "web/src/pages/dashboard.astro"]) {
     assert.ok(existsSync(p), `${p} should exist`);
   }
 });

@@ -114,7 +114,7 @@ test("REQ-USR-07: the mapper never decides from the message text (Art. VII.2)", 
 });
 
 // ---------------------------------------------------------------------------
-// parseId e rotas [id] — REQ-CAT-09, PROD-06, MIDIA-05, REF-05, USR-06
+// parseId and [id] routes — REQ-CAT-09, PROD-06, MIDIA-05, REF-05, USR-06
 // ---------------------------------------------------------------------------
 
 test("REQ-REF-05: parseId accepts only positive integers up to 4 bytes, no sign, leading zero or notation", () => {
