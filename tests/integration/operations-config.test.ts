@@ -120,7 +120,7 @@ test("REQ-OPS-10: the deploy job uses native ssh/scp with a verified host, no th
 // ---------------------------------------------------------------------------
 
 /** Runs `fn` with `NODE_ENV` changed and restores it at the end. */
-async function comNodeEnv(value: string, fn: () => Promise<void>) {
+async function withNodeEnv(value: string, fn: () => Promise<void>) {
   const env = process.env as Record<string, string | undefined>;
   const previous = env.NODE_ENV;
   env.NODE_ENV = value;
@@ -140,7 +140,7 @@ async function headersForAllRoutes(): Promise<Record<string, string>> {
   return Object.fromEntries(rule.headers.map((h) => [h.key, h.value]));
 }
 
-test("REQ-OPS-12: toda rota recebe nosniff, X-Frame-Options, Referrer-Policy e Permissions-Policy", async () => {
+test("REQ-OPS-12: every route gets nosniff, X-Frame-Options, Referrer-Policy and Permissions-Policy", async () => {
   const h = await headersForAllRoutes();
   assert.equal(h["X-Content-Type-Options"], "nosniff");
   assert.equal(h["X-Frame-Options"], "DENY");
@@ -149,16 +149,16 @@ test("REQ-OPS-12: toda rota recebe nosniff, X-Frame-Options, Referrer-Policy e P
 });
 
 test("REQ-OPS-12: Strict-Transport-Security only in production, short and without includeSubDomains/preload", async () => {
-  await comNodeEnv("development", async () => {
+  await withNodeEnv("development", async () => {
     assert.equal((await headersForAllRoutes())["Strict-Transport-Security"], undefined);
   });
-  await comNodeEnv("production", async () => {
+  await withNodeEnv("production", async () => {
     assert.equal((await headersForAllRoutes())["Strict-Transport-Security"], "max-age=300");
   });
 });
 
 // ---------------------------------------------------------------------------
-// REQ-OPS-13: digests e Dependabot
+// REQ-OPS-13: digests and Dependabot
 // ---------------------------------------------------------------------------
 
 test("REQ-OPS-13: every base image (Dockerfile and compose) is pinned by digest", () => {
@@ -169,14 +169,47 @@ test("REQ-OPS-13: every base image (Dockerfile and compose) is pinned by digest"
   for (const text of [COMPOSE_BASE, COMPOSE_PROD]) {
     // The application's own image (a variable) is identified by commit tag, not by digest.
     const images = (text.match(/^\s*image:\s*\S+/gm) ?? []).filter((l) => !l.includes("${"));
-    assert.ok(images.length >= 2, "esperava postgres e redis");
+    assert.ok(images.length >= 2, "expected postgres and redis");
     for (const image of images) assert.match(image, /@sha256:[0-9a-f]{64}/, image);
   }
 });
 
-test("REQ-OPS-13: o Dependabot atualiza imagens Docker, compose e actions", () => {
+test("REQ-OPS-13: Dependabot updates Docker images, compose and actions", () => {
   const dependabot = readFileSync(".github/dependabot.yml", "utf8");
   for (const ecosystem of ["docker", "docker-compose", "github-actions"]) {
     assert.match(dependabot, new RegExp(`package-ecosystem:\\s*"?${ecosystem}"?`), ecosystem);
   }
+});
+
+// ---------------------------------------------------------------------------
+// REQ-OPS-26, 27: two servers, one public origin (spec 017, ADR-0024)
+// ---------------------------------------------------------------------------
+
+/** Text of one service block (from its name to the next key at the same indentation). */
+function service(compose: string, name: string): string {
+  const found = new RegExp(`^  ${name}:\\n((?:    .*\\n|\\s*\\n)*)`, "m").exec(compose);
+  assert.ok(found, `service ${name} not found`);
+  return found[1];
+}
+
+test("REQ-OPS-26: only the Astro server publishes a port; the API is internal", () => {
+  for (const [name, text] of [["base", COMPOSE_BASE], ["prod", COMPOSE_PROD]] as const) {
+    assert.match(service(text, "web"), /ports:\n\s+- "(127\.0\.0\.1:)?3000:3000"/, name);
+    assert.doesNotMatch(service(text, "app"), /^\s+ports:/m, `${name}: the API must not publish a port`);
+    assert.match(service(text, "web"), /API_INTERNAL_URL: http:\/\/app:3001/, name);
+  }
+});
+
+test("REQ-OPS-16: in production the API counts two proxies (the reverse proxy and Astro)", () => {
+  assert.match(service(COMPOSE_PROD, "app"), /TRUST_PROXY_HOPS: \$\{TRUST_PROXY_HOPS:-2\}/);
+  assert.match(service(COMPOSE_BASE, "app"), /TRUST_PROXY_HOPS: \$\{TRUST_PROXY_HOPS:-1\}/);
+});
+
+test("REQ-OPS-27: the image, CI and deploy cover both servers", () => {
+  assert.match(withoutComments("Dockerfile"), /^FROM \S+ AS web$/m);
+  assert.match(service(COMPOSE_PROD, "web"), /\$\{APP_TAG:\?[^}]+\}-web/);
+  assert.match(CI, /target:\s*web\b/);
+  assert.match(CI, /npm run build --prefix web/);
+  assert.match(DEPLOY, /pull app web migrate/);
+  assert.equal(DEPLOY.match(/up -d --no-deps app web/g)?.length, 2, "start and rollback swap both");
 });

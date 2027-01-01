@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev --port 3000",
+    "dev": "node --env-file-if-exists=../.env node_modules/astro/bin/astro.mjs dev --port 3000",
     "build": "astro build",
-    "start": "node dist/server/entry.mjs",
+    "start": "node server.mjs",
     "check": "astro check",
     "test:e2e": "playwright test"
   },
@@ -17,6 +17,7 @@
     "@fontsource/syne": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.1",
+    "jose": "^5.10.0",
     "motion": "^15.0.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -28,7 +29,6 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "jose": "^5.10.0",
     "typescript": "^5.0.0"
   }
 }

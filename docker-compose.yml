@@ -2,7 +2,8 @@
 # DOCKER COMPOSE - ECOSHOP (base and development)
 # =============================================================================
 # Services:
-# - app: Next.js application (local build)
+# - web: public server on port 3000 (Astro pages; forwards /api to app)
+# - app: Next.js API, internal on port 3001 (local build)
 # - postgres: PostgreSQL database
 # - redis: cache and rate limiting (with a password)
 # - migrate: one-off migrations job (runs before the app)
@@ -27,7 +28,39 @@
 
 services:
   # ---------------------------------------------------------------------------
-  # SERVICE: NEXT.JS APPLICATION
+  # SERVICE: PUBLIC SERVER (Astro pages + proxy to the API; ADR-0024)
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    container_name: ecoshop-web
+    ports:
+      - "3000:3000"
+    environment:
+      API_INTERNAL_URL: http://app:3001
+      # Same secret as the API: the page guard verifies the session token.
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (32+ random characters)}
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ---------------------------------------------------------------------------
+  # SERVICE: NEXT.JS API (internal; only "web" talks to it)
   # ---------------------------------------------------------------------------
   app:
     build:
@@ -35,8 +68,6 @@ services:
       dockerfile: Dockerfile
       target: runner # Uses the runner stage (production)
     container_name: ecoshop-app
-    ports:
-      - "3000:3000"
     environment:
       HOSTNAME: "0.0.0.0"
 
@@ -71,7 +102,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://localhost:3000/api/health').then(r=>r.ok?process.exit(0):process.exit(1)).catch(()=>process.exit(1))",
+          "fetch('http://localhost:3001/api/health').then(r=>r.ok?process.exit(0):process.exit(1)).catch(()=>process.exit(1))",
         ]
       interval: 30s
       timeout: 10s

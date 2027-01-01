@@ -10,9 +10,15 @@ export default defineConfig({
   adapter: node({ mode: "standalone" }),
   integrations: [react()],
   server: { port: 3000, host: true },
+  // Every form goes to the API, which relies on SameSite=lax cookies, as before this server
+  // existed. Astro's own check compares Origin with its internal http:// address, so behind an
+  // HTTPS reverse proxy it would reject photo uploads.
+  security: { checkOrigin: false },
   vite: {
     plugins: [tailwindcss()],
     resolve: {
+      // Files outside web/ (shared hooks, JWT verify) use the copies installed here.
+      dedupe: ["react", "react-dom", "jose"],
       alias: {
         // Shared, framework-free modules of the API project (route rules, pure JWT verify).
         "@shared": fileURLToPath(new URL("../", import.meta.url)),

@@ -16,7 +16,7 @@
 # Guarantees and limits:
 # - Any command that fails aborts the script (set -e).
 # - If the migrations fail, the old app is NOT touched.
-# - The rollback swaps only the app image. It does NOT undo migrations: so every
+# - The rollback swaps only the app and web images. It does NOT undo migrations: so every
 #   migration must be compatible with the previous version of the application
 #   (add before removing).
 # - On the first deploy there is no previous version: if the health check fails,
@@ -42,13 +42,13 @@ if [ -f "$CURRENT_TAG_FILE" ]; then
 fi
 
 echo "==> 1/4 pulling the images ($APP_TAG)"
-$COMPOSE pull app migrate
+$COMPOSE pull app web migrate
 
 echo "==> 2/4 applying the migrations (the old app keeps running)"
 $COMPOSE run --rm migrate
 
 echo "==> 3/4 starting the new application"
-$COMPOSE up -d --no-deps app
+$COMPOSE up -d --no-deps app web
 
 echo "==> 4/4 checking health at $HEALTH_URL"
 healthy=0
@@ -66,7 +66,7 @@ if [ "$healthy" -ne 1 ]; then
   echo "!! the application did not become healthy within $((ATTEMPTS * INTERVAL)) s" >&2
   if [ -n "$PREVIOUS_TAG" ]; then
     echo "!! rolling back to the previous version ($PREVIOUS_TAG)" >&2
-    APP_TAG="$PREVIOUS_TAG" $COMPOSE up -d --no-deps app
+    APP_TAG="$PREVIOUS_TAG" $COMPOSE up -d --no-deps app web
   else
     echo "!! there is no previous version to go back to (first deploy)" >&2
   fi

@@ -15,20 +15,47 @@
 #   POSTGRES_PASSWORD, REDIS_PASSWORD   only letters and numbers (they go inside URLs)
 #   ADMIN_PASSWORD     12+ characters (used only in the one-off bootstrap step)
 #
-# The app port only listens on 127.0.0.1: TLS terminates at a reverse proxy that
-# lives OUTSIDE this compose and points to 127.0.0.1:3000. Postgres and Redis
-# publish no port at all.
+# The web port only listens on 127.0.0.1: TLS terminates at a reverse proxy that
+# lives OUTSIDE this compose and points to 127.0.0.1:3000. The API,
+# Postgres and Redis publish no port at all.
 #
 # The catalog starts empty. To create the ADMIN (one-off step, on demand):
 #   docker compose -f docker-compose.prod.yml --profile bootstrap run --rm seed-admin
 # =============================================================================
 
 services:
+  # ---------------------------------------------------------------------------
+  # SERVICE: PUBLIC SERVER (Astro pages + proxy to the API; ADR-0024)
+  # ---------------------------------------------------------------------------
+  web:
+    image: ${ECOSHOP_IMAGE:?set ECOSHOP_IMAGE in .env}:${APP_TAG:?set APP_TAG}-web
+    container_name: ecoshop-web
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      API_INTERNAL_URL: http://app:3001
+      # Same secret as the API: the page guard verifies the session token.
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env (32+ random characters)}
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
   app:
     image: ${ECOSHOP_IMAGE:?set ECOSHOP_IMAGE in .env}:${APP_TAG:?set APP_TAG}
     container_name: ecoshop-app
-    ports:
-      - "127.0.0.1:3000:3000"
     environment:
       HOSTNAME: "0.0.0.0"
       DATABASE_URL: postgresql://ecoshop:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/ecoshop
@@ -38,7 +65,8 @@ services:
       AZURE_VISION_ENDPOINT: ${AZURE_VISION_ENDPOINT}
       AZURE_VISION_KEY: ${AZURE_VISION_KEY}
       AI_CONFIDENCE_THRESHOLD: ${AI_CONFIDENCE_THRESHOLD:-0.7}
-      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-1}
+      # Two proxies append to x-forwarded-for: the reverse proxy and the "web" server.
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-2}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
     volumes:
       - photos_data:/app/public/data_photos
@@ -54,7 +82,7 @@ services:
           "CMD",
           "node",
           "-e",
-          "fetch('http://localhost:3000/api/health').then(r=>r.ok?process.exit(0):process.exit(1)).catch(()=>process.exit(1))",
+          "fetch('http://localhost:3001/api/health').then(r=>r.ok?process.exit(0):process.exit(1)).catch(()=>process.exit(1))",
         ]
       interval: 30s
       timeout: 10s

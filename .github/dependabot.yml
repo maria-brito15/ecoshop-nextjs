@@ -17,7 +17,7 @@ updates:
       interval: "weekly"
 
   - package-ecosystem: "npm"
-    directory: "/"
+    directories: ["/", "/web"]
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
