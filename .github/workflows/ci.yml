@@ -145,6 +145,11 @@ jobs:
     needs: lint-and-build
     if: github.event_name == 'push'
 
+    # Only this job may publish images; the repository default is read-only.
+    permissions:
+      contents: read
+      packages: write
+
     outputs:
       tag: ${{ steps.tag.outputs.value }}
       image: ${{ steps.tag.outputs.image }}
