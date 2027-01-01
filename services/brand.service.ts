@@ -22,6 +22,7 @@
  */
 
 import { prisma } from "@/lib/db";
+import type { BrandInput, UpdateBrandInput } from "@/lib/schemas/brand";
 import { ResourceNotFound, BusinessConflict } from "@/lib/errors/domain";
 import {
   withCache,
@@ -102,11 +103,7 @@ export async function getBrand(id: number) {
  * the request created by public registration (`createUser`), which
  * starts as PENDING.
  */
-export async function createBrand(data: {
-  name: string;
-  description?: string;
-  userId: number;
-}) {
+export async function createBrand(data: BrandInput) {
   const user = await prisma.user.findUnique({
     where: { id: data.userId },
   });
@@ -188,7 +185,7 @@ export async function approveBrand(id: number) {
  */
 export async function updateBrand(
   id: number,
-  data: { name?: string; description?: string },
+  data: UpdateBrandInput,
 ) {
   const brand = await prisma.brand.update({ where: { id }, data });
   await Promise.all([

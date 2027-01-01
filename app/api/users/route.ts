@@ -26,7 +26,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { getSession, setAuthCookie, setRefreshCookie } from "@/lib/auth";
+import { getSession, setSessionCookies } from "@/lib/auth";
 import { ERRORS, mapError } from "@/lib/http/responses";
 import {
   adminRegistrationSchema,
@@ -140,7 +140,6 @@ async function register(req: NextRequest) {
     { status: 201 },
   );
 
-  setAuthCookie(res, issued.access);
-  if (issued.refresh) setRefreshCookie(res, issued.refresh);
+  setSessionCookies(res, issued);
   return res;
 }

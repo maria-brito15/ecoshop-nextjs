@@ -50,6 +50,11 @@ export const setAuthCookie = (res: NextResponse, token: string) =>
 export const setRefreshCookie = (res: NextResponse, token: string) =>
   jwtService.setRefreshCookie(res, token);
 
+/** Writes the cookies of a session just issued. Without Redis there is no refresh token. */
+export function setSessionCookies(res: NextResponse, session: { access: string; refresh: string | null }): void {
+  setAuthCookie(res, session.access);
+  if (session.refresh) setRefreshCookie(res, session.refresh);
+}
 export const clearSessionCookies = (res: NextResponse) =>
   jwtService.clearSessionCookies(res);
 

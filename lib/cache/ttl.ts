@@ -58,15 +58,4 @@ export const TTL = {
    * - A short cache still reduces database load
    */
   USER: 60, // 60 seconds
-
-  /**
-   * Cache for product photo listings.
-   * 2 minutes = 120 seconds.
-   *
-   * Why 2 minutes?
-   * - Photos change rarely
-   * - Uploading new photos invalidates the cache automatically
-   * - Same TTL as product listings
-   */
-  PHOTOS: 2 * 60, // 120 seconds
 } as const;

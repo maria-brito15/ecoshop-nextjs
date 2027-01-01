@@ -23,21 +23,14 @@
  * @see https://nextjs.org/docs/app/building-your-application/optimizing/static-assets
  */
 
-import fs from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/db";
-import { invalidateCache } from "@/lib/cache";
 import {
   type ImageType,
   detectImageType,
   extensionMatchesType,
 } from "@/lib/media/image-type";
-
-/**
- * Directory where photos are stored.
- * Absolute path to avoid ambiguity.
- */
-const PHOTOS_DIR = path.join(process.cwd(), "public/data_photos");
+import { listFiles, readFile, removeFile, writeNewFile } from "@/lib/media/photo-storage";
 
 /**
  * Maximum file size: 5MB.
@@ -92,16 +85,10 @@ function buildFileName(
  * @returns Object with the photo array, total and productId
  */
 export async function listPhotos(productId: number) {
-  try {
-    const files = await fs.readdir(PHOTOS_DIR);
-    const photos = files
-      .filter((file) => file.startsWith(`${productId}_`))
-      .map((name) => ({ name, url: `/data_photos/${name}` }));
-    return { photos, total: photos.length, productId };
-  } catch {
-    // Directory does not exist or read error
-    return { photos: [], total: 0, productId };
-  }
+  const photos = (await listFiles())
+    .filter((file) => file.startsWith(`${productId}_`))
+    .map((name) => ({ name, url: `/data_photos/${name}` }));
+  return { photos, total: photos.length, productId };
 }
 
 /**
@@ -112,18 +99,14 @@ export async function listPhotos(productId: number) {
  */
 export async function readPhoto(
   fileName: string,
-  directory: string = PHOTOS_DIR,
+  directory?: string,
 ): Promise<{ content: Buffer; type: ImageType } | null> {
   if (path.basename(fileName) !== fileName || !hasAllowedExtension(fileName)) {
     return null;
   }
-  try {
-    const content = await fs.readFile(path.join(directory, fileName));
-    const type = detectImageType(content);
-    return type ? { content, type } : null;
-  } catch {
-    return null;
-  }
+  const content = await readFile(fileName, directory);
+  const type = content && detectImageType(content);
+  return type ? { content, type } : null;
 }
 
 export type UploadFailureReason =
@@ -138,7 +121,7 @@ export type UploadResult =
   | { ok: false; reason: UploadFailureReason };
 
 /**
- * Validates and writes the photo to `directory` (no database access; exported for tests).
+ * Validates and writes the photo (no database access). Only tests pass another `directory`.
  *
  * Flow: extension → size → real CONTENT (byte signature, REQ-MIDIA-06)
  * → sanitized name → exclusive write.
@@ -151,7 +134,7 @@ export async function savePhoto(params: {
   productId: number;
   file: File;
   customName?: string | null;
-  directory: string;
+  directory?: string;
 }): Promise<UploadResult> {
   const { productId, file, customName, directory } = params;
 
@@ -171,14 +154,8 @@ export async function savePhoto(params: {
 
   const fileName = buildFileName(productId, file.name, customName);
 
-  await fs.mkdir(directory, { recursive: true });
-  try {
-    await fs.writeFile(path.join(directory, fileName), buffer, { flag: "wx" });
-  } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "EEXIST") {
-      return { ok: false, reason: "NAME_ALREADY_EXISTS" };
-    }
-    throw err;
+  if (!(await writeNewFile(fileName, buffer, directory))) {
+    return { ok: false, reason: "NAME_ALREADY_EXISTS" };
   }
 
   return {
@@ -190,7 +167,7 @@ export async function savePhoto(params: {
 /**
  * Uploads a new photo for a product.
  *
- * Flow: check that the product exists → `savePhoto` → invalidate the photo cache.
+ * Flow: check that the product exists → `savePhoto`.
  *
  * @param params - Upload parameters
  * @returns Operation result (ok with the photo, or an error with a reason)
@@ -206,9 +183,7 @@ export async function uploadPhoto(params: {
   });
   if (!product) return { ok: false, reason: "PRODUCT_NOT_FOUND" };
 
-  const result = await savePhoto({ ...params, directory: PHOTOS_DIR });
-  if (result.ok) await invalidateCache("PHOTOS");
-  return result;
+  return savePhoto(params);
 }
 
 /**
@@ -245,18 +220,6 @@ export async function deletePhoto(params: {
     return { ok: false, reason: "INVALID_NAME" };
   }
 
-  const filePath = path.join(PHOTOS_DIR, sanitizedName);
-
-  // Check that the file exists
-  try {
-    await fs.access(filePath);
-  } catch {
-    return { ok: false, reason: "FILE_NOT_FOUND" };
-  }
-
-  // Delete the file
-  await fs.unlink(filePath);
-  await invalidateCache("PHOTOS");
-
+  if (!(await removeFile(sanitizedName))) return { ok: false, reason: "FILE_NOT_FOUND" };
   return { ok: true };
 }

@@ -69,7 +69,7 @@ jobs:
         # ESLint 9 (flat config); `next lint` is deprecated (ADR-0015).
         # The warning ceiling can only GO DOWN: when fixing warnings, lower the number;
         # a new warning breaks CI. Goal: 0 (REQ-OPS-20).
-        run: npx eslint . --max-warnings 5
+        run: npx eslint . --max-warnings 4
 
       - name: Production dependency audit
         # REQ-OPS-20. On 2026-11-11 the audit found 15 vulnerabilities (1 critical in

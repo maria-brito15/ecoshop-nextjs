@@ -273,6 +273,7 @@ export async function updateUser(
     invalidateKey(userKey(id)),
     invalidateKey(currentUserKey(id)),
     invalidateCache("USERS"),
+    invalidateCache("BRANDS"), // brands embed their owner (REQ-REF-06)
   ]);
 
   // REQ-AUTH-20: changing the password ends the other sessions (refresh tokens).
@@ -306,17 +307,18 @@ export async function deleteUser(id: number, requesterId: number) {
   }
 
   // The orders go with the account; what had not shipped returns to the stock (spec 019).
-  const products = await prisma.$transaction(async (tx) => {
+  const stockReturned = await prisma.$transaction(async (tx) => {
     const returned = await returnStockOfUser(tx, id);
     await tx.user.delete({ where: { id } });
     return returned;
   });
-  if (products.length > 0) await stockChanged(products);
+  if (stockReturned) await stockChanged();
   await revokeUserSessions(id);
   await Promise.all([
     invalidateKey(userKey(id)),
     invalidateKey(currentUserKey(id)),
     invalidateCache("USERS"),
+    invalidateCache("BRANDS"), // brands embed their owner (REQ-REF-06)
   ]);
 
   return true;

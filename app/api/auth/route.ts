@@ -22,7 +22,7 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { setAuthCookie, setRefreshCookie, clearSessionCookies } from "@/lib/auth";
+import { setSessionCookies, clearSessionCookies } from "@/lib/auth";
 import { REFRESH_COOKIE } from "@/lib/auth/constants";
 import { ERRORS } from "@/lib/http/responses";
 import { loginSchema } from "@/lib/schemas/user";
@@ -78,8 +78,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    setAuthCookie(res, session.access);
-    if (session.refresh) setRefreshCookie(res, session.refresh);
+    setSessionCookies(res, session);
     return res;
   } catch (err) {
     return ERRORS.internal("process authentication", err);

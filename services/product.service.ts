@@ -26,7 +26,6 @@ import { prisma } from "@/lib/db";
 import {
   withCache,
   invalidateCache,
-  invalidateKey,
   productListKey,
   productKey,
   TTL,
@@ -36,6 +35,9 @@ import type {
   ProductInput,
   UpdateProductInput,
 } from "@/lib/schemas/product";
+
+/** The products prefix covers the lists and the details; a brand embeds its products (REQ-REF-06). */
+const productsChanged = () => Promise.all([invalidateCache("PRODUCTS"), invalidateCache("BRANDS")]);
 
 /**
  * Orderings accepted by `listProducts` (REQ-CAT-06).
@@ -117,7 +119,7 @@ export async function createProduct(data: ProductInput) {
     include: { category: true, brand: true },
   });
 
-  await invalidateCache("PRODUCTS");
+  await productsChanged();
   return product;
 }
 
@@ -195,10 +197,7 @@ export async function updateProduct(
     });
   });
 
-  await Promise.all([
-    invalidateKey(productKey(id)),
-    invalidateCache("PRODUCTS"),
-  ]);
+  await productsChanged();
   return product;
 }
 
@@ -217,8 +216,5 @@ export async function updateProduct(
  */
 export async function deleteProduct(id: number) {
   await prisma.product.delete({ where: { id } });
-  await Promise.all([
-    invalidateKey(productKey(id)),
-    invalidateCache("PRODUCTS"),
-  ]);
+  await productsChanged();
 }

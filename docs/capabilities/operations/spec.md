@@ -48,6 +48,7 @@ The person who operates or develops the system.
 | REQ-OPS-27 | The Dockerfile, compose files, CI and deploy shall build, start and roll back both servers together. | `docker compose up` ends healthy; CI builds both; the deploy script swaps `app` and `web` |
 | REQ-OPS-28 | Moving the interface to another framework shall not change the API: its integration suite keeps passing. | `npm run test:quiet` is green |
 | REQ-OPS-29 | The Playwright suite in `web/` shall cover the page guard and one smoke test per page. | `npm run test:e2e --prefix web` passes |
+| REQ-OPS-30 | If a resource is invalidated while a lookup of it is running, the system shall neither store that result nor share it with later accesses (per process). | Lookup starts, invalidation, lookup ends with the old value → the next access gets the new value |
 
 ## Edge cases
 

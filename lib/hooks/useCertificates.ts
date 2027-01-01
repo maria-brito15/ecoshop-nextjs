@@ -28,7 +28,6 @@ import { useFetch } from "./useFetch";
 import { useMutation } from "./useMutation";
 import type {
   ListCertificatesResponse,
-  GetCertificateResponse,
   CreateCertificateBody,
   CreateCertificateResponse,
   UpdateCertificateBody,
@@ -44,18 +43,6 @@ import type {
  */
 export function useListCertificates() {
   return useFetch<ListCertificatesResponse>("/api/certificates");
-}
-
-/**
- * Fetches a specific certificate by ID.
- *
- * @param id - Certificate ID (if null, the hook does not run)
- * @returns Hook with the certificate data
- */
-export function useGetCertificate(id: number | null) {
-  return useFetch<GetCertificateResponse>(
-    id ? `/api/certificates/${id}` : null,
-  );
 }
 
 /**

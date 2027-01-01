@@ -19,7 +19,10 @@ import {
 import { POST as createCategory } from "@/app/api/categories/route";
 import { DELETE as deleteCategory } from "@/app/api/categories/[id]/route";
 import { POST as createBrand } from "@/app/api/brands/route";
-import { PUT as updateBrand } from "@/app/api/brands/[id]/route";
+import { GET as brandDetail, PUT as updateBrand } from "@/app/api/brands/[id]/route";
+import { GET as listBrands } from "@/app/api/brands/route";
+import { PUT as updateCertificate } from "@/app/api/certificates/[id]/route";
+import { PUT as updateUser } from "@/app/api/users/[id]/route";
 
 after(async () => {
   await closeConnections();
@@ -172,6 +175,31 @@ test("REQ-PROD-02: renaming a brand is reflected in the product detail without w
     await detail(req(`/api/products/${product.id}`), ctx(product.id))
   ).json();
   assert.equal(detailAfter.product.brand.name, `Brand ${prefix} v2`);
+});
+
+test("REQ-REF-06: changing a certificate, a product or a brand owner shows wherever it is embedded, without waiting for the TTL", async () => {
+  const put = (body: unknown) => req("/", { method: "PUT", cookie: adminCookie, body });
+  const { id } = await prisma.product.findFirstOrThrow({ where: { brandId } });
+  const brand = await prisma.brand.findUniqueOrThrow({ where: { id: brandId } });
+  const certificate = await prisma.certificate.create({ data: { name: `Cert ${prefix}`, issuingBody: "Test" } });
+  await updateProduct(put({ certificateIds: [certificate.id] }), ctx(id));
+  const read = async () => {
+    const [product, ofBrand, all] = await Promise.all(
+      [await detail(req("/"), ctx(id)), await brandDetail(req("/"), ctx(brandId)), await listBrands()].map((res) => res.json()),
+    );
+    return {
+      certificate: product.product.certificates[0].certificate.name,
+      product: ofBrand.brand.products.find((p: { id: number }) => p.id === id).name,
+      owner: all.brands.find((b: { id: number }) => b.id === brandId).user.name,
+    };
+  };
+  await read(); // fills the cache; each read below fills it again
+  await updateCertificate(put({ name: `Cert ${prefix} v2` }), ctx(certificate.id));
+  assert.equal((await read()).certificate, `Cert ${prefix} v2`);
+  await updateProduct(put({ name: `Renamed ${prefix}` }), ctx(id));
+  assert.equal((await read()).product, `Renamed ${prefix}`);
+  await updateUser(put({ name: `Owner ${prefix}` }), ctx(brand.userId));
+  assert.equal((await read()).owner, `Owner ${prefix}`);
 });
 
 test("REQ-REF-01: ADMIN creates a category (201)", async () => {

@@ -15,7 +15,7 @@ import {
   InMemoryCounter,
   type WindowCounter,
 } from "@/lib/rate-limit";
-import { withCache } from "@/lib/cache";
+import { invalidateCache, invalidateKey, withCache } from "@/lib/cache";
 import { productListKey } from "@/lib/cache/keys";
 import { listProductsQuerySchema } from "@/lib/schemas/product";
 import { buildHealthReport } from "@/services/health.service";
@@ -213,6 +213,22 @@ test("REQ-OPS-17: different keys do not mix and a failed fetch does not get stuc
   await assert.rejects(() => withCache(key, 5, async () => { throw new Error("database down"); }), /database down/);
   assert.equal(await withCache(key, 5, async () => "recovered"), "recovered");
   await redis.del(key).catch(() => {});
+});
+
+test("REQ-OPS-30: a fetch that started before an invalidation is neither stored nor shared", async () => {
+  const invalidations = { prefix: () => invalidateCache("CATEGORIES"), key: (key: string) => invalidateKey(key) };
+  for (const [name, invalidate] of Object.entries(invalidations)) {
+    const key = `categories:${single(name)}`;
+    let finish = (_value: string) => {};
+    const early = withCache(key, 5, () => new Promise<string>((resolve) => (finish = resolve)));
+    await new Promise((resolve) => setTimeout(resolve, 50)); // the fetch is running
+    await invalidate(key);
+    const late = withCache(key, 5, async () => "new");
+    finish("old");
+    assert.equal(await early, "old");
+    assert.equal(await late, "new", name);
+    assert.equal(await withCache(key, 5, async () => "never asked"), "new", name);
+  }
 });
 
 // ---------------------------------------------------------------------------

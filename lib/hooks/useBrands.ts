@@ -24,7 +24,6 @@ import { useFetch } from "./useFetch";
 import { useMutation } from "./useMutation";
 import type {
   ListBrandsResponse,
-  GetBrandResponse,
   CreateBrandBody,
   CreateBrandResponse,
   UpdateBrandBody,
@@ -41,16 +40,6 @@ import type {
  */
 export function useListBrands() {
   return useFetch<ListBrandsResponse>("/api/brands");
-}
-
-/**
- * Fetches a specific brand by ID.
- *
- * @param id - Brand ID (if null, the hook does not run)
- * @returns Hook with the brand data
- */
-export function useGetBrand(id: number | null) {
-  return useFetch<GetBrandResponse>(id ? `/api/brands/${id}` : null);
 }
 
 /**

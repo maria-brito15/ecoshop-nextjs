@@ -148,14 +148,6 @@ export interface ListCategoriesResponse {
 }
 
 /**
- * Response of fetching a specific category.
- * GET /api/categories/{id}
- */
-export interface GetCategoryResponse {
-  category: Category;
-}
-
-/**
  * Request body to create a new category.
  * POST /api/categories
  * Requires ADMIN authentication.
@@ -200,14 +192,6 @@ export interface UpdateCategoryResponse {
  */
 export interface ListBrandsResponse {
   brands: Brand[];
-}
-
-/**
- * Response of fetching a specific brand.
- * GET /api/brands/{id}
- */
-export interface GetBrandResponse {
-  brand: Brand;
 }
 
 /**
@@ -267,14 +251,6 @@ export interface ListCertificatesResponse {
 }
 
 /**
- * Response of fetching a specific certificate.
- * GET /api/certificates/{id}
- */
-export interface GetCertificateResponse {
-  certificate: Certificate;
-}
-
-/**
  * Request body to create a new certificate.
  * POST /api/certificates
  * Requires ADMIN authentication.
@@ -314,42 +290,12 @@ export interface UpdateCertificateResponse {
 // --- USER TYPES ---
 
 /**
- * Response of the user listing (admin).
- * GET /api/users
- * Requires ADMIN authentication.
- */
-export interface ListUsersResponse {
-  users: User[];
-}
-
-/**
  * Response of fetching a specific user.
  * GET /api/users/{id}
  * Regular users can only see their own profile.
  * Admin can see any user.
  */
 export interface GetUserResponse {
-  user: User;
-}
-
-/**
- * Request body to create a user (admin).
- * POST /api/users
- * Requires ADMIN authentication.
- * Allows creating users of any type (including ADMIN).
- */
-export interface CreateUserBody {
-  name: string;
-  email: string;
-  phone?: string;
-  password: string;
-  type?: "CUSTOMER" | "BRAND" | "ADMIN";
-}
-
-/**
- * Response of creating a user (admin).
- */
-export interface CreateUserResponse {
   user: User;
 }
 

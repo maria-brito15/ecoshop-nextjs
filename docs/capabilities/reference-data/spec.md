@@ -25,10 +25,11 @@ ADMIN (write); everyone (read, see AUTZ-02).
 | REQ-REF-03 | If a category, brand or certificate has links, the system shall respond 409 when deleting it. | DELETE of a category with products → 409 |
 | REQ-REF-04 | If an ADMIN creates a brand for a user who is neither of type BRAND nor ADMIN, the system shall refuse. | POST /api/brands with a CUSTOMER user → 409; with a nonexistent user → 404 |
 | REQ-REF-05 | If the `id` in the category, brand or certificate routes is not a positive integer, the system shall respond 400. | `abc`, `0`, `1.5` → 400 on GET, PUT and DELETE |
+| REQ-REF-06 | When a certificate, a product or the name of a brand owner is changed, the system shall show the change wherever it is embedded without waiting for the cache to expire. | Rename the certificate → the product detail shows the new name; rename the product → the brand detail does; rename the owner → the brand list does |
 
 ## Edge cases
 
-Creating a brand requires typing the user ID in the dashboard. Changing a brand does not invalidate the product cache (see REQ-PROD-02).
+Creating a brand requires typing the user ID in the dashboard. Changing a brand, a category or a certificate shows on the products at once (REQ-PROD-02, REQ-REF-06).
 
 ## Interfaces
 

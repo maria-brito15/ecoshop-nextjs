@@ -8,6 +8,9 @@
  * REQ-OPS-17: simultaneous accesses to the SAME key with an empty cache share a
  * single call to the `fetcher` (single-flight), instead of each one hitting the
  * database ("cache stampede" when a popular key expires). Applies per process.
+ *
+ * REQ-OPS-30: a fetch that was running when its key was invalidated may carry the old data.
+ * It still answers who was waiting, but it is not stored nor shared with later accesses.
  */
 
 import { RedisCacheProvider } from "./redis-provider";
@@ -37,11 +40,14 @@ export async function withCache<T>(
   const pending = inFlight.get(key) as Promise<T> | undefined;
   if (pending) return pending;
 
-  const search = (async () => {
+  const isCurrent = (): boolean => inFlight.get(key) === search;
+  const search: Promise<T> = (async () => {
     const fresh = await fetcher();
-    await provider.set(key, fresh, ttl);
+    if (isCurrent()) await provider.set(key, fresh, ttl);
     return fresh;
-  })().finally(() => inFlight.delete(key));
+  })().finally(() => {
+    if (isCurrent()) inFlight.delete(key);
+  });
 
   inFlight.set(key, search);
   return search;
@@ -53,20 +59,16 @@ export async function withCache<T>(
 export async function invalidateCache(
   resource: keyof typeof PREFIX,
 ): Promise<void> {
-  await provider.delPattern(`${PREFIX[resource]}*`);
-}
-
-/** Invalidates several resources in parallel. */
-export async function invalidateCaches(
-  resources: (keyof typeof PREFIX)[],
-): Promise<void> {
-  await Promise.all(resources.map(invalidateCache));
+  const prefix = PREFIX[resource];
+  for (const key of inFlight.keys()) if (key.startsWith(prefix)) inFlight.delete(key);
+  await provider.delPattern(`${prefix}*`);
 }
 
 /** Invalidates a specific key. */
-export const invalidateKey = (key: string) => provider.del(key);
-
-export const redisDel = (key: string) => provider.del(key);
+export async function invalidateKey(key: string): Promise<void> {
+  inFlight.delete(key);
+  await provider.del(key);
+}
 
 export * from "./ttl";
 export * from "./keys";

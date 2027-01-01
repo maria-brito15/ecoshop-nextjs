@@ -48,7 +48,7 @@ class RedisCounter implements WindowCounter {
 
 /** Process-local counter (fallback when Redis fails). */
 export class InMemoryCounter implements WindowCounter {
-  private readonly entries = new Map<string, { total: number; expiraEm: number }>();
+  private readonly entries = new Map<string, { total: number; expiresAt: number }>();
 
   constructor(private readonly now: () => number = Date.now) {}
 
@@ -56,8 +56,8 @@ export class InMemoryCounter implements WindowCounter {
     const t = this.now();
     this.purgeExpired(t);
     const current = this.entries.get(key);
-    if (!current || current.expiraEm <= t) {
-      this.entries.set(key, { total: 1, expiraEm: t + windowSeconds * 1000 });
+    if (!current || current.expiresAt <= t) {
+      this.entries.set(key, { total: 1, expiresAt: t + windowSeconds * 1000 });
       return 1;
     }
     current.total += 1;
@@ -67,7 +67,7 @@ export class InMemoryCounter implements WindowCounter {
   /** Only sweeps when the map grows, so the common case costs nothing. */
   private purgeExpired(t: number) {
     if (this.entries.size < 1000) return;
-    for (const [key, e] of this.entries) if (e.expiraEm <= t) this.entries.delete(key);
+    for (const [key, e] of this.entries) if (e.expiresAt <= t) this.entries.delete(key);
   }
 }
 

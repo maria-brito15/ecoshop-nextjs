@@ -22,6 +22,7 @@
  */
 
 import { prisma } from "@/lib/db";
+import type { CertificateInput, UpdateCertificateInput } from "@/lib/schemas/certificate";
 import { ResourceNotFound } from "@/lib/errors/domain";
 import {
   withCache,
@@ -76,11 +77,7 @@ export async function getCertificate(id: number) {
  *   issuingBody: "PETA"
  * });
  */
-export async function createCertificate(data: {
-  name: string;
-  description?: string;
-  issuingBody: string;
-}) {
+export async function createCertificate(data: CertificateInput) {
   const certificate = await prisma.certificate.create({ data });
   await invalidateCache("CERTIFICATES");
   return certificate;
@@ -97,12 +94,13 @@ export async function createCertificate(data: {
  */
 export async function updateCertificate(
   id: number,
-  data: { name?: string; description?: string; issuingBody?: string },
+  data: UpdateCertificateInput,
 ) {
   const certificate = await prisma.certificate.update({ where: { id }, data });
   await Promise.all([
     invalidateKey(certificateKey(id)),
     invalidateCache("CERTIFICATES"),
+    invalidateCache("PRODUCTS"), // the catalog embeds the certificates (REQ-REF-06)
   ]);
   return certificate;
 }

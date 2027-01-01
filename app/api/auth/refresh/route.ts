@@ -27,7 +27,7 @@ import {
   getSession,
   signToken,
   setAuthCookie,
-  setRefreshCookie,
+  setSessionCookies,
   clearSessionCookies,
 } from "@/lib/auth";
 import { REFRESH_COOKIE } from "@/lib/auth/constants";
@@ -35,16 +35,7 @@ import { invalidateKey, currentUserKey } from "@/lib/cache";
 import { ERRORS } from "@/lib/http/responses";
 import { localPathOrRoot } from "@/lib/http/next-url";
 import { getIdentity } from "@/services/user.service";
-import { refreshSession, type IssuedSession } from "@/services/session.service";
-
-/** Cookies of the completed renewal. */
-function applySession(
-  res: NextResponse,
-  session: IssuedSession,
-) {
-  setAuthCookie(res, session.access);
-  if (session.refresh) setRefreshCookie(res, session.refresh);
-}
+import { refreshSession } from "@/services/session.service";
 
 /**
  * POST /api/auth/refresh
@@ -73,7 +64,7 @@ export async function POST(req: NextRequest) {
         return res;
       }
       const res = NextResponse.json({ ok: true, type: r.type });
-      applySession(res, r.session);
+      setSessionCookies(res, r.session);
       return res;
     }
 
@@ -121,7 +112,7 @@ export async function GET(req: NextRequest) {
     if (!r.ok) return toLogin();
 
     const res = NextResponse.redirect(new URL(destination, req.url));
-    applySession(res, r.session);
+    setSessionCookies(res, r.session);
     return res;
   } catch {
     return toLogin();

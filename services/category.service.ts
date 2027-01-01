@@ -21,6 +21,7 @@
  */
 
 import { prisma } from "@/lib/db";
+import type { CategoryInput, UpdateCategoryInput } from "@/lib/schemas/category";
 import { ResourceNotFound } from "@/lib/errors/domain";
 import {
   withCache,
@@ -83,10 +84,7 @@ export async function getCategory(id: number) {
  *   description: "Devices with low energy consumption"
  * });
  */
-export async function createCategory(data: {
-  name: string;
-  description?: string;
-}) {
+export async function createCategory(data: CategoryInput) {
   const category = await prisma.category.create({ data });
   await invalidateCache("CATEGORIES");
   return category;
@@ -111,7 +109,7 @@ export async function createCategory(data: {
  */
 export async function updateCategory(
   id: number,
-  data: { name?: string; description?: string },
+  data: UpdateCategoryInput,
 ) {
   const category = await prisma.category.update({ where: { id }, data });
   await Promise.all([

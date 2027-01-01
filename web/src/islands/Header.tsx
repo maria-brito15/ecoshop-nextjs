@@ -3,112 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import type { UserType } from "@/types/api";
-import { fetchSession, endClientSession } from "@/lib/hooks/session";
-import type { Cart } from "@/types/store";
+import { endClientSession } from "@/lib/hooks/session";
 import Icon from "./parts/Icon";
-import { CART_CHANGED } from "./parts/store/client";
-
-type SessionUser = {
-  id: number;
-  name: string;
-  email: string;
-  type: UserType;
-};
-
-const NAV_ITEMS = [
-  { label: "Home", href: "/", page: "home" },
-  { label: "Products", href: "/products", page: "products" },
-  { label: "Education", href: "/education", page: "education" },
-  { label: "EcoScan", href: "/ai-scan", page: "ecoscan" },
-  { label: "About", href: "/about", page: "about" },
-] as const;
-
-const STORAGE_KEY = "ecoShopTheme";
-
-function useScrolled(threshold = 50) {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > threshold);
-    handler();
-    window.addEventListener("scroll", handler, { passive: true });
-    return () => window.removeEventListener("scroll", handler);
-  }, [threshold]);
-
-  return scrolled;
-}
-
-function applyDarkClass(dark: boolean) {
-  document.documentElement.classList.toggle("dark-mode", dark);
-}
-
-function useDarkMode() {
-  const [isDark, setIsDark] = useState(false);
-
-  // public/theme.js already applied the saved theme before the first paint.
-  useEffect(() => {
-    setIsDark(localStorage.getItem(STORAGE_KEY) === "true");
-    const handler = (e: StorageEvent) => {
-      if (e.key !== STORAGE_KEY || e.newValue === null) return;
-      setIsDark(e.newValue === "true");
-      applyDarkClass(e.newValue === "true");
-    };
-    window.addEventListener("storage", handler);
-    return () => window.removeEventListener("storage", handler);
-  }, []);
-
-  function toggle() {
-    const next = !isDark;
-    setIsDark(next);
-    applyDarkClass(next);
-    localStorage.setItem(STORAGE_KEY, String(next));
-  }
-
-  return { isDark, toggle };
-}
-
-/** Units in the cart; asked only when someone is signed in. */
-function useCartCount(signedIn: boolean) {
-  const [count, setCount] = useState(0);
-  useEffect(() => {
-    if (!signedIn) return setCount(0);
-    const load = () =>
-      void fetch("/api/cart", { credentials: "include" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data: { cart: Cart } | null) => data && setCount(data.cart.count))
-        .catch(() => {});
-    load();
-    window.addEventListener(CART_CHANGED, load);
-    return () => window.removeEventListener(CART_CHANGED, load);
-  }, [signedIn]);
-  return count;
-}
-
-const ACCOUNT_ITEMS = [
-  { label: "My orders", href: "/orders", icon: "box" },
-  { label: "Favorites", href: "/favorites", icon: "heart" },
-  { label: "Addresses", href: "/addresses", icon: "pin" },
-  { label: "My profile", href: "/profile", icon: "user" },
-] as const;
-
-function useSession() {
-  const [user, setUser] = useState<SessionUser | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const refresh = () => {
-    setLoading(true);
-    fetchSession()
-      .then((user) => setUser(user))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    refresh();
-  }, []);
-
-  return { user, loading, refresh };
-}
+import MobileMenu from "./parts/header/MobileMenu";
+import { useCartCount, useDarkMode, useScrolled, useSession } from "./parts/header/hooks";
+import { ACCOUNT_ITEMS, NAV_ITEMS, isActive } from "./parts/header/items";
 
 export default function Header() {
   const scrolled = useScrolled();
@@ -118,12 +17,8 @@ export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
-  const { user, loading, refresh } = useSession();
+  const { user, loading, refresh } = useSession(pathname);
   const cartCount = useCartCount(user !== null);
-
-  useEffect(() => {
-    refresh();
-  }, [pathname]);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -146,7 +41,8 @@ export default function Header() {
 
   async function handleLogout() {
     await endClientSession();
-    refresh();
+    await refresh();
+    setMobileOpen(false);
     setProfileMenuOpen(false);
     router.push("/");
   }
@@ -154,16 +50,6 @@ export default function Header() {
   useEffect(() => {
     setMobileOpen(false);
   }, [pathname]);
-
-  useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [mobileOpen]);
-
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   const menuItem =
     "flex min-h-[44px] w-full items-center gap-2.5 px-4 text-left font-semibold hover:bg-[var(--color-bg-surface-hover)]";
@@ -181,8 +67,8 @@ export default function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                aria-current={isActive(item.href) ? "page" : undefined}
-                className={`nav-link ${isActive(item.href) ? "active" : ""}`}
+                aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                className={`nav-link ${isActive(pathname, item.href) ? "active" : ""}`}
               >
                 {item.label}
               </Link>
@@ -271,59 +157,7 @@ export default function Header() {
       </header>
 
       {mobileOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation menu"
-          className="fixed inset-0 z-[9999] flex flex-col overflow-y-auto bg-[var(--color-band)] lg:hidden"
-        >
-          <div className="container-eco flex h-[var(--spacing-header)] shrink-0 items-center justify-between">
-            <span className="text-[1.65rem] font-black tracking-[-0.035em]">EcoShop</span>
-            <button
-              type="button"
-              autoFocus
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close menu"
-              className="grid h-11 w-11 place-items-center rounded-[6px] bg-[#35102f] text-white"
-            >
-              <Icon name="close" />
-            </button>
-          </div>
-          <nav aria-label="Main" className="container-eco flex flex-1 flex-col py-4">
-            {NAV_ITEMS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive(item.href) ? "page" : undefined}
-                className={`stitch py-4 text-3xl font-black tracking-[-0.03em] ${isActive(item.href) ? "text-[var(--color-link)]" : ""}`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            {user &&
-              ACCOUNT_ITEMS.map((item) => (
-                <Link key={item.href} href={item.href} className="stitch py-4 text-3xl font-black tracking-[-0.03em]">
-                  {item.label}
-                </Link>
-              ))}
-            {user?.type === "ADMIN" && (
-              <Link href="/dashboard" className="stitch py-4 text-3xl font-black tracking-[-0.03em]">
-                Admin panel
-              </Link>
-            )}
-          </nav>
-          <div className="container-eco pb-8">
-            {user ? (
-              <button type="button" onClick={handleLogout} className="btn-secondary w-full">
-                Sign out
-              </button>
-            ) : (
-              <Link href="/sign-in" className="btn-primary w-full">
-                Sign in
-              </Link>
-            )}
-          </div>
-        </div>
+        <MobileMenu pathname={pathname} user={user} onClose={() => setMobileOpen(false)} onLogout={handleLogout} />
       )}
     </>
   );

@@ -1,6 +1,6 @@
 // What the store services share about products: projection, DTO and cache invalidation.
 import type { Prisma } from "@prisma/client";
-import { invalidateCache, invalidateKey, productKey } from "@/lib/cache";
+import { invalidateCache } from "@/lib/cache";
 import type { StoreProduct } from "@/types/store";
 
 export const productSelect = {
@@ -27,9 +27,6 @@ export const toStoreProduct = (p: Row): StoreProduct => ({
 });
 
 /** The catalog shows the stock: a change must appear without waiting for the TTL (Art. IX). */
-export async function stockChanged(productIds: (number | null)[]): Promise<void> {
-  await Promise.all([
-    ...productIds.filter((id) => id !== null).map((id) => invalidateKey(productKey(id))),
-    invalidateCache("PRODUCTS"),
-  ]);
+export async function stockChanged(): Promise<void> {
+  await Promise.all([invalidateCache("PRODUCTS"), invalidateCache("BRANDS")]);
 }

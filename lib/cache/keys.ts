@@ -33,7 +33,6 @@ export const PREFIX = {
   BRANDS: "brands:",
   CERTIFICATES: "certificates:",
   USERS: "users:",
-  PHOTOS: "photos:",
 } as const;
 
 /**
@@ -158,22 +157,3 @@ export function userKey(id: number): string {
   return `${PREFIX.USERS}${id}`;
 }
 
-/**
- * Generates the cache key for the user listing (admin).
- * The user listing currently has no pagination/filters.
- *
- * @returns Key in the format "users:list"
- */
-export function usersKey(): string {
-  return `${PREFIX.USERS}list`;
-}
-
-/**
- * Generates the cache key for a product's photo listing.
- *
- * @param productId - Product ID
- * @returns Key in the format "photos:product:123"
- */
-export function productPhotosKey(productId: number): string {
-  return `${PREFIX.PHOTOS}product:${productId}`;
-}

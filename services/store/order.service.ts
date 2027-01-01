@@ -88,20 +88,18 @@ async function lockOrder(tx: Tx, id: number, from: OrderStatus[], data: Prisma.O
 }
 
 /** Gives the stock back. Called once per order, after `lockOrder` closed it. */
-async function returnStock(tx: Tx, orderId: number): Promise<(number | null)[]> {
+async function returnStock(tx: Tx, orderId: number): Promise<void> {
   const items = await tx.orderItem.findMany({ where: { orderId }, orderBy: { productId: "asc" } });
   for (const { productId, quantity } of items) {
     if (productId !== null) await tx.product.updateMany({ where: { id: productId }, data: { stock: { increment: quantity } } });
   }
-  return items.map((i) => i.productId);
 }
 
 /** Called when an account is deleted, in the same transaction. */
-export async function returnStockOfUser(tx: Tx, userId: number): Promise<(number | null)[]> {
+export async function returnStockOfUser(tx: Tx, userId: number): Promise<boolean> {
   const open = await tx.order.findMany({ where: { userId, status: { in: ["PENDING_PAYMENT", "PAID"] } }, select: { id: true } });
-  const products: (number | null)[] = [];
-  for (const { id } of open) products.push(...(await returnStock(tx, id)));
-  return products;
+  for (const { id } of open) await returnStock(tx, id);
+  return open.length > 0;
 }
 
 /** REQ-SHOP-16: no background job; runs before orders are read, created or paid. */
@@ -111,16 +109,17 @@ export async function expireOrders(now = new Date()): Promise<void> {
     select: { id: true },
   });
   for (const { id } of late) {
-    const products = await prisma.$transaction(async (tx) => {
+    const expired = await prisma.$transaction(async (tx) => {
       const { count } = await tx.order.updateMany({
         where: { id, status: "PENDING_PAYMENT" },
         data: { status: "EXPIRED", closedAt: now },
       });
-      if (count === 0) return [];
+      if (count === 0) return false;
       await tx.payment.updateMany({ where: { orderId: id, status: "PENDING" }, data: { status: "CANCELED" } });
-      return returnStock(tx, id);
+      await returnStock(tx, id);
+      return true;
     });
-    if (products.length > 0) await stockChanged(products);
+    if (expired) await stockChanged();
   }
 }
 
@@ -158,8 +157,8 @@ export async function checkout(userId: number, input: CheckoutInput): Promise<{ 
   if (repeated) return { order: toDto(await findOrder(viewer, repeated.id)), created: false };
 
   try {
-    const { id, products } = await prisma.$transaction((tx) => createFromCart(tx, userId, input));
-    await stockChanged(products);
+    const id = await prisma.$transaction((tx) => createFromCart(tx, userId, input));
+    await stockChanged();
     return { order: toDto(await findOrder(viewer, id)), created: true };
   } catch (err) {
     // The same checkout arrived twice at once: the other request made the order.
@@ -222,7 +221,7 @@ async function createFromCart(tx: Tx, userId: number, input: CheckoutInput) {
       },
     },
   });
-  return { id: order.id, products: items.map((i) => i.productId) };
+  return order.id;
 }
 
 /**
@@ -291,7 +290,7 @@ export async function simulate(viewer: Viewer, orderId: number, event: Simulated
 /** REQ-SHOP-15. */
 export async function cancel(viewer: Viewer, orderId: number): Promise<StoreOrder> {
   await findOrder(viewer, orderId);
-  const products = await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx) => {
     await lockOrder(
       tx,
       orderId,
@@ -301,9 +300,9 @@ export async function cancel(viewer: Viewer, orderId: number): Promise<StoreOrde
     );
     await tx.payment.updateMany({ where: { orderId, status: "PENDING" }, data: { status: "CANCELED" } });
     await tx.payment.updateMany({ where: { orderId, status: "APPROVED" }, data: { status: "REFUNDED" } });
-    return returnStock(tx, orderId);
+    await returnStock(tx, orderId);
   });
-  await stockChanged(products);
+  await stockChanged();
   return toDto(await findOrder(viewer, orderId));
 }
 

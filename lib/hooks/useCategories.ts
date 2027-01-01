@@ -26,7 +26,6 @@ import { useFetch } from "./useFetch";
 import { useMutation } from "./useMutation";
 import type {
   ListCategoriesResponse,
-  GetCategoryResponse,
   CreateCategoryBody,
   CreateCategoryResponse,
   UpdateCategoryBody,
@@ -46,16 +45,6 @@ import type {
  */
 export function useListCategories() {
   return useFetch<ListCategoriesResponse>("/api/categories");
-}
-
-/**
- * Fetches a specific category by ID.
- *
- * @param id - Category ID (if null, the hook does not run)
- * @returns Hook with the category data
- */
-export function useGetCategory(id: number | null) {
-  return useFetch<GetCategoryResponse>(id ? `/api/categories/${id}` : null);
 }
 
 /**

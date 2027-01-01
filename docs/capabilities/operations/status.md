@@ -35,3 +35,4 @@ Legend: ✅ implemented and tested · ◐ partial or untested · ❌ not impleme
 | REQ-OPS-27 | ✅ | test: tests/integration/operations-config.test.ts; manual: 2027-01-01 `docker compose up --build` healthy. The CI job, the published images and the deploy script **have not run** yet | 2027-01-01 |
 | REQ-OPS-28 | ✅ | manual: 2027-01-01 full suite: 184 tests, 183 pass, 1 skipped. Two existing tests changed: the page folder checked by REQ-OPS-22 moved to `web/`, and leftover Portuguese wording | 2027-01-01 |
 | REQ-OPS-29 | ◐ | test: web/e2e/scaffold.spec.ts and the other Playwright files (passed on 2026-12-13 (29/29), **not re-run** after the old Next pages were removed) | 2027-01-01 |
+| REQ-OPS-30 | ✅ | test: tests/integration/redis-and-cache.test.ts (failed before the fix of spec 021). Two processes can still race for the TTL of the key | 2027-01-01 |
