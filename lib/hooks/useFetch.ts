@@ -46,10 +46,8 @@ export function invalidateClientCache(prefix: string): void {
 
 /** `url` null loads nothing. */
 export function useFetch<T>(url: string | null): State<T> {
-  const [state, setState] = useState<State<T>>(() => {
-    const data = url ? getCached<T>(url) : null;
-    return { data, loading: !!url && data === null, error: null };
-  });
+  // Starts without the cached data: the first render must match the HTML of the server.
+  const [state, setState] = useState<State<T>>({ data: null, loading: !!url, error: null });
 
   useEffect(() => {
     if (!url) return;
