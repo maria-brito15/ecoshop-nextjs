@@ -1,0 +1,23 @@
+---
+// An address of the app typed by hand (/orders/3) goes to the file that shows it, and an
+// uploaded photo, which has no file, is read from this browser.
+import Base from "../layouts/Base.astro";
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<Base title="Page not found">
+  <main class="container-eco min-h-[70vh] py-20">
+    <h1 class="section-title">This page does not exist</h1>
+    <p class="mb-8 mt-3 text-xl">The address may have changed.</p>
+    <a href={`${base}/products/`} class="btn-primary">See the products</a>
+  </main>
+  <script>
+    import { BASE, toFile } from "@/demo/navigation";
+    const path = location.pathname.slice(BASE.length);
+    if (/^\/(products\/\d+|orders\/\d+(\/receipt)?)\/?$/.test(path)) location.replace(toFile(path));
+    if (path.startsWith("/data_photos/")) {
+      const photo = await fetch(path);
+      if (photo.ok) location.replace(URL.createObjectURL(await photo.blob()));
+    }
+  </script>
+</Base>

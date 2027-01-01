@@ -1,0 +1,29 @@
+---
+// Runs before any island: requests to /api wait for the in-browser server (demo/src/server.ts).
+import { ClientRouter } from "astro:transitions";
+---
+
+<ClientRouter fallback="none" />
+<script is:inline>
+  if (!window.__demo) {
+    const network = window.fetch.bind(window);
+    window.__demo = {};
+    const server = new Promise((resolve) => (window.__demo.start = resolve));
+    window.fetch = async (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : String(input), location.origin);
+      const local = url.origin === location.origin && /^\/(api|data_photos)\//.test(url.pathname);
+      return local ? (await server)(url, init) : network(input, init);
+    };
+    // A page change replaces the attributes of <html>; the theme and the state must survive it.
+    document.addEventListener("astro:before-swap", (e) => {
+      const next = e.newDocument.documentElement;
+      if (localStorage.getItem("ecoShopTheme") === "true") next.classList.add("dark-mode");
+      if (document.documentElement.dataset.demo) next.dataset.demo = document.documentElement.dataset.demo;
+    });
+  }
+</script>
+<script>
+  import { guard, serve } from "@/demo/server";
+  (window as unknown as { __demo: { start: (s: typeof serve) => void } }).__demo.start(serve);
+  document.addEventListener("astro:page-load", () => void guard());
+</script>

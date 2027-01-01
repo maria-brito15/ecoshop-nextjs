@@ -10,13 +10,14 @@
 | CAT | [catalog](catalog/spec.md) | 10 | 2 | 0 | 0 | 12 |
 | SHOP | [simulated-store](simulated-store/spec.md) | 20 | 0 | 0 | 0 | 20 |
 | PROD | [product-management](product-management/spec.md) | 8 | 0 | 0 | 0 | 8 |
-| REF | [reference-data](reference-data/spec.md) | 5 | 0 | 0 | 0 | 5 |
+| REF | [reference-data](reference-data/spec.md) | 6 | 0 | 0 | 0 | 6 |
 | MIDIA | [product-media](product-media/spec.md) | 6 | 1 | 0 | 0 | 7 |
 | USR | [user-management](user-management/spec.md) | 6 | 1 | 1 | 0 | 8 |
 | SCAN | [ecoscan](ecoscan/spec.md) | 8 | 2 | 0 | 0 | 10 |
 | CHAT | [sustainability-chat](sustainability-chat/spec.md) | 8 | 1 | 0 | 0 | 9 |
 | CONT | [institutional-content](institutional-content/spec.md) | 4 | 5 | 0 | 0 | 9 |
-| OPS | [operations](operations/spec.md) | 21 | 8 | 0 | 0 | 29 |
-| **Total** | | 123 | 30 | 1 | 1 | 155 |
+| DEMO | [static-demo](static-demo/spec.md) | 1 | 11 | 0 | 0 | 12 |
+| OPS | [operations](operations/spec.md) | 22 | 8 | 0 | 0 | 30 |
+| **Total** | | 126 | 41 | 1 | 1 | 169 |
 
 Legend: ✅ implemented and tested · ◐ partial or untested · ❌ does not meet the spec · ❔ not verified.

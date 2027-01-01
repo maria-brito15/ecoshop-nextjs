@@ -13,6 +13,8 @@ A catalog of sustainable products with an AI material scanner. Products of the E
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Gemini API](https://img.shields.io/badge/Gemini_API-8E75B2?logo=googlegemini&logoColor=white)
 
+**Demo:** https://maria-brito15.github.io/ecoshop-nextjs/
+
 > **Status:** under development, not in production. What is implemented and what is missing is in [`docs/capabilities/`](docs/capabilities/README.md).
 
 <img src="prints/home.png" alt="EcoShop home page" width="420" />
@@ -41,6 +43,16 @@ Sign in with the demo account (`john@customer.com`, password from `SEED_USER_PAS
 | Receipt | The values of the order | The document, which says it is a simulation with no fiscal value |
 
 The reasons are in [ADR-0025](docs/architecture/adr/0025-simulated-store-for-own-brand.md).
+
+### The demo
+
+[The demo](https://maria-brito15.github.io/ecoshop-nextjs/) has every feature and opens without installing anything. It runs on GitHub Pages, which is free but only serves files: hosting the API, PostgreSQL and Redis would cost money. So the API and the database run inside the visitor's browser.
+
+- The pages, API routes, rules, migrations and sample data are the same as in the app.
+- Redis, the photo folder, EcoScan and the chat are replaced. EcoScan and the chat give example answers, labeled as such.
+- What each person does stays in their own browser.
+
+`npm run demo:build` creates the site in `.demo/out`. The reasons are in [ADR-0026](docs/architecture/adr/0026-static-demo-running-the-api-in-the-browser.md).
 
 ## Tech stack
 
@@ -102,6 +114,7 @@ services/       # business rules
 lib/            # shared code
 prisma/         # data model, migrations and seed data
 tests/          # tests
+demo/           # static version for GitHub Pages
 specs/          # change specifications
 docs/           # capabilities, architecture and guides
 scripts/        # project checks
@@ -132,8 +145,8 @@ npm run check --prefix web && npm run build --prefix web
 
 Status verified on 2027-01-01, requirement by requirement in [`docs/capabilities/`](docs/capabilities/README.md):
 
-- Of 213 integration tests, 212 pass and 1 is skipped.
-- The site is not online: it needs a server for the API, PostgreSQL and Redis.
+- Of 221 integration tests, 220 pass and 1 is skipped.
+- Only the demo is online. The full version needs a server for the API, PostgreSQL and Redis.
 - The real Azure Custom Vision and Gemini integrations have not been tested.
 - The store has no coupons, reviews or returns, and buying requires an account.
 

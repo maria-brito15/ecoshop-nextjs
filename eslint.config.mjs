@@ -17,6 +17,7 @@ const config = [
       "public/**",
       "web/dist/**",
       "web/.astro/**",
+      ".demo/**",
       "prisma/migrations/**",
     ],
   },

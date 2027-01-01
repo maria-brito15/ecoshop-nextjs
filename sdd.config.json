@@ -29,6 +29,7 @@
       "code": [
         "web/src/pages/profile.astro",
         "web/src/islands/ProfilePage.tsx",
+        "web/src/islands/parts/profile/**",
         "app/api/users/[id]/**"
       ]
     },
@@ -66,6 +67,7 @@
       "code": [
         "web/src/pages/dashboard.astro",
         "web/src/islands/DashboardPage.tsx",
+        "web/src/islands/parts/admin/**",
         "app/api/products/**",
         "services/product.service.ts",
         "lib/schemas/product.ts"
@@ -91,6 +93,7 @@
         "app/api/products/[id]/photos/**",
         "app/data_photos/**",
         "services/photo.service.ts",
+        "lib/media/**",
         "lib/hooks/usePhotos.ts"
       ]
     },
@@ -127,6 +130,10 @@
         "web/src/layouts/**",
         "web/src/styles.css"
       ]
+    },
+    "DEMO": {
+      "folder": "static-demo",
+      "code": ["demo/**", ".github/workflows/demo.yml"]
     },
     "OPS": {
       "folder": "operations",
@@ -167,6 +174,8 @@
     { "path": "lib/redis.ts", "adr": "ADR-0020" },
     { "path": "lib/rate-limit.ts", "adr": "ADR-0020" },
     { "path": "services/photo.service.ts", "adr": "ADR-0011" },
+    { "path": "lib/media/photo-storage.ts", "adr": "ADR-0011" },
+    { "path": "demo/**", "adr": "ADR-0026" },
     { "path": "lib/ai/**", "adr": "ADR-0012" },
     { "path": "Dockerfile", "adr": "ADR-0019" },
     { "path": "docker-compose*.yml", "adr": "ADR-0019" },

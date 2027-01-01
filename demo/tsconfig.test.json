@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "paths": {
+      "@/lib/db": ["./demo/test-db.ts"],
+      "redis": ["./demo/src/redis.ts"],
+      "@/*": ["./*"]
+    }
+  }
+}

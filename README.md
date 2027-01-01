@@ -13,6 +13,8 @@ Catálogo de produtos sustentáveis com um identificador de materiais por IA. Os
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Gemini API](https://img.shields.io/badge/Gemini_API-8E75B2?logo=googlegemini&logoColor=white)
 
+**Demonstração:** https://maria-brito15.github.io/ecoshop-nextjs/
+
 > **Status:** em desenvolvimento, fora de produção. O que já existe e o que falta está em [`docs/capabilities/`](docs/capabilities/README.md).
 
 <img src="prints/home.png" alt="Página inicial do EcoShop" width="420" />
@@ -41,6 +43,16 @@ Entre com a conta de demonstração (`john@customer.com`, com a senha de `SEED_U
 | Recibo | Os valores do pedido | O documento, que avisa que é uma simulação sem valor fiscal |
 
 Os motivos estão na [ADR-0025](docs/architecture/adr/0025-simulated-store-for-own-brand.md).
+
+### A demonstração
+
+[A demonstração](https://maria-brito15.github.io/ecoshop-nextjs/) tem todas as funcionalidades e abre sem instalar nada. Ela fica no GitHub Pages, que é gratuito, mas só serve arquivos: hospedar a API, o PostgreSQL e o Redis custaria dinheiro. Por isso, a API e o banco de dados rodam dentro do navegador de quem visita.
+
+- As páginas, as rotas da API, as regras, as migrações e os dados iniciais são os mesmos do aplicativo.
+- O Redis, a pasta de fotos, o EcoScan e a conversa são substituídos. O EcoScan e a conversa dão respostas de exemplo, com aviso.
+- O que cada pessoa faz fica só no navegador dela.
+
+O comando `npm run demo:build` gera o site em `.demo/out`. Os motivos estão na [ADR-0026](docs/architecture/adr/0026-static-demo-running-the-api-in-the-browser.md).
 
 ## Tecnologias
 
@@ -102,6 +114,7 @@ services/       # regras de negócio
 lib/            # código compartilhado
 prisma/         # modelo de dados, migrações e dados iniciais
 tests/          # testes
+demo/           # versão estática para o GitHub Pages
 specs/          # especificações das mudanças
 docs/           # capacidades, arquitetura e guias
 scripts/        # verificações do projeto
@@ -132,8 +145,8 @@ O `npm test` precisa do PostgreSQL e do Redis. Use um banco separado, pois os te
 
 Situação verificada em 01/01/2027, requisito por requisito em [`docs/capabilities/`](docs/capabilities/README.md):
 
-- Dos 213 testes de integração, 212 passam e 1 é ignorado.
-- O site não está no ar: ele precisa de um servidor para a API, o PostgreSQL e o Redis.
+- Dos 221 testes de integração, 220 passam e 1 é ignorado.
+- Só a demonstração está no ar. A versão completa precisa de um servidor para a API, o PostgreSQL e o Redis.
 - A integração real com o Azure Custom Vision e com o Gemini não foi testada.
 - A loja não tem cupons, avaliações nem devoluções, e exige uma conta para comprar.
 

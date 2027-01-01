@@ -352,6 +352,8 @@ test("REQ-SHOP-19: the 31st order attempt in a minute is refused", async () => {
 });
 
 test("REQ-SHOP-20: the store seed has no demo users and changes nothing when repeated", async () => {
+  // The brand needs an ADMIN without one; an empty database has none.
+  if (!(await prisma.brand.findUnique({ where: { name: STORE_BRAND } }))) await createUserDirectly(email("store-owner"), "ADMIN");
   await seedStore(prisma);
   const count = () => Promise.all([prisma.user.count(), prisma.brand.count(), prisma.product.count()]);
   const first = await count();

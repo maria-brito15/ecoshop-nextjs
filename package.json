@@ -18,6 +18,8 @@
     "seed": "tsx prisma/seed.ts",
     "seed:store": "tsx prisma/seed-store.ts",
     "seed:admin": "tsx prisma/seed-admin.ts",
+    "demo:build": "node demo/build.mjs",
+    "demo:test": "tsx --tsconfig demo/tsconfig.test.json --test --test-concurrency=1 --test-reporter=dot $(ls tests/integration/*.test.ts | grep -v operations)",
     "sdd:check": "node scripts/sdd/spec-lint.mjs && node scripts/sdd/trace-check.mjs && node scripts/sdd/adr-index.mjs --check"
   },
   "dependencies": {
@@ -34,15 +36,19 @@
     "zod": "^3.22.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.4.3",
     "@eslint/eslintrc": "^3.3.7",
+    "@noble/hashes": "2.5.1",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.0.0",
     "@types/pg": "^8.11.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "buffer": "6.0.3",
     "dotenv": "^17.4.2",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.15",
+    "pglite-prisma-adapter": "0.7.2",
     "prettier": "^3.9.10",
     "tsx": "^4.21.0",
     "typescript": "^5.0.0"

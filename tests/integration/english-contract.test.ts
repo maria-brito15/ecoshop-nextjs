@@ -27,7 +27,7 @@ const FORBIDDEN = [
 ];
 const FORBIDDEN_RE = new RegExp(`\\b(${FORBIDDEN.join("|")})\\b`);
 
-const SOURCE_DIRS = ["app", "lib", "services", "types", "config", "prisma", "scripts/ops", "tests", "web/src", "web/e2e"];
+const SOURCE_DIRS = ["app", "lib", "services", "types", "config", "prisma", "scripts/ops", "tests", "web/src", "web/e2e", "demo"];
 const SOURCE_FILES = ["middleware.ts", "next.config.ts", "eslint.config.mjs"];
 const SOURCE_EXT = /\.(ts|tsx|astro|mjs|prisma|sql)$/;
 

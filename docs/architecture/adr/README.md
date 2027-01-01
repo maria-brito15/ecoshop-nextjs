@@ -30,3 +30,4 @@
 | [ADR-0023](0023-english-wire-and-data-contract.md) | English wire and data contract, with the migrations restarted from zero | Accepted | supersedes ADR-0022 |
 | [ADR-0024](0024-astro-frontend-with-next-as-internal-api.md) | Astro frontend as the public server, with Next.js as the internal API | Accepted |  |
 | [ADR-0025](0025-simulated-store-for-own-brand.md) | A complete store for EcoShop's own brand, with simulated payment and made-up personal data | Accepted |  |
+| [ADR-0026](0026-static-demo-running-the-api-in-the-browser.md) | A static demo that runs the real API and a PostgreSQL in the visitor's browser | Accepted |  |
