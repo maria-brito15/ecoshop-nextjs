@@ -2,7 +2,7 @@
 
 - **Track:** full (new framework for the UI layer; moves a sensitive path)
 - **Affected capabilities:** CONT, CAT, AUTH, AUTZ, USR, SCAN, CHAT, PROD, OPS (UI only; no API behavior change)
-- **Status:** Approved (G1 and G2) on 2026-12-13; implementing
+- **Status:** Approved (G1 and G2) on 2026-12-13; implemented on 2027-01-01
 - **Author / approver:** Claude / project owner · **Date:** 2026-12-13
 - **Depends on:** spec 016 (English contract), ADR-0017 (access decision in the handler)
 

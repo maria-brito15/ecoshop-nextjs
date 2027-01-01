@@ -16,3 +16,4 @@ Legend: ✅ implemented and tested · ◐ partial or untested · ❌ not impleme
 | REQ-CAT-08 | ◐ | code: services/product.service.ts (getProduct includes certificates); no test | 2026-11-10 |
 | REQ-CAT-09 | ✅ | test: tests/integration/input-and-errors.test.ts | 2026-11-11 |
 | REQ-CAT-10 | ✅ | test: tests/integration/redis-and-cache.test.ts (stable key, distinct filters, normalized name, 400 above 100). The listing's database path **was not re-run** (catalog.test.ts needs a database) | 2026-11-11 |
+| REQ-CAT-11 | ◐ | test: web/e2e/pages.spec.ts (list, detail, price sort; passed on 2026-12-13 (29/29), **not re-run** after the old Next pages were removed); brand filter, gallery and certificates have no UI test | 2027-01-01 |

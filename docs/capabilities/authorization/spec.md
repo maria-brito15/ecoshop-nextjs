@@ -27,7 +27,8 @@ Visitor (no session) · CUSTOMER · BRAND (today with no rights beyond CUSTOMER)
 | REQ-AUTZ-05 | When someone reads or changes /api/users/[id], the system shall allow only the user themselves or an ADMIN, and shall allow deletion only to an ADMIN. | CUSTOMER A reads A → 200; reads B → 403; changes B → 403; deletes A → 403; ADMIN reads A → 200 |
 | REQ-AUTZ-06 | When a request reaches the middleware, the system shall require a session on /profile and on /api/users/[id] (the collection /api/users decides in its handler, REQ-AUTZ-04) (redirect to /sign-in?next= for pages and respond 401 JSON for the API) and shall require ADMIN on /dashboard (redirect other roles to /). | middleware(/profile) without a cookie → 307 to /sign-in?next=%2Fprofile; /api/users/1 without a cookie → 401; /dashboard with CUSTOMER → 307 to / |
 | REQ-AUTZ-07 | If an API route does not declare its access policy, the system shall deny it by default. | A test walks all app/api routes and fails for a route without a declared policy |
-| REQ-AUTZ-08 | When a visitor opens the /ai-scan page, the system shall redirect them to login. | /ai-scan without a session → 307 to /sign-in?next=%2Fai-scan |
+| REQ-AUTZ-08 | When a visitor opens the /ai-scan page, the system shall redirect them to login. | /ai-scan without a session → redirect to /sign-in?next=%2Fai-scan |
+| REQ-AUTZ-09 | When a request for a protected page has no valid access token, the public server shall redirect to `/api/auth/refresh?next=<path+query>` if a `refresh` cookie is present, otherwise to `/sign-in?next=<path>`; when the session is valid but not ADMIN on an admin page, it shall redirect to `/`. This runs before rendering and is only a first filter: the API handler still decides (ADR-0017, ADR-0024). | Anonymous `/profile`, `/ai-scan`, `/dashboard` → 302 to sign-in; refresh cookie only → 302 to the refresh endpoint; CUSTOMER on `/dashboard` → 302 to `/`; ADMIN → 200 |
 
 ## Edge cases
 

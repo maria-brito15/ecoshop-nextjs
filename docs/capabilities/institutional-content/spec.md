@@ -23,6 +23,8 @@ Visitor and users.
 | REQ-CONT-03 | When a visitor opens the education area, the system shall show the educational content. | /education renders the content |
 | REQ-CONT-04 | When a visitor opens the About page, the system shall show the team and the mission. | /about renders |
 | REQ-CONT-05 | When a product shows a computed (not registered) environmental impact, the system shall label it as an illustrative estimate, visibly next to the number. | The product page shows "Illustrative estimate calculated from the price" next to the impact card |
+| REQ-CONT-06 | The home, about and education pages shall be rendered to HTML on the server and stay readable without JavaScript. | The HTML of each contains its text; nothing is hidden with JavaScript disabled |
+| REQ-CONT-07 | Where an element scrolls into view, opens or appears, the interface shall animate it; when the system asks for reduced motion, it shall show the end state at once. | Elements end fully visible; with reduced motion nothing animates |
 
 ## Edge cases
 

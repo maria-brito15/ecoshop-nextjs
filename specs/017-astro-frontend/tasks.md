@@ -14,8 +14,19 @@ Rule: one task per commit; the commit message carries the task ID. A failing tes
 | T8 | Port products list and detail (filter, sort, gallery, certificates, metrics) | REQ-CAT-11 | T6 | tests pass; photos load through the proxy | [x] |
 | T9 | Port dashboard and ai-scan | REQ-AUTZ-09, REQ-OPS-25 | T7 | tests pass | [x] |
 | T9a | Motion animations: scroll-in, product cards, chat panel; reduced motion; visible without JS | REQ-CONT-07 | T6, T8 | `static-and-motion.spec.ts` passes | [x] |
-| T10 | `Dockerfile` web stage, compose files (`web` public, `app` internal), `next.config.ts` cleanup, CI job | REQ-OPS-27 | T9 | `docker compose up` healthy; CI green | [ ] |
-| T11 | Remove the old `app/` pages and components; update `sdd.config.json` and `.claude/rules/ui.md` | REQ-OPS-25 | T10 | `tsc`, lint, `npm run test:quiet` green (OPS-28) | [ ] |
-| T12 | Consolidate living specs, overview, run-and-test guide, status.md; ADR-0024 → Accepted; `sdd:check` | — | T11 | `npm run sdd:check` passes; each ✅ cites its test | [ ] |
+| T10 | `Dockerfile` web stage, compose files (`web` public, `app` internal), `next.config.ts` cleanup, CI job | REQ-OPS-27 | T9 | `docker compose up` healthy; CI green | [x] |
+| T11 | Remove the old `app/` pages and components; update `sdd.config.json` and `.claude/rules/ui.md` | REQ-OPS-25 | T10 | `tsc`, lint, `npm run test:quiet` green (OPS-28) | [x] |
+| T12 | Consolidate living specs, overview, run-and-test guide, status.md; ADR-0024 → Accepted; `sdd:check` | — | T11 | `npm run sdd:check` passes; each ✅ cites its test | [x] |
 
 Done when: every task above is checked and the verification plan of `plan.md` passes.
+
+## Notes from T10-T12 (2027-01-01)
+
+Risks found while taking the work over, all fixed in T10:
+- Pages served as files skipped the security headers (REQ-OPS-12): `web/server.mjs` sets them for every response.
+- The extra hop made every client share one rate-limit address behind a reverse proxy (REQ-OPS-16): the publishing compose now counts 2 proxies.
+- Behind HTTPS, Astro's origin check would refuse photo uploads, and the proxy replaced the public protocol with `http`.
+- Redirects from the API could expose its internal address.
+- Older defects, not caused by this change: photo uploads failed in Docker and new photos needed a restart (REQ-MIDIA-01).
+
+The Playwright suite has not been re-run after T11; it starts only on the owner's request (Q4).

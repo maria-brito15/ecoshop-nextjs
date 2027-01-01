@@ -35,7 +35,7 @@ The conversation context is not persisted on the server. Fixed on 2026-11-10: be
 
 ## Interfaces
 
-POST /api/ai/chat · Gemini 2.0 Flash · `app/components/FloatingChat.tsx` (mounted in `app/layout.tsx`).
+POST /api/ai/chat · Gemini 2.0 Flash · `web/src/islands/FloatingChat.tsx` (mounted in `web/src/layouts/Base.astro`).
 
 ## Applicable NFRs
 

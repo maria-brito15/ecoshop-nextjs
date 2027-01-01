@@ -22,7 +22,7 @@ Legend: ✅ implemented and tested · ◐ partial or untested · ❌ not impleme
 | REQ-AUTH-14 | ✅ | test: tests/integration/authentication.test.ts | 2026-11-10 |
 | REQ-AUTH-15 | ◐ | test: tests/integration/input-and-errors.test.ts (schemas of the 3 flows, run without a database); the tests for duplicate sign-up in another case and for login of an old account **were not run** (they need a database) | 2026-11-11 |
 | REQ-AUTH-16 | ✅ | test: tests/integration/input-and-errors.test.ts (public sign-up, admin sign-up and update; counts bytes) | 2026-11-11 |
-| REQ-AUTH-17 | ◐ | test: tests/integration/input-and-errors.test.ts (`localPathOrRoot`, 14 inputs); the screen `app/(auth)/sign-in/page.tsx` uses the function (checked by `tsc`), **no UI test** | 2026-11-11 |
+| REQ-AUTH-17 | ◐ | test: tests/integration/input-and-errors.test.ts (`localPathOrRoot`, 14 inputs); the screen `web/src/islands/SignInPage.tsx` uses the function (checked by `tsc`), **no UI test** | 2026-11-11 |
 | REQ-AUTH-18 | ✅ | test: tests/integration/session.test.ts | 2026-11-11 |
 | REQ-AUTH-19 | ◐ | test: tests/integration/session.test.ts (service with an in-memory store, single use, concurrency, role re-read, Redis down; REAL store in Redis: hash only, expiry, GETDEL, revocation). The full cycle over HTTP (login → cookies → refresh) **was not run** (needs a database). The 15 min duration is an initial value without measurement | 2026-11-11 |
 | REQ-AUTH-20 | ◐ | test: tests/integration/session.test.ts (logout, revoke all, never throws). Revocation on password change and user deletion is in the code (`user.service`) **without an end-to-end test** (needs a database) | 2026-11-11 |

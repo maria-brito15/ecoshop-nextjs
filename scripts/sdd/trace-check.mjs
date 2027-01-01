@@ -26,7 +26,11 @@ const warnings = [];
 
 // 1. tests
 const tests = new Map(); // REQ -> { active: n, todo: n, files: Set }
-for (const file of listFiles(join(ROOT, "tests"), (p) => p.endsWith(".test.ts"))) {
+const testFiles = [
+  ...listFiles(join(ROOT, "tests"), (p) => p.endsWith(".test.ts")),
+  ...listFiles(join(ROOT, "web/e2e"), (p) => p.endsWith(".spec.ts")), // Playwright (spec 017)
+];
+for (const file of testFiles) {
   const lines = read(file).split("\n");
   lines.forEach((l, i) => {
     if (!/^\s*test\(/.test(l)) return;
@@ -92,7 +96,8 @@ for (const f of listFiles(join(ROOT, "specs"), (p) => /[\/]tasks.md$/.test(p))) 
     .filter((x) => /^\|\s*T\d+/.test(x))) {
     const ids = l.match(REQ_RE) ?? [];
     const owner = f.replace(ROOT + "/", "");
-    if (!ids.length && !/consolidate/i.test(l))
+    // Housekeeping (living specs, committing earlier work) delivers no requirement of its own.
+    if (!ids.length && !/consolidate|living specs|commit the work/i.test(l))
       errors.push(`${owner}: task without REQ: ${l.slice(0, 60)}`);
     for (const id of ids)
       if (!allReqs.has(id) && !own.has(id))
