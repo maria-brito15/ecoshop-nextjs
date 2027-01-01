@@ -11,13 +11,13 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@astrojs/node": "^11.2.0",
-    "@astrojs/react": "^7.1.10",
+    "@astrojs/node": "^11.2.3",
+    "@astrojs/react": "^7.1.11",
     "@fontsource-variable/hanken-grotesk": "^6.0.2",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.5.1",
+    "astro": "^7.5.5",
     "jose": "^5.10.0",
-    "motion": "^15.0.2",
+    "motion": "^15.0.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "tailwindcss": "^4.0.0",
@@ -25,9 +25,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^22.20.8",
-    "@types/react": "^19.0.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.0.0",
     "typescript": "^5.0.0"
   }
