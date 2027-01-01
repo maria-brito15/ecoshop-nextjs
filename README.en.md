@@ -121,3 +121,5 @@ Portfolio project. Free to use as a reference.
 ---
 
 Developed by [Maria Brito](https://dudabrito.netlify.app/)
+
+If this project helped you, [buy me a coffee on Ko-fi](https://ko-fi.com/dudapbrt) ☕
