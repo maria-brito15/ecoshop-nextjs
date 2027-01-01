@@ -1,38 +1,14 @@
-// Ported from app/(ai-scan)/ai-scan/page.tsx (spec 017): React island rendered by Astro.
-// app/(ai-scan)/ai-scan/page.tsx
-
-/**
- * ECOSCAN AI PAGE
- *
- * Route: "/ai-scan"
- *
- * Main page of EcoShop's artificial intelligence feature.
- * It lets users take photos of waste and get information
- * on how to dispose of it correctly.
- *
- * Flow:
- * 1. User selects/drags an image
- * 2. Sends it to the backend via FormData
- * 3. Azure Vision classifies the material
- * 4. Gemini generates a detailed sustainability analysis
- * 5. Shows the results (material, confidence, disposal tips)
- *
- * Page states:
- * - Upload: user selects an image
- * - Processing: the AI is analyzing (loading)
- * - Success: shows the detailed analysis
- * - Failure: shows a suggestion to improve the photo
- *
- * @see lib/hooks/useAI.ts - useScan hook
- * @see app/api/ai/scan/route.ts - API endpoint
- */
-
-
+// EcoScan page (specs 017 and 018). Route: "/ai-scan", signed-in users only. The user sends a photo,
+// Azure names the material, Gemini explains what to do with it, and the answer is shown
+// as the same kind of label the products have.
 import { useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useScan } from "@/lib/hooks/useAI";
 import type { AiAnalysis } from "@/types/ai";
 import type { ScanResponse } from "@/types/api";
+import { scannedMaterial } from "../lib/material";
+import Icon from "./parts/Icon";
+import { ErrorNotice } from "./parts/Notice";
 
 // Image formats accepted by Azure Vision
 const VALID_TYPES = [
@@ -59,58 +35,9 @@ function formatBytes(bytes: number) {
   return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
 }
 
-/**
- * Returns colors based on the AI confidence percentage.
- * - ≥85%: green (high confidence)
- * - ≥70%: yellow (medium confidence)
- * - <70%: red (low confidence)
- */
-function getConfidenceColors(conf: number) {
-  if (conf >= 85) return { bg: "#d1fae5", color: "#065f46", border: "#10b981" };
-  if (conf >= 70) return { bg: "#fef3c7", color: "#92400e", border: "#f59e0b" };
-  return { bg: "#fee2e2", color: "#991b1b", border: "#ef4444" };
-}
-
-// ----------------------------------------------------------------------------
-// RESULT COMPONENTS
-// ----------------------------------------------------------------------------
-
-/**
- * Information card used to display the results.
- */
-interface CardProps {
-  icon: string;
-  title: string;
-  colorClass: string;
-  children: React.ReactNode;
-  fullWidth?: boolean;
-}
-
-function InfoCard({ icon, title, colorClass, children, fullWidth }: CardProps) {
-  return (
-    <div
-      className={`bg-[var(--color-bg-surface)] rounded-2xl p-8 border border-[var(--color-border)] shadow-[0_2px_8px_rgba(26,58,46,0.06)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-card)] hover:border-[var(--color-primary)] ${fullWidth ? "col-span-full" : ""}`}
-    >
-      <div className="flex items-center gap-4 mb-6 pb-5 border-b border-[var(--color-border)]">
-        <div
-          className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0 ${colorClass}`}
-        >
-          {icon}
-        </div>
-        <h3 className="text-lg font-bold text-[var(--color-text-primary)]">
-          {title}
-        </h3>
-      </div>
-      <div className="text-[var(--color-text-secondary)] leading-relaxed text-[0.95rem]">
-        {children}
-      </div>
-    </div>
-  );
-}
-
 function SustainabilityText({ value }: { value: unknown }) {
   if (!value)
-    return <p className="italic opacity-60">Information not available.</p>;
+    return <p className="text-[var(--color-text-secondary)]">No information.</p>;
   const text =
     typeof value === "string" ? value : JSON.stringify(value, null, 2);
   const paras = text.split(/\n\n+/).filter(Boolean);
@@ -130,203 +57,68 @@ function SustainabilityText({ value }: { value: unknown }) {
   );
 }
 
-function isSuccess(data: ScanResponse): data is ScanResponse & {
-  success: true;
-  material: string;
-  confidence: number;
-  sustainability_analysis: AiAnalysis;
-} {
+type Success = ScanResponse & { success: true; material: string; confidence: number; sustainability_analysis: AiAnalysis };
+
+const SECTIONS: { key: keyof AiAnalysis; title: string }[] = [
+  { key: "disposal_instructions", title: "How to dispose of it" },
+  { key: "recyclability", title: "Can it be recycled?" },
+  { key: "sustainable_tips", title: "What to do instead" },
+  { key: "environmental_impact", title: "Impact" },
+  { key: "decomposition_time", title: "How long it lasts in nature" },
+  { key: "recycling_benefits", title: "Why recycle it" },
+];
+
+function ScanLabel({ data, photo, onReset }: { data: Success; photo?: string; onReset: () => void }) {
+  const material = scannedMaterial(data.material);
   return (
-    data.success === true &&
-    data.material != null &&
-    data.confidence != null &&
-    data.sustainability_analysis != null
-  );
-}
-
-function isInsufficient(data: ScanResponse): data is ScanResponse & {
-  success: false;
-  confidence: number;
-  required_minimum_confidence: number;
-} {
-  return (
-    data.success === false &&
-    data.confidence != null &&
-    data.required_minimum_confidence != null
-  );
-}
-
-/**
- * Result when the analysis succeeded.
- * Shows the identified material, confidence and the full analysis.
- */
-function SuccessResult({
-  data,
-  onReset,
-}: {
-  data: ScanResponse & {
-    success: true;
-    material: string;
-    confidence: number;
-    sustainability_analysis: AiAnalysis;
-  };
-  onReset: () => void;
-}) {
-  const a = data.sustainability_analysis;
-  const conf = data.confidence;
-  const colors = getConfidenceColors(conf);
-
-  const formattedMaterial = data.material
-    .replace(/_/g, " ")
-    .split(" ")
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-    .join(" ");
-
-  return (
-    <div
-      className="mt-10 animate-[fadeSlideUp_0.6s_ease_forwards]"
-      aria-live="polite"
-    >
-      <div className="text-center mb-12">
-        <span
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold mb-4 border"
-          style={{
-            background: colors.bg,
-            color: colors.color,
-            borderColor: colors.border,
-          }}
-        >
-          ✅ Confidence: {conf.toFixed(1)}%
-        </span>
-        <h2 className="font-display text-5xl font-extrabold text-[var(--color-text-primary)] mb-2 leading-tight">
-          {formattedMaterial}
-        </h2>
-        <p className="text-[var(--color-text-secondary)] text-base">
-          Identification completed successfully
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        <InfoCard
-          icon="🌍"
-          title="Environmental Impact"
-          colorClass="bg-[var(--color-primary-light)] text-[var(--color-primary)]"
-        >
-          <SustainabilityText value={a.environmental_impact} />
-        </InfoCard>
-        <InfoCard
-          icon="⏳"
-          title="Decomposition"
-          colorClass="bg-amber-50 text-amber-500 dark:bg-amber-500/15"
-        >
-          <SustainabilityText value={a.decomposition_time} />
-        </InfoCard>
-        <InfoCard
-          icon="🗑️"
-          title="How to Dispose"
-          colorClass="bg-blue-50 text-blue-500 dark:bg-blue-500/15"
-        >
-          <SustainabilityText value={a.disposal_instructions} />
-        </InfoCard>
-        <InfoCard
-          icon="♻️"
-          title="Recyclability"
-          colorClass="bg-emerald-50 text-emerald-500 dark:bg-emerald-500/15"
-        >
-          <SustainabilityText value={a.recyclability} />
-        </InfoCard>
-        <InfoCard
-          icon="💡"
-          title="Sustainable Tips"
-          colorClass="bg-purple-50 text-purple-600 dark:bg-purple-500/15"
-          fullWidth
-        >
-          <SustainabilityText value={a.sustainable_tips} />
-        </InfoCard>
-        <InfoCard
-          icon="❤️"
-          title="Why recycle this item?"
-          colorClass="bg-red-50 text-red-500 dark:bg-red-500/15"
-          fullWidth
-        >
-          <SustainabilityText value={a.recycling_benefits} />
-        </InfoCard>
-      </div>
-
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-10">
-        <button
-          onClick={onReset}
-          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-sm bg-[var(--color-bg-surface)] border-2 border-[var(--color-border)] text-[var(--color-text-primary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] hover:-translate-y-0.5 transition-all duration-200"
-        >
-          🔄 Analyze Another Item
+    <div aria-live="polite" className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[22rem_1fr]">
+      <div className="lg:sticky lg:top-[calc(var(--spacing-header)+24px)]">
+        <div className="tag !h-auto [--tag-ring:#35102f] border-2 border-[var(--color-border)]">
+          <div className={`tag-top swatch-${material.swatch} !h-64`}>{photo && <img src={photo} alt="The photo you sent" />}</div>
+          <div className="tag-body !p-6">
+            <p className="text-[var(--color-text-secondary)]">This looks like</p>
+            <h2 className="text-[2.6rem] !leading-[0.98]">{material.label}</h2>
+            <p className="stitch mt-4 pt-4">
+              The scanner is <strong>{data.confidence.toFixed(0)}% sure</strong>. The text beside this was written by AI, so
+              check the rules of your city too.
+            </p>
+          </div>
+        </div>
+        <button type="button" onClick={onReset} className="btn-primary mt-5 w-full">
+          Analyze another item
         </button>
-        <Link
-          href="/products"
-          className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-sm bg-[var(--color-primary)] text-white shadow-[var(--shadow-btn)] hover:bg-[var(--color-primary-hover)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(45,149,105,0.4)] transition-all duration-200"
-        >
-          🛍️ See Sustainable Alternatives
+        <Link href="/products" className="btn-secondary mt-3 w-full">
+          See the products
         </Link>
       </div>
-    </div>
-  );
-}
-
-/**
- * Result when the analysis failed (low confidence or unidentified material).
- * Shows a suggestion to improve the photo.
- */
-function InsufficientResult({
-  data,
-  onReset,
-}: {
-  data: ScanResponse & {
-    success: false;
-    confidence: number;
-    required_minimum_confidence: number;
-  };
-  onReset: () => void;
-}) {
-  return (
-    <div
-      className="mt-10 p-8 rounded-2xl text-center bg-amber-50 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30 animate-[fadeSlideUp_0.6s_ease_forwards]"
-      aria-live="polite"
-    >
-      <span className="text-5xl mb-4 block">🔍</span>
-      <h3 className="text-xl font-bold text-amber-800 dark:text-amber-300 mb-2">
-        Could not identify it reliably
-      </h3>
-      <p className="text-amber-700 dark:text-amber-400 mb-4 max-w-md mx-auto">
-        {data.message}
-      </p>
-      <div className="inline-block bg-white dark:bg-white/10 rounded-xl px-6 py-3 mb-4 text-sm border border-amber-200 dark:border-amber-500/20">
-        <span className="text-amber-600 dark:text-amber-400">
-          Confidence obtained: <strong>{data.confidence.toFixed(1)}%</strong>{" "}
-          (minimum: {data.required_minimum_confidence}%)
-        </span>
+      <div>
+        {SECTIONS.map(({ key, title }) => (
+          <section key={key} className="stitch border-[var(--color-border-hover)] py-6 first:border-t-0 first:pt-0">
+            <h3 className="mb-2 text-2xl">{title}</h3>
+            <div className="max-w-[44em] text-[var(--color-text-secondary)]">
+              <SustainabilityText value={data.sustainability_analysis[key]} />
+            </div>
+          </section>
+        ))}
       </div>
-      <p className="text-amber-600 dark:text-amber-400 text-sm mb-6">
-        💡 <strong>Tip:</strong> {data.suggestion}
-      </p>
-      <button
-        onClick={onReset}
-        className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-sm bg-[var(--color-primary)] text-white shadow-[var(--shadow-btn)] hover:bg-[var(--color-primary-hover)] hover:-translate-y-0.5 transition-all duration-200"
-      >
-        📷 Try Again
-      </button>
     </div>
   );
 }
 
-// ----------------------------------------------------------------------------
-// MAIN PAGE
-// ----------------------------------------------------------------------------
+function isSuccess(data: ScanResponse): data is Success {
+  return (
+    data.success === true && data.material != null && data.confidence != null && data.sustainability_analysis != null
+  );
+}
 
-export default function IaScanPage() {
+export default function AiScanPage() {
   const [file, setFile] = useState<SelectedFile | null>(null);
   const [dragover, setDragover] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const { data, loading, error: hookError, execute } = useScan();
+  // The hook keeps its last result; this says whether it still belongs on screen (REQ-SCAN-10).
+  const [resultOpen, setResultOpen] = useState(false);
 
   function validateFile(file: File): string | null {
     if (!VALID_TYPES.includes(file.type))
@@ -358,6 +150,7 @@ export default function IaScanPage() {
     if (file?.previewUrl) URL.revokeObjectURL(file.previewUrl);
     setFile(null);
     setLocalError(null);
+    setResultOpen(false);
     if (fileRef.current) fileRef.current.value = "";
   }
 
@@ -365,6 +158,7 @@ export default function IaScanPage() {
     if (!file) return;
     const form = new FormData();
     form.append("image", file.file);
+    setResultOpen(true);
     execute("/api/ai/scan", form);
   }
 
@@ -382,153 +176,92 @@ export default function IaScanPage() {
     if (file) selectFile(file);
   }, []);
 
-  const showResult = !loading && data != null;
-  const success = showResult && data && isSuccess(data);
-  const insufficient =
-    showResult && data && !success && isInsufficient(data);
+  const success = resultOpen && !loading && data && isSuccess(data) ? data : null;
+  // A response the page can't read as a result still has to say something.
+  const unclear = resultOpen && !loading && data && !success ? data : null;
+  const error = localError ?? (resultOpen ? hookError : null);
 
   return (
-    <main className="min-h-screen bg-[var(--color-bg-body)]">
-      {/* HERO SECTION */}
-      <section className="text-center py-16 md:py-24 bg-[var(--color-bg-body)] [background-image:radial-gradient(circle_at_50%_0%,rgba(45,149,105,0.06)_0%,transparent_50%)] border-b border-[var(--color-border)] mb-10">
-        <div className="container-eco">
-          <span className="badge-eco mb-6 mx-auto">
-            🤖 Artificial Intelligence
-          </span>
-          <h1 className="font-display text-5xl md:text-6xl font-extrabold leading-tight mb-4">
-            EcoScan <span className="text-gradient-eco">IA</span>
-          </h1>
-          <p className="text-[var(--color-text-secondary)] text-lg max-w-xl mx-auto">
-            Use our technology to identify waste and find the right way to dispose of it in seconds.
+    <main className="min-h-screen">
+      <section className="band">
+        <div className="container-eco pb-10 pt-8 md:pb-14 md:pt-12">
+          <h1 className="headline">EcoScan</h1>
+          <p className="mt-4 max-w-[34em] text-xl">
+            Take a photo of something with no label. EcoScan names the material and explains what to do with it.
           </p>
         </div>
       </section>
 
-      <div className="container-eco pb-24">
-        {/* ERROR MESSAGES */}
-        {(localError || hookError) && (
-          <div
-            className="flex items-start gap-4 p-5 rounded-xl mb-8 bg-red-50 border border-red-200 text-red-800 dark:bg-red-900/20 dark:border-red-800/40 dark:text-red-300"
-            role="alert"
-          >
-            <span className="text-xl flex-shrink-0 mt-0.5">⚠️</span>
-            <div>
-              <strong className="block font-semibold mb-0.5">
-                Oops! Something went wrong.
-              </strong>
-              <span className="text-sm">{localError ?? hookError}</span>
-            </div>
+      <div className="container-eco py-10 md:py-14">
+        {error && !loading && (
+          <div className="mb-6 max-w-2xl">
+            <ErrorNotice title="EcoScan could not read this photo">{error}</ErrorNotice>
+          </div>
+        )}
+        {unclear && (
+          <div className="mb-6 max-w-2xl">
+            <ErrorNotice title="EcoScan is not sure about this one">
+              <p>{unclear.message}</p>
+              <p>{unclear.suggestion}</p>
+            </ErrorNotice>
           </div>
         )}
 
-        {/* UPLOAD AREA */}
-        {!file && !showResult && (
-          <div className="max-w-2xl mx-auto bg-[var(--color-bg-surface)] rounded-2xl p-3 border border-[var(--color-border)] shadow-[var(--shadow-card)]">
-            <div
-              role="button"
-              tabIndex={0}
-              aria-label="Image upload area"
-              onDragOver={onDragOver}
-              onDragLeave={onDragLeave}
-              onDrop={onDrop}
-              onClick={() => fileRef.current?.click()}
-              onKeyDown={(e) => e.key === "Enter" && fileRef.current?.click()}
-              className={`flex flex-col items-center justify-center gap-4 px-8 py-16 rounded-xl cursor-pointer border-2 border-dashed bg-[var(--color-bg-body)] transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] ${
-                dragover
-                  ? "border-[var(--color-primary)] bg-[var(--color-primary-light)] scale-[1.01]"
-                  : "border-[var(--color-border)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-light)]"
-              }`}
-            >
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/jpeg,image/png,image/gif,image/webp"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) selectFile(f);
-                }}
-              />
-              <div
-                className={`w-20 h-20 rounded-full flex items-center justify-center bg-[var(--color-bg-surface)] shadow-sm border border-[var(--color-border)] text-4xl transition-transform duration-300 ${dragover ? "scale-110 -rotate-12" : "group-hover:scale-110"}`}
-              >
-                ☁️
+        {success ? (
+          <ScanLabel data={success} photo={file?.previewUrl} onReset={reset} />
+        ) : loading ? (
+          <div aria-live="polite" className="max-w-2xl">
+            <div className="swatch-blank h-3 animate-pulse rounded-full" />
+            <h2 className="mt-5 text-3xl">Reading the material</h2>
+            <p className="mt-1 text-[var(--color-text-secondary)]">This can take a few seconds.</p>
+          </div>
+        ) : file ? (
+          <div className="panel flex max-w-2xl flex-col gap-5 p-5 sm:flex-row sm:items-center">
+            <img src={file.previewUrl} alt="Your photo" className="h-40 w-full rounded-[6px] object-cover sm:h-32 sm:w-32" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xl font-extrabold">{file.name}</p>
+              <p className="mb-4 text-[var(--color-text-secondary)]">{file.size}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={analyze} className="btn-primary">
+                  Analyze
+                </button>
+                <button type="button" onClick={reset} className="btn-secondary">
+                  Choose another
+                </button>
               </div>
-              <div className="text-center">
-                <h3 className="font-display text-xl font-bold text-[var(--color-text-primary)] mb-1">
-                  Drag a photo or click to select
-                </h3>
-                <p className="text-[var(--color-text-secondary)] text-sm">
-                  Supports JPG, PNG, GIF, WebP &mdash; max. 10 MB
-                </p>
-              </div>
-              <span className="px-6 py-2.5 rounded-full text-sm font-semibold bg-[var(--color-bg-surface)] border border-[var(--color-border)] text-[var(--color-text-primary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-colors pointer-events-none">
-                Select File
+            </div>
+          </div>
+        ) : (
+          <label
+            onDragOver={onDragOver}
+            onDragLeave={onDragLeave}
+            onDrop={onDrop}
+            className={`flex max-w-2xl cursor-pointer flex-col items-start gap-5 rounded-[22px_22px_6px_6px] border-[3px] border-dashed p-8 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-4 focus-within:outline-[var(--color-link)] md:p-12 ${
+              dragover
+                ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]"
+                : "border-[var(--color-border-hover)] hover:bg-[var(--color-bg-surface-hover)]"
+            }`}
+          >
+            <Icon name="camera" size={56} />
+            <span>
+              <span className="block text-3xl font-extrabold tracking-[-0.025em]">Add a photo</span>
+              <span className="text-[var(--color-text-secondary)]">
+                Drop it here or choose one. JPG, PNG, GIF or WebP, up to 10 MB.
               </span>
-            </div>
-          </div>
-        )}
-
-        {/* IMAGE PREVIEW (before the analysis) */}
-        {file && !loading && !showResult && (
-          <div className="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 bg-[var(--color-bg-surface)] rounded-2xl p-6 border border-[var(--color-border)] shadow-[var(--shadow-card)] animate-[fadeSlideUp_0.4s_ease]">
-            <div className="flex items-center gap-5">
-              <div className="w-20 h-20 rounded-xl overflow-hidden border-2 border-[var(--color-border)] flex-shrink-0 bg-[var(--color-bg-body)]">
-                <img
-                  src={file.previewUrl}
-                  alt="Preview"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div>
-                <p className="font-bold text-[var(--color-text-primary)] text-base leading-snug max-w-[200px] truncate">
-                  {file.name}
-                </p>
-                <p className="text-sm text-[var(--color-primary)] font-medium mt-0.5 flex items-center gap-1.5">
-                  <span>✅</span> Ready for analysis &bull; {file.size}
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-3 w-full sm:w-auto">
-              <button
-                onClick={reset}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold border-2 border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-text-primary)] hover:text-[var(--color-text-primary)] hover:-translate-y-0.5 transition-all duration-200"
-              >
-                🗑️ Cancel
-              </button>
-              <button
-                onClick={analyze}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-7 py-2.5 rounded-full text-sm font-bold bg-gradient-to-br from-[var(--color-primary)] to-[#2ba882] text-white shadow-[var(--shadow-btn)] hover:shadow-[0_8px_24px_rgba(45,149,105,0.4)] hover:-translate-y-0.5 transition-all duration-200"
-              >
-                ✨ Analyze Now
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* LOADING (processing) */}
-        {loading && (
-          <div
-            className="flex flex-col items-center justify-center py-20 text-center animate-[fadeSlideUp_0.4s_ease]"
-            aria-live="polite"
-            aria-label="Analyzing image"
-          >
-            <div className="w-16 h-16 rounded-full mb-8 border-4 border-[var(--color-border)] border-t-[var(--color-primary)] animate-spin" />
-            <h3 className="font-display text-xl font-bold text-[var(--color-text-primary)] mb-2">
-              Analyzing image...
-            </h3>
-            <p className="text-[var(--color-text-secondary)] max-w-sm text-sm">
-              Our AI is identifying the material and calculating the environmental impact.
-            </p>
-          </div>
-        )}
-
-        {/* RESULTS */}
-        {success && data && (
-          <SuccessResult data={data as any} onReset={reset} />
-        )}
-        {insufficient && data && (
-          <InsufficientResult data={data as any} onReset={reset} />
+            </span>
+            <span className="btn-primary">Choose a photo</span>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/jpeg,image/png,image/gif,image/webp"
+              aria-label="Photo to analyze"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) selectFile(f);
+              }}
+            />
+          </label>
         )}
       </div>
     </main>

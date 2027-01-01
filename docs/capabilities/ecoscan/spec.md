@@ -29,6 +29,7 @@ Authenticated user (any role).
 | REQ-SCAN-07 | If Azure does not respond or fails, the system shall respond 422 with a suggestion to the user, not 500. | Azure fetch fails → 422 |
 | REQ-SCAN-08 | When the analysis indicates correct disposal and impact, the system shall show them on the EcoScan screen. | The screen shows the 6 returned fields |
 | REQ-SCAN-09 | The system shall apply a timeout to the calls to Azure and to Gemini and treat the overrun as a dependency failure (REQ-SCAN-05 and REQ-SCAN-07). | A call that does not respond is aborted; Azure → `null` (422 in the route), Gemini → `null` (fallback) |
+| REQ-SCAN-10 | When the user asks to analyze another item, the system shall clear the previous result and show the photo picker. | After a result, the button brings the picker back |
 
 ## Edge cases
 

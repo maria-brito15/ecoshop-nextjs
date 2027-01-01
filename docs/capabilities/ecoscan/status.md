@@ -15,3 +15,4 @@ Legend: ✅ implemented and tested · ◐ partial or untested · ❌ not impleme
 | REQ-SCAN-07 | ✅ | test: tests/integration/ecoscan.test.ts | 2026-11-10 |
 | REQ-SCAN-08 | ◐ | code: web/src/islands/AiScanPage.tsx; no UI test | 2026-11-10 |
 | REQ-SCAN-09 | ✅ | test: tests/integration/input-and-errors.test.ts (`fetchWithTimeout` and the two providers with a short injected timeout). Default timeouts (Azure 10 s, Gemini 20 s) are initial values **without measurement** | 2026-11-11 |
+| REQ-SCAN-10 | ◐ | code: web/src/islands/AiScanPage.tsx; browser check on 2027-01-01 (script, not in the suite) with a simulated API answer; no automated test | 2027-01-01 |

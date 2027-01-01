@@ -24,7 +24,7 @@ CUSTOMER · BRAND · ADMIN (each, on their own profile).
 | REQ-PERF-03 | If the edit body includes the type field, the system shall ignore it, keeping the current type. | PUT with type ADMIN by a CUSTOMER → type stays CUSTOMER |
 | REQ-PERF-04 | If the profile edit fails, the system shall show the user the error message returned by the API. | An error response with an `error` field → the message appears on screen |
 | REQ-PERF-05 | When the user visits a product, the system shall record it in the history and show it in the History tab of the profile. | Visiting 2 products → the tab shows 2 |
-| REQ-PERF-06 | When the user opens the Impact tab, the system shall show metrics derived from the user's own real data. | Each metric has a declared source |
+| REQ-PERF-06 | The profile shall show which materials the user has looked at, counted from the user's own visit history. | Visiting a bamboo product shows "Bamboo 1" |
 
 ## Edge cases
 

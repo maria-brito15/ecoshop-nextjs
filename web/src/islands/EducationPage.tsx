@@ -1,863 +1,218 @@
-// Ported from app/(education)/education/page.tsx (spec 017): React island rendered by Astro.
-import { useScrollReveal } from "./motion/useScrollReveal";
-// app/(education)/education/page.tsx
-
-/**
- * ENVIRONMENTAL EDUCATION PAGE
- *
- * Route: "/education"
- *
- * EcoShop's educational page, meant to raise users' awareness
- * about sustainability, recycling and ecological practices.
- *
- * Features:
- * - Educational articles about the environment
- * - Practical recycling tips by material type
- * - Interactive quiz to test knowledge
- *
- * Topics covered:
- * - What is Ecology (producers, consumers, decomposers)
- * - Pillars of Sustainability (environmental, social, economic)
- * - Selective collection and bin colors
- * - Decomposition time of materials
- *
- * @see app/components/Header.tsx - Navigation to this page
- */
-
-
+// Education page (specs 017 and 018). Route: "/education". What to do with each material after use,
+// four short articles, a quiz and the basics. The figures of the earlier articles were
+// removed because they had no source (Constitution, Art. XI).
 import { useState } from "react";
 import Link from "next/link";
+import { useScrollReveal } from "./motion/useScrollReveal";
+import Icon from "./parts/Icon";
+import Quiz from "./parts/Quiz";
 
-type Tab = "articles" | "tips" | "quiz";
-
-type Article = {
-  tag: "green" | "water" | "energy" | "consumption";
-  tagLabel: string;
-  tagColor: string;
-  icon: string;
-  title: string;
-  time: string;
-  summary: string;
-  body: string;
-};
-
-type Tip = {
-  icon: string;
-  title: string;
-  color: string;
-  tips: string[];
-};
-
-type Question = {
-  q: string;
-  opts: string[];
-  ans: number;
-  exp: string;
-};
-
-// ----------------------------------------------------------------------------
-// STATIC CONTENT
-// ----------------------------------------------------------------------------
-
-/**
- * Educational articles about sustainability.
- * Each article has a tag, icon, title, reading time and full content.
- */
-const ARTICLES: Article[] = [
+const MATERIALS = [
   {
-    tag: "green",
-    tagLabel: "Environment",
-    tagColor:
-      "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]",
-    icon: "🌿",
-    title: "Why does selective collection matter?",
-    time: "4 min",
-    summary:
-      "Correctly separating waste cuts the volume sent to landfills by up to 30% and makes the recycling chain viable.",
-    body: "Selective collection is the first step toward an efficient recycling chain. When we separate waste correctly at home, we make the work of waste-picker cooperatives easier and drastically reduce the volume of waste going to landfills.\n\nStudies indicate that municipalities with active selective collection programs cut the material sent to landfills by up to 30%. This extends the lifespan of those sites and reduces emissions of methane, a highly polluting gas.\n\nThe simplest step: separate dry waste (plastic, paper, metal, glass) from wet waste (food scraps). Many municipalities offer separate collection for each type.",
-  },
-  {
-    tag: "water",
-    tagLabel: "Water",
-    tagColor: "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
-    icon: "💧",
-    title: "How to reduce water consumption at home",
-    time: "3 min",
-    summary:
-      "Small daily habits can save hundreds of liters per month without giving up comfort.",
-    body: "Conscious water use starts with small habits. Turning off the tap while brushing your teeth saves up to 12 liters per minute. In the shower, cutting just two minutes can save about 24 liters per day.\n\nBeyond habits, you can adapt the house: aerators on taps reduce flow without hurting the feeling of pressure, and dual-flush toilets save up to 60% of water per use.\n\nReusing washing machine water to clean sidewalks or water plants is another simple practice with a large cumulative impact over the month.",
-  },
-  {
-    tag: "energy",
-    tagLabel: "Energy",
-    tagColor:
-      "bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300",
-    icon: "⚡",
-    title: "Energy efficiency: what changes in practice",
-    time: "5 min",
-    summary:
-      "Replacing incandescent bulbs with LEDs and unplugging standby devices can cut up to 20% of the electricity bill.",
-    body: "Energy efficiency is one of the most accessible ways to reduce environmental impact. LED bulbs use up to 80% less energy than incandescent ones and last much longer, which quickly pays back the initial investment.\n\nDevices in standby mode account for 5% to 12% of a household's total energy consumption. Unplugging them when not in use is a simple and effective habit.\n\nAppliances with the Procel A label are more efficient and, in the long run, cheaper.",
-  },
-  {
-    tag: "consumption",
-    tagLabel: "Consumption",
-    tagColor:
-      "bg-purple-50 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300",
-    icon: "🛒",
-    title: "Conscious consumption beyond the cliché",
-    time: "6 min",
-    summary:
-      "Before buying, ask: do I need this? What happens when I throw it away? Understand the life cycle of products.",
-    body: "Conscious consumption does not mean buying less in absolute terms — it means buying with more intention. Before any purchase, it is worth asking: do I need this right now? Is there a more durable alternative? What happens to this product when I throw it away?\n\nThe life cycle concept considers every stage: raw material extraction, manufacturing, transport, use and disposal.\n\nPrioritizing brands with social and environmental certifications, buying second-hand when possible and repairing before discarding are choices that, added together, make a real difference.",
-  },
-];
-
-/**
- * Recycling tips by material type.
- * Each material has an icon, a color and a list of guidelines.
- */
-const TIPS: Tip[] = [
-  {
-    icon: "♻️",
     title: "Plastic",
-    color:
-      "bg-red-50 text-red-600 border-red-200 dark:bg-red-500/15 dark:text-red-400 dark:border-red-500/30",
-    tips: [
-      "Rinse packaging before discarding",
-      "Remove paper labels",
-      "Crush it to take up less space",
-      "Red selective collection bin",
-    ],
+    swatch: "plastic",
+    bin: "Red bin",
+    tips: ["Rinse the package", "Take off the paper label", "Crush it so it takes less space"],
   },
   {
-    icon: "📄",
-    title: "Papel",
-    color:
-      "bg-blue-50 text-blue-600 border-blue-200 dark:bg-blue-500/15 dark:text-blue-400 dark:border-blue-500/30",
-    tips: [
-      "Avoid greasy or wet paper",
-      "Boxes should be flattened",
-      "Toilet paper and napkins are not recyclable",
-      "Blue selective collection bin",
-    ],
+    title: "Paper",
+    swatch: "paper",
+    bin: "Blue bin",
+    tips: ["Keep it dry and free of grease", "Flatten the boxes", "Leave napkins and toilet paper out"],
   },
   {
-    icon: "🍶",
-    title: "Vidro",
-    color:
-      "bg-green-50 text-green-700 border-green-200 dark:bg-green-500/15 dark:text-green-400 dark:border-green-500/30",
-    tips: [
-      "Do not mix with other materials",
-      "The metal lid can go separately",
-      "Broken glass: wrap it carefully",
-      "Green selective collection bin",
-    ],
+    title: "Glass",
+    swatch: "glass",
+    bin: "Green bin",
+    tips: ["Take off the metal lid and recycle it apart", "Wrap broken pieces and mark the package", "Don’t mix it with other materials"],
   },
   {
-    icon: "🥫",
     title: "Metal",
-    color:
-      "bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30",
-    tips: [
-      "Crush cans to save space",
-      "Clean off food residue",
-      "Empty aerosol cans can be discarded here",
-      "Yellow selective collection bin",
-    ],
+    swatch: "metal",
+    bin: "Yellow bin",
+    tips: ["Clean off the food", "Crush the cans", "Empty aerosol cans before you recycle them"],
   },
   {
-    icon: "🌱",
     title: "Organic",
-    color:
-      "bg-[var(--color-primary-light)] text-[var(--color-primary-dark)] border-[var(--color-border)]",
-    tips: [
-      "Food scraps become compost",
-      "Peels and coffee grounds are great for gardens",
-      "Brown bin where available",
-      "Avoid mixing with plastic or paper",
-    ],
+    swatch: "coffee",
+    bin: "Brown bin, where there is one",
+    tips: ["Turn food scraps into compost", "Use peels and coffee grounds in the garden", "Keep plastic and paper out"],
   },
   {
-    icon: "⚠️",
     title: "Special",
-    color:
-      "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-500/15 dark:text-purple-400 dark:border-purple-500/30",
+    swatch: "blank",
+    bin: "Never in the common bins",
     tips: [
-      "Batteries: collection points in supermarkets",
-      "Medicines: pharmacies offer free disposal",
-      "Electronics: take them to repair shops or manufacturers",
-      "Never pour cooking oil down the sink",
+      "Take batteries to a collection point",
+      "Take old medicine to a pharmacy",
+      "Return electronics to a shop or the maker",
+      "Keep cooking oil in a bottle, never down the sink",
     ],
   },
-];
+] as const;
 
-/**
- * Quiz questions about sustainability.
- * Each question has a prompt, options, the correct answer and an explanation.
- */
-const QUESTIONS: Question[] = [
+const ARTICLES = [
   {
-    q: "Which bin color is used for plastic in selective collection?",
-    opts: ["Blue", "Red", "Green", "Yellow"],
-    ans: 1,
-    exp: "The red bin is the standard color for plastics in the Brazilian selective collection system.",
-  },
-  {
-    q: "Which gas is produced by the decomposition of organic matter in landfills?",
-    opts: ["CO₂", "Ozone", "Methane", "Nitrogen"],
-    ans: 2,
-    exp: "Methane (CH₄) is released by anaerobic decomposition. It is a greenhouse gas far more potent than CO₂.",
-  },
-  {
-    q: "Approximately how long does a plastic bag take to decompose?",
-    opts: ["10 years", "50 years", "400 years", "10,000 years"],
-    ans: 2,
-    exp: "Common plastic bags take between 400 and 1,000 years to decompose completely in the environment.",
-  },
-  {
-    q: "Which of these items is NOT recyclable in conventional selective collection?",
-    opts: [
-      "Aluminum can",
-      "Used toilet paper",
-      "PET bottle",
-      "Newspaper",
+    title: "Why sorting your waste matters",
+    summary: "Sorted waste is worth something. Mixed waste goes to the landfill.",
+    body: [
+      "Recycling starts in the kitchen. When dry waste arrives clean and apart from food scraps, the waste picker cooperatives can sell it, and less of it ends up in a landfill.",
+      "Landfills fill up, and the organic matter inside them releases methane, a strong greenhouse gas. Every bag that goes elsewhere helps with both.",
+      "Start with two bins: dry (plastic, paper, metal and glass) and wet (food scraps). If your city collects each type on its own, split the dry bin further.",
     ],
-    ans: 1,
-    exp: "Used toilet paper is contaminated and cannot be recycled. Cans, PET and newspapers are recyclable.",
   },
   {
-    q: "How much does turning off the tap while brushing your teeth save per minute?",
-    opts: ["2 liters", "6 liters", "12 liters", "20 liters"],
-    ans: 2,
-    exp: "An open tap uses on average 12 liters per minute. Turning it off while brushing is one of the habits with the greatest impact.",
+    title: "Using less water at home",
+    summary: "Small habits at the tap and in the shower add up over a month.",
+    body: [
+      "Turn the tap off while you brush your teeth or soap the dishes. Take two minutes off your shower.",
+      "Then look at the fittings. An aerator lowers the flow of a tap and you barely notice it. A dual-flush toilet uses a full tank only when it has to.",
+      "Water from the washing machine can clean the yard.",
+    ],
   },
-];
+  {
+    title: "Saving energy without the cold shower",
+    summary: "LED bulbs, fewer devices on standby and a look at the label before you buy.",
+    body: [
+      "LED bulbs use much less energy than incandescent ones and last far longer.",
+      "A television on standby still uses power. A power strip with a switch turns several devices off at once.",
+      "In Brazil, the Procel seal shows how efficient an appliance is. Compare it before you buy a fridge or an air conditioner.",
+    ],
+  },
+  {
+    title: "Three questions before you buy",
+    summary: "Do I need it? Will it last? Where does it go afterwards?",
+    body: [
+      "A product has a life before and after you own it: the raw material, the factory, the trip, the use and the disposal.",
+      "Ask whether you need it now, whether there is one that lasts longer, and what happens when you are done with it.",
+      "Repair first and buy second-hand when you can. When you buy new, read the material and the certificates on the label.",
+    ],
+  },
+] as const;
 
-// ----------------------------------------------------------------------------
-// CUSTOM HOOKS
-// ----------------------------------------------------------------------------
+const BASICS = [
+  { term: "Producers", text: "Plants and algae. They make their own food from sunlight." },
+  { term: "Consumers", text: "Animals. They feed on other living things." },
+  { term: "Decomposers", text: "Fungi and bacteria. They return nutrients to the soil." },
+  { term: "Sustainability", text: "Meeting today’s needs without taking away what future generations will need. It has an environmental, a social and an economic side." },
+] as const;
 
-
-// ----------------------------------------------------------------------------
-// TAB COMPONENTS
-// ----------------------------------------------------------------------------
-
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: "articles", label: "Articles", icon: "📖" },
-  { id: "tips", label: "Recycling tips", icon: "♻️" },
-  { id: "quiz", label: "Quiz", icon: "🧠" },
-];
-
-/**
- * Educational articles section.
- * Shows a list of articles as cards. Clicking expands it for full reading.
- */
-function ArticlesSection({
-  onArtigoChange: onArticleChange,
-}: {
-  onArtigoChange?: (open: boolean) => void;
-}) {
-  const [open, setOpen] = useState<Article | null>(null);
-
-  function openArticle(article: Article) {
-    setOpen(article);
-    onArticleChange?.(true);
-  }
-
-  function closeArticle() {
-    setOpen(null);
-    onArticleChange?.(false);
-  }
-
-  // Expanded article view
-  if (open) {
-    return (
-      <div className="animate-[fadeSlideUp_0.4s_ease]">
-        <button
-          onClick={closeArticle}
-          className="inline-flex items-center gap-2 mb-8 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors"
-        >
-          ← Back to articles
-        </button>
-
-        <div className="max-w-3xl">
-          <span className={`badge-eco mb-4 inline-flex ${open.tagColor}`}>
-            {open.icon} {open.tagLabel}
-          </span>
-          <p className="text-xs text-[var(--color-text-tertiary)] font-semibold uppercase tracking-wider mb-3">
-            {open.time} read
-          </p>
-          <h2 className="font-display text-3xl md:text-4xl font-extrabold text-[var(--color-text-primary)] mb-6 leading-tight">
-            {open.title}
-          </h2>
-          <div className="prose max-w-none">
-            {open.body.split(/\n\n+/).map((p, i) => (
-              <p
-                key={i}
-                className="text-[var(--color-text-secondary)] leading-8 mb-5 text-base"
-              >
-                {p}
-              </p>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Article grid
+function MaterialGuide() {
+  const [selected, setSelected] = useState<(typeof MATERIALS)[number]>(MATERIALS[0]);
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {ARTICLES.map((article, i) => (
-        <article
-          key={i}
-          className="card-eco flex flex-col p-7 cursor-pointer relative overflow-hidden group"
-          onClick={() => openArticle(article)}
-        >
-          <div className="absolute top-0 left-0 w-1 h-full bg-[var(--color-primary)] opacity-0 group-hover:opacity-100 transition-opacity" />
-
-          <div className="flex items-center gap-3 mb-4">
-            <span className={`badge-eco text-xs ${article.tagColor}`}>
-              {article.icon} {article.tagLabel}
-            </span>
-            <span className="text-xs text-[var(--color-text-tertiary)] ml-auto">
-              ⏱ {article.time}
-            </span>
-          </div>
-
-          <h3 className="font-display text-lg font-bold text-[var(--color-text-primary)] mb-3 leading-snug group-hover:text-[var(--color-primary)] transition-colors">
-            {article.title}
-          </h3>
-
-          <p className="text-[var(--color-text-secondary)] text-sm leading-6 flex-1 mb-5">
-            {article.summary}
-          </p>
-
-          <span className="text-sm font-semibold text-[var(--color-primary)] group-hover:gap-2 flex items-center gap-1 transition-all">
-            Read article <span>→</span>
-          </span>
-        </article>
-      ))}
-    </div>
-  );
-}
-
-/**
- * Recycling tips section.
- * Shows cards with guidance specific to each material type.
- */
-function TipsSection() {
-  const [selected, setSelected] = useState<Tip>(TIPS[0]);
-
-  return (
-    <div>
-      <div className="flex flex-wrap gap-3 mb-8">
-        {TIPS.map((d, i) => (
-          <button
-            key={i}
-            onClick={() => setSelected(d)}
-            className={`
-              inline-flex items-center gap-2
-              px-4 py-2 rounded-full text-sm font-semibold
-              border transition-all duration-200
-              ${
-                selected.title === d.title
-                  ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)] shadow-[var(--shadow-btn)]"
-                  : "bg-[var(--color-bg-surface)] border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-              }
-            `}
-          >
-            {d.icon} {d.title}
-          </button>
-        ))}
-      </div>
-
-      <div
-        key={selected.title}
-        className="bg-[var(--color-bg-surface)] rounded-2xl p-8 border border-[var(--color-border)] shadow-[var(--shadow-card)] animate-[fadeSlideUp_0.35s_ease]"
-      >
-        <div className="flex items-center gap-4 mb-6">
-          <div
-            className={`w-14 h-14 rounded-xl flex items-center justify-center text-2xl border ${selected.color}`}
-          >
-            {selected.icon}
-          </div>
-          <div>
-            <h3 className="font-display text-xl font-bold text-[var(--color-text-primary)]">
-              {selected.title}
-            </h3>
-            <p className="text-sm text-[var(--color-text-secondary)]">
-              How to dispose correctly
-            </p>
-          </div>
-        </div>
-
-        <ul className="space-y-3">
-          {selected.tips.map((tip, i) => (
-            <li
-              key={i}
-              className="flex items-start gap-3 p-3 rounded-xl bg-[var(--color-bg-body)] border border-[var(--color-border)] text-[var(--color-text-secondary)] text-sm leading-6"
-            >
-              <span className="text-[var(--color-primary)] font-bold text-base mt-0.5 flex-shrink-0">
-                ✓
-              </span>
-              {tip}
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Interactive quiz section.
- * Multiple-choice questions with scoring and explanations.
- */
-function QuizSection() {
-  const [index, setIndex] = useState(0);
-  const [score, setScore] = useState(0);
-  const [choice, setChoice] = useState<number | null>(null);
-  const [finished, setFinished] = useState(false);
-
-  const question = QUESTIONS[index];
-  const progress = (index / QUESTIONS.length) * 100;
-
-  function answer(i: number) {
-    if (choice !== null) return;
-    setChoice(i);
-    if (i === question.ans) setScore((s) => s + 1);
-  }
-
-  function advance() {
-    if (index + 1 >= QUESTIONS.length) setFinished(true);
-    else {
-      setIndex((n) => n + 1);
-      setChoice(null);
-    }
-  }
-
-  function reset() {
-    setIndex(0);
-    setScore(0);
-    setChoice(null);
-    setFinished(false);
-  }
-
-  // Results screen
-  if (finished) {
-    const pct = Math.round((score / QUESTIONS.length) * 100);
-    const emoji = pct >= 80 ? "🏆" : pct >= 60 ? "🌟" : "📚";
-    const msg =
-      pct >= 80
-        ? "Congratulations! You are a sustainability expert!"
-        : pct >= 60
-          ? "Very good! Keep learning!"
-          : "Keep studying — you will get better!";
-
-    return (
-      <div className="max-w-lg mx-auto text-center animate-[fadeSlideUp_0.4s_ease]">
-        <div className="bg-[var(--color-bg-surface)] rounded-2xl p-10 border border-[var(--color-border)] shadow-[var(--shadow-card)]">
-          <span className="text-6xl block mb-4">{emoji}</span>
-          <h3 className="font-display text-2xl font-extrabold text-[var(--color-text-primary)] mb-2">
-            Quiz completed!
-          </h3>
-          <p className="text-[var(--color-text-secondary)] mb-6">{msg}</p>
-
-          <div className="relative w-40 h-40 mx-auto mb-6">
-            <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                fill="none"
-                stroke="var(--color-border)"
-                strokeWidth="8"
-              />
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                fill="none"
-                stroke="var(--color-primary)"
-                strokeWidth="8"
-                strokeDasharray={`${2 * Math.PI * 40}`}
-                strokeDashoffset={`${2 * Math.PI * 40 * (1 - pct / 100)}`}
-                strokeLinecap="round"
-                className="transition-all duration-1000"
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="font-display text-3xl font-extrabold text-[var(--color-text-primary)] leading-none">
-                {pct}%
-              </span>
-              <span className="text-sm text-[var(--color-text-tertiary)] mt-1">
-                {score}/{QUESTIONS.length}
-              </span>
-            </div>
-          </div>
-
-          <button
-            onClick={reset}
-            className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm font-bold bg-[var(--color-primary)] text-white shadow-[var(--shadow-btn)] hover:bg-[var(--color-primary-hover)] hover:-translate-y-0.5 transition-all"
-          >
-            🔄 Try again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // Active question screen
-  return (
-    <div className="max-w-2xl mx-auto">
-      <div className="rounded-2xl overflow-hidden border border-[var(--color-border)] shadow-[var(--shadow-card)]">
-        <div className="bg-gradient-to-br from-[var(--color-primary-dark)] to-[#0f2419] px-8 py-8 text-center text-white">
-          <span className="inline-block bg-white/15 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs font-semibold mb-3">
-            🧠 Environmental Quiz
-          </span>
-          <h3 className="font-display text-2xl font-bold mb-1">
-            Test your knowledge
-          </h3>
-          <p className="text-white/90 text-sm">
-            Question {index + 1} of {QUESTIONS.length}
-          </p>
-
-          <div className="mt-5 h-2 rounded-full bg-white/20 overflow-hidden">
-            <div
-              className="h-full bg-[var(--color-primary)] rounded-full transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="bg-[var(--color-bg-surface)] p-8">
-          <div className="flex items-center justify-between mb-6 text-sm">
-            <span className="text-[var(--color-text-tertiary)]">Score</span>
-            <span className="font-bold text-[var(--color-primary)]">
-              {score} acerto{score !== 1 ? "s" : ""}
-            </span>
-          </div>
-
-          <p className="font-display text-lg font-bold text-[var(--color-text-primary)] mb-6 leading-snug">
-            {question.q}
-          </p>
-
-          <div className="space-y-3 mb-6">
-            {question.opts.map((opt, i) => {
-              const answered = choice !== null;
-              const isCorrect = i === question.ans;
-              const isChosen = i === choice;
-
-              let cls =
-                "w-full text-left px-5 py-3.5 rounded-xl border-2 font-medium text-sm transition-all duration-200 ";
-
-              if (!answered) {
-                cls +=
-                  "border-[var(--color-border)] text-[var(--color-text-primary)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary-light)]";
-              } else if (isCorrect) {
-                cls +=
-                  "border-emerald-400 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300";
-              } else if (isChosen) {
-                cls +=
-                  "border-red-400 bg-red-50 text-red-800 dark:bg-red-500/15 dark:text-red-300";
-              } else {
-                cls +=
-                  "border-[var(--color-border)] text-[var(--color-text-tertiary)] opacity-50";
-              }
-
-              return (
-                <button
-                  key={i}
-                  onClick={() => answer(i)}
-                  disabled={answered}
-                  className={cls}
-                >
-                  <span className="flex items-center gap-3">
-                    <span
-                      className={`w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-xs font-bold border-2 ${
-                        !answered
-                          ? "border-[var(--color-border)] text-[var(--color-text-tertiary)]"
-                          : isCorrect
-                            ? "border-emerald-400 bg-emerald-400 text-white"
-                            : isChosen
-                              ? "border-red-400 bg-red-400 text-white"
-                              : "border-[var(--color-border)] text-[var(--color-text-tertiary)]"
-                      }`}
-                    >
-                      {answered && isCorrect
-                        ? "✓"
-                        : answered && isChosen
-                          ? "✕"
-                          : String.fromCharCode(65 + i)}
-                    </span>
-                    {opt}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {choice !== null && (
-            <div
-              className={`p-4 rounded-xl text-sm mb-6 leading-6 border animate-[fadeSlideUp_0.3s_ease] ${
-                choice === question.ans
-                  ? "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-300"
-                  : "bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-500/15 dark:border-amber-500/30 dark:text-amber-300"
+    <div className="grid items-start gap-8 lg:grid-cols-[1fr_24rem]">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {MATERIALS.map((m) => {
+          const active = m.title === selected.title;
+          return (
+            <button
+              key={m.title}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setSelected(m)}
+              className={`overflow-hidden rounded-[10px] border-[3px] text-left ${
+                active ? "border-[var(--color-text-primary)]" : "border-transparent"
               }`}
             >
-              <strong>
-                {choice === question.ans ? "✅ Correto! " : "❌ Incorreto. "}
-              </strong>
-              {question.exp}
-            </div>
-          )}
-
-          {choice !== null && (
-            <button
-              onClick={advance}
-              className="w-full py-3.5 rounded-full text-sm font-bold bg-[var(--color-primary)] text-white shadow-[var(--shadow-btn)] hover:bg-[var(--color-primary-hover)] hover:-translate-y-0.5 transition-all animate-[fadeSlideUp_0.3s_ease]"
-            >
-              {index + 1 < QUESTIONS.length
-                ? "Next question →"
-                : "Ver result →"}
+              <span className={`swatch-${m.swatch} block h-24 md:h-32`} />
+              <span
+                className={`flex min-h-[48px] items-center justify-between px-3 text-lg font-extrabold ${
+                  active ? "bg-[#35102f] text-white" : "bg-[var(--color-bg-surface-hover)]"
+                }`}
+              >
+                {m.title}
+                {active && <Icon name="check" size={18} />}
+              </span>
             </button>
-          )}
+          );
+        })}
+      </div>
+      <div className="tag !h-auto border-2 border-[var(--color-border)] [--tag-ring:#35102f]" aria-live="polite">
+        <div className={`tag-top swatch-${selected.swatch} !h-24`} />
+        <div className="tag-body !p-6">
+          <h3 className="text-4xl">{selected.title}</h3>
+          <p className="text-lg text-[var(--color-text-secondary)]">{selected.bin}</p>
+          <ul className="stitch mt-4 flex flex-col gap-3 pt-5">
+            {selected.tips.map((tip) => (
+              <li key={tip} className="flex gap-3">
+                <Icon name="check" className="mt-0.5 text-[var(--color-link)]" />
+                {tip}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>
   );
 }
 
-// ----------------------------------------------------------------------------
-// MAIN PAGE
-// ----------------------------------------------------------------------------
-
 export default function EducationPage() {
-  const [tab, setTab] = useState<Tab>("articles");
-  const [openArticle, setOpenArticle] = useState(false);
-
-  useScrollReveal([tab, openArticle]);
+  useScrollReveal();
 
   return (
-    <main className="min-h-screen bg-[var(--color-bg-body)]">
-      {/* HERO SECTION */}
-      <section className="text-center py-20 md:py-28 bg-[var(--color-bg-body)] [background-image:radial-gradient(circle_at_50%_0%,rgba(45,149,105,0.08)_0%,transparent_70%)] border-b border-[var(--color-border)] mb-16">
-        <div className="container-eco">
-          <div className="animate-on-scroll">
-            <span className="badge-eco mb-6 mx-auto">
-              🎓 Learning Center
-            </span>
-            <h1 className="font-display text-5xl md:text-6xl font-extrabold leading-tight mb-6">
-              Knowledge for <br className="hidden sm:block" />
-              <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-primary)] to-blue-500">
-                change the world
-              </span>
-            </h1>
-            <p className="text-[var(--color-text-secondary)] text-lg max-w-2xl mx-auto leading-relaxed">
-              Understand how your choices impact the planet and discover, step by step, how to be part of the solution.
-            </p>
-          </div>
+    <main>
+      <section className="band">
+        <div className="container-eco pb-16 pt-10 md:pb-20 md:pt-16">
+          <h1 className="headline">Know where it goes.</h1>
+          <p className="mt-6 max-w-[34em] text-xl">
+            Understand how your choices impact the planet, starting with what happens to a material after you use it.
+          </p>
         </div>
       </section>
 
-      <div className="container-eco pb-24">
-        {/* SECTION: WHAT IS ECOLOGY? */}
-        <section className="animate-on-scroll mb-20">
-          <div className="flex items-center gap-5 mb-4">
-            <div className="w-14 h-14 rounded-2xl bg-[var(--color-primary-light)] flex items-center justify-center text-2xl flex-shrink-0">
-              🌱
-            </div>
-            <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[var(--color-text-tertiary)]">
-                Fundamentos
-              </span>
-              <h2 className="font-display text-2xl md:text-3xl font-bold text-[var(--color-text-primary)] leading-tight">
-                What is Ecology?
-              </h2>
-            </div>
-          </div>
-          <p className="text-[var(--color-text-secondary)] text-base leading-7 mb-8 max-w-3xl pl-[calc(3.5rem+1.25rem)]">
-            Ecology is the science that studies the interactions between living beings and the environment. It is like a large web where everything is connected — plants, animals, air, water, soil and us.
-          </p>
+      <section className="container-eco py-16 md:py-20">
+        <h2 className="section-title mb-8">What are you holding?</h2>
+        <MaterialGuide />
+      </section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
-            {[
-              {
-                icon: "🌿",
-                title: "Producers",
-                desc: "Plants and algae that make their own food through photosynthesis, converting sunlight into vital energy.",
-              },
-              {
-                icon: "🐾",
-                title: "Consumidores",
-                desc: "Animals that feed on other living beings. They can be herbivores, carnivores or omnivores.",
-              },
-              {
-                icon: "♻️",
-                title: "Decompositores",
-                desc: "Fungi and bacteria that break down organic matter, recycling nutrients essential to the soil.",
-              },
-            ].map((card) => (
+      <section className="container-eco pb-16 md:pb-20">
+        <h2 className="section-title mb-6">Short reads</h2>
+        {ARTICLES.map((article) => (
+          <details key={article.title} className="group stitch border-[var(--color-border-hover)]">
+            <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
+              <span>
+                <span className="block text-2xl font-extrabold tracking-[-0.02em] group-hover:text-[var(--color-link)]">
+                  {article.title}
+                </span>
+                <span className="text-[var(--color-text-secondary)]">{article.summary}</span>
+              </span>
+              <Icon name="chevron" size={26} className="mt-1 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="max-w-[40em] space-y-4 pb-8 text-lg">
+              {article.body.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </details>
+        ))}
+      </section>
+
+      <section className="deep on-deep">
+        <div className="container-eco py-16 md:py-20">
+          <h2 className="section-title mb-8">Five questions</h2>
+          <Quiz />
+        </div>
+      </section>
+
+      <section className="container-eco py-16 md:py-20">
+        <div className="animate-on-scroll">
+          <h2 className="section-title mb-6">The words behind it</h2>
+          <dl>
+            {BASICS.map((b) => (
               <div
-                key={card.title}
-                className="card-eco p-7 relative overflow-hidden group"
+                key={b.term}
+                className="stitch grid gap-x-8 border-[var(--color-border-hover)] py-4 md:grid-cols-[16rem_1fr]"
               >
-                <div className="absolute top-0 left-0 w-1 h-full bg-[var(--color-primary)] opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="text-3xl mb-4 text-[var(--color-primary)] opacity-80">
-                  {card.icon}
-                </div>
-                <h4 className="font-bold text-lg text-[var(--color-text-primary)] mb-2">
-                  {card.title}
-                </h4>
-                <p className="text-[var(--color-text-secondary)] text-sm leading-6">
-                  {card.desc}
-                </p>
+                <dt className="text-xl font-extrabold">{b.term}</dt>
+                <dd className="max-w-[40em] text-lg text-[var(--color-text-secondary)]">{b.text}</dd>
               </div>
             ))}
-          </div>
-
-          <div className="relative overflow-hidden bg-gradient-to-br from-[#1e293b] to-[#0f172a] text-white rounded-3xl p-10 text-center shadow-[var(--shadow-xl)]">
-            <span className="absolute top-[-1rem] right-6 text-[12rem] leading-none text-white/[0.04] font-serif pointer-events-none select-none">
-              &ldquo;
-            </span>
-            <p className="text-xs font-bold uppercase tracking-[0.15em] text-[var(--color-primary)] mb-5">
-              Conceito Fundamental
-            </p>
-            <blockquote className="text-2xl md:text-3xl font-semibold italic leading-snug mb-4">
-              &ldquo;In nature nothing is created, nothing is lost, everything is transformed&rdquo;
-            </blockquote>
-            <cite className="text-white/60 text-sm not-italic">
-              — Antoine Lavoisier
-            </cite>
-          </div>
-        </section>
-
-        {/* SECTION: PILLARS OF SUSTAINABILITY */}
-        <section className="animate-on-scroll mb-20">
-          <div className="flex items-center gap-5 mb-4">
-            <div className="w-14 h-14 rounded-2xl bg-[var(--color-primary-light)] flex items-center justify-center text-2xl flex-shrink-0">
-              🌍
-            </div>
-            <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-[var(--color-text-tertiary)]">
-                Pilares
-              </span>
-              <h2 className="font-display text-2xl md:text-3xl font-bold text-[var(--color-text-primary)]">
-                Sustainability
-              </h2>
-            </div>
-          </div>
-          <p className="text-[var(--color-text-secondary)] text-base leading-7 mb-8 max-w-3xl pl-[calc(3.5rem+1.25rem)]">
-            Sustainability means meeting the needs of the present without compromising the ability of future generations to meet their own needs.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
-            {[
-              {
-                icon: "🌲",
-                label: "Environmental",
-                desc: "Preserve resources and ecosystems",
-                bg: "bg-[var(--color-primary-light)]",
-                color: "text-[var(--color-primary)]",
-              },
-              {
-                icon: "👥",
-                label: "Social",
-                desc: "Ensuring well-being and justice",
-                bg: "bg-blue-50 dark:bg-blue-500/15",
-                color: "text-blue-600 dark:text-blue-400",
-              },
-              {
-                icon: "🪙",
-                label: "Economic",
-                desc: "Viable and fair development",
-                bg: "bg-amber-50 dark:bg-amber-500/15",
-                color: "text-amber-600 dark:text-amber-400",
-              },
-            ].map((s) => (
-              <div
-                key={s.label}
-                className="flex items-center gap-4 p-5 bg-[var(--color-bg-surface)] rounded-xl border border-[var(--color-border)] hover:-translate-y-0.5 hover:border-[var(--color-border-hover)] transition-all"
-              >
-                <div
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0 ${s.bg} ${s.color}`}
-                >
-                  {s.icon}
-                </div>
-                <div>
-                  <h4 className="font-bold text-[var(--color-text-primary)] text-base">
-                    {s.label}
-                  </h4>
-                  <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
-                    {s.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex items-start gap-5 p-5 rounded-xl bg-amber-50/80 border border-amber-200/70 dark:bg-amber-500/10 dark:border-amber-500/20">
-            <div className="w-10 h-10 rounded-xl bg-amber-400 text-white flex items-center justify-center text-lg flex-shrink-0">
-              💡
-            </div>
-            <div>
-              <h4 className="font-bold text-amber-700 dark:text-amber-400 mb-1">
-                Quick Tip
-              </h4>
-              <p className="text-amber-700/80 dark:text-amber-500 text-sm leading-6">
-                Small daily actions make a difference! Start by saving water, separating waste and choosing durable products.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION: ARTICLES / TIPS / QUIZ (TABS) */}
-        <section className="animate-on-scroll">
-          <div className="flex items-center gap-2 mb-8 flex-wrap">
-            {TABS.map((a) => (
-              <button
-                key={a.id}
-                onClick={() => setTab(a.id)}
-                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 ${
-                  tab === a.id
-                    ? "bg-[var(--color-primary)] text-white shadow-[var(--shadow-btn)]"
-                    : "bg-[var(--color-bg-surface)] border border-[var(--color-border)] text-[var(--color-text-secondary)] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
-                }`}
-              >
-                {a.icon} {a.label}
-              </button>
-            ))}
-          </div>
-
-          <div key={tab} className="animate-[fadeSlideUp_0.35s_ease]">
-            {tab === "articles" && (
-              <ArticlesSection onArtigoChange={setOpenArticle} />
-            )}
-            {tab === "tips" && <TipsSection />}
-            {tab === "quiz" && <QuizSection />}
-          </div>
-        </section>
-
-        {/* FINAL CALL-TO-ACTION */}
-        <section className="animate-on-scroll mt-20">
-          <div className="text-center p-12 rounded-3xl bg-[var(--color-primary-light)] border border-dashed border-[var(--color-primary)]/50 dark:bg-[rgba(45,149,105,0.1)]">
-            <h2 className="font-display text-3xl font-extrabold text-[var(--color-text-primary)] mb-3">
-              Ready to act?
-            </h2>
-            <p className="text-[var(--color-text-secondary)] mb-8 max-w-md mx-auto">
-              Visit our store and discover products that help you live a more sustainable life today.
-            </p>
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full text-base font-bold bg-[var(--color-primary)] text-white shadow-[0_4px_12px_rgba(45,149,105,0.3)] hover:bg-[var(--color-primary-hover)] hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(45,149,105,0.4)] transition-all duration-200"
-            >
-              🛍️ See Eco-Friendly Products
-            </Link>
-          </div>
-        </section>
-      </div>
+          </dl>
+        </div>
+        <Link href="/products" className="btn-primary mt-10">
+          See the products
+        </Link>
+      </section>
     </main>
   );
 }

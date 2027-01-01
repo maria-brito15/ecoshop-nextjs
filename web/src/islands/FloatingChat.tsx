@@ -21,6 +21,7 @@ import { AnimatePresence, motion } from "motion/react";
 import "./motion/config";
 import { useChat } from "@/lib/hooks/useAI";
 import { fetchSession } from "@/lib/hooks/session";
+import Icon from "./parts/Icon";
 
 type Message = { role: "user" | "model"; text: string };
 
@@ -68,131 +69,86 @@ export default function FloatingChat() {
   }
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
       <AnimatePresence>
-      {open && (
-        <motion.div
-          key="chat-panel"
-          initial={{ opacity: 0, y: 16, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 16, scale: 0.96 }}
-          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-          className="w-80 sm:w-96 h-[28rem] rounded-2xl flex flex-col overflow-hidden"
-          style={{
-            background: "var(--color-bg-surface)",
-            border: "1px solid var(--color-border)",
-            boxShadow: "var(--shadow-lg)",
-          }}
-        >
-          <div
-            className="flex items-center justify-between px-4 py-3"
-            style={{
-              background: "var(--color-primary)",
-              color: "white",
-            }}
+        {open && (
+          <motion.div
+            key="chat-panel"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="flex h-[28rem] max-h-[70vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[10px] border-2 border-[#35102f] bg-[var(--color-bg-surface)] shadow-[var(--shadow-lg)]"
           >
-            <span className="font-semibold text-sm">
-              🌿 Sustainability Chat
-            </span>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close chat"
-              className="text-white/80 hover:text-white text-lg leading-none"
-            >
-              ✕
-            </button>
-          </div>
+            <div className="on-deep flex items-center justify-between bg-[#35102f] py-1 pl-4 pr-1 text-white">
+              <span className="font-bold">Sustainability Chat</span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close chat"
+                className="grid h-11 w-11 place-items-center rounded-[6px] hover:bg-white/15"
+              >
+                <Icon name="close" size={18} />
+              </button>
+            </div>
 
-          <div
-            ref={listRef}
-            className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3"
-          >
-            {messages.length === 0 && (
-              <p
-                className="text-sm text-center mt-8"
-                style={{ color: "var(--color-text-tertiary)" }}
-              >
-                Ask about recycling, proper disposal or sustainable alternatives.
-              </p>
-            )}
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={`max-w-[85%] px-3 py-2 rounded-xl text-sm whitespace-pre-wrap ${
-                  m.role === "user" ? "self-end" : "self-start"
-                }`}
-                style={
-                  m.role === "user"
-                    ? { background: "var(--color-primary)", color: "white" }
-                    : {
-                        background: "var(--color-bg-surface-hover)",
-                        color: "var(--color-text-primary)",
-                      }
-                }
-              >
-                {m.text}
-              </div>
-            ))}
-            {chat.loading && (
-              <div
-                className="self-start text-sm px-3 py-2"
-                style={{ color: "var(--color-text-tertiary)" }}
-              >
-                Digitando…
-              </div>
-            )}
-            {chat.error && (
-              <div className="self-stretch text-xs text-center text-red-600">
-                {chat.error}
-              </div>
-            )}
-          </div>
+            <div ref={listRef} aria-live="polite" className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+              {messages.length === 0 && (
+                <p className="text-[var(--color-text-secondary)]">
+                  Ask about a material, how to recycle it or what to use instead.
+                </p>
+              )}
+              {messages.map((m, i) => (
+                <div
+                  key={i}
+                  className={`max-w-[85%] whitespace-pre-wrap rounded-[10px] px-3.5 py-2.5 text-base ${
+                    m.role === "user"
+                      ? "self-end bg-[var(--color-primary)] text-white"
+                      : "self-start bg-[var(--color-bg-surface-hover)]"
+                  }`}
+                >
+                  {m.text}
+                </div>
+              ))}
+              {chat.loading && <p className="text-[var(--color-text-secondary)]">Typing…</p>}
+              {chat.error && (
+                <p role="alert" className="text-[var(--color-error)]">
+                  {chat.error}
+                </p>
+              )}
+            </div>
 
-          <form
-            onSubmit={submit}
-            className="flex items-center gap-2 px-3 py-3"
-            style={{ borderTop: "1px solid var(--color-border)" }}
-          >
-            <input
-              type="text"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="Type your question..."
-              maxLength={2000}
-              disabled={chat.loading}
-              className="flex-1 px-3 py-2 rounded-full text-sm border focus:outline-none"
-              style={{
-                borderColor: "var(--color-border)",
-                background: "var(--color-bg-surface-hover)",
-                color: "var(--color-text-primary)",
-              }}
-            />
-            <button
-              type="submit"
-              disabled={chat.loading || !text.trim()}
-              aria-label="Send message"
-              className="w-9 h-9 rounded-full flex items-center justify-center text-white disabled:opacity-50"
-              style={{ background: "var(--color-primary)" }}
-            >
-              ↑
-            </button>
-          </form>
-        </motion.div>
-      )}
+            <form onSubmit={submit} className="flex gap-2 border-t-2 border-dashed border-[var(--color-border-hover)] p-3">
+              <input
+                type="text"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                aria-label="Your question"
+                placeholder="Type your question"
+                maxLength={2000}
+                disabled={chat.loading}
+                className="field min-w-0 flex-1"
+              />
+              <button
+                type="submit"
+                disabled={chat.loading || !text.trim()}
+                aria-label="Send message"
+                className="btn-primary !px-3.5"
+              >
+                <Icon name="send" />
+              </button>
+            </form>
+          </motion.div>
+        )}
       </AnimatePresence>
 
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close chat" : "Open sustainability chat"}
-        className="w-14 h-14 rounded-full flex items-center justify-center text-2xl text-white transition-transform hover:scale-105"
-        style={{
-          background: "var(--color-primary)",
-          boxShadow: "0 8px 24px rgba(45,149,105,0.4)",
-        }}
+        className="grid h-14 w-14 place-items-center rounded-full bg-[var(--color-primary)] text-white shadow-[var(--shadow-lg)] hover:bg-[var(--color-primary-hover)]"
       >
-        {open ? "✕" : "💬"}
+        <Icon name={open ? "close" : "chat"} size={24} />
       </button>
     </div>
   );

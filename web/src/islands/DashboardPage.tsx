@@ -60,24 +60,26 @@ import {
 } from "@/lib/hooks/useCertificates";
 
 import type { Product, Category, Brand, Certificate } from "@/types/api";
+import Icon, { type IconName } from "./parts/Icon";
+import { ErrorNotice } from "./parts/Notice";
 
 type Tab = "products" | "categories" | "brands" | "certificates";
 
-const TAB_CONFIG: Record<Tab, { label: string; icon: string; desc: string }> = {
+const TAB_CONFIG: Record<Tab, { label: string; icon: IconName; desc: string }> = {
   products: {
     label: "Products",
-    icon: "📦",
+    icon: "box",
     desc: "Manage the product catalog",
   },
   categories: {
     label: "Categories",
-    icon: "🏷️",
+    icon: "tag",
     desc: "Organize products into categories",
   },
-  brands: { label: "Brands", icon: "🤝", desc: "Manage partner brands" },
+  brands: { label: "Brands", icon: "store", desc: "Manage partner brands" },
   certificates: {
     label: "Certificates",
-    icon: "🌿",
+    icon: "seal",
     desc: "Manage sustainability certifications",
   },
 };
@@ -89,145 +91,40 @@ const TAB_CONFIG: Record<Tab, { label: string; icon: string; desc: string }> = {
 function DashboardPage() {
   const [tab, setTab] = useState<Tab>("products");
 
+  const tabs = Object.entries(TAB_CONFIG) as [Tab, (typeof TAB_CONFIG)[Tab]][];
+
   return (
-    <div className="flex min-h-[calc(100vh-var(--spacing-header))]">
-      {/* SIDEBAR - Desktop */}
-      <aside
-        className="
-          hidden lg:flex flex-col
-          w-64 shrink-0
-          border-r border-[var(--color-border)]
-          bg-[var(--color-bg-surface)]
-          sticky top-[var(--spacing-header)]
-          h-[calc(100vh-var(--spacing-header))]
-          overflow-y-auto
-        "
-      >
-        <div className="p-6 border-b border-[var(--color-border)]">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">🌿</span>
-            <div>
-              <p className="font-bold text-sm text-[var(--color-text-primary)] font-[var(--font-display)]">
-                EcoShop
-              </p>
-              <p className="text-xs text-[var(--color-text-secondary)]">
-                Admin Panel
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <nav className="flex-1 p-4 space-y-1">
-          {(
-            Object.entries(TAB_CONFIG) as [Tab, (typeof TAB_CONFIG)[Tab]][]
-          ).map(([key, cfg]) => (
-            <button
-              key={key}
-              onClick={() => setTab(key)}
-              className={`
-                  group w-full flex items-center gap-3
-                  px-4 py-3 rounded-[var(--radius-btn)]
-                  text-sm font-medium
-                  transition-all duration-200
-                  ${
-                    tab === key
-                      ? "bg-[var(--color-primary-light)] text-[var(--color-primary)] font-semibold"
-                      : "text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-surface-hover)] hover:text-[var(--color-text-primary)]"
-                  }
-                `}
-            >
-              <span
-                className={`
-                    w-9 h-9 flex items-center justify-center rounded-lg text-base
-                    transition-all duration-200
-                    ${
-                      tab === key
-                        ? "bg-[var(--color-primary)] shadow-[var(--shadow-btn)]"
-                        : "bg-[var(--color-bg-body)] group-hover:bg-[var(--color-primary-light)]"
-                    }
-                  `}
+    <main className="min-h-screen">
+      <div className="band">
+        <div className="container-eco pt-7">
+          <h1 className="text-4xl font-black tracking-[-0.035em] md:text-5xl">{TAB_CONFIG[tab].label}</h1>
+          <p className="mt-1 text-lg">{TAB_CONFIG[tab].desc}</p>
+          <div role="group" aria-label="What to manage" className="mt-5 flex gap-1 overflow-x-auto">
+            {tabs.map(([key, cfg]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={tab === key}
+                onClick={() => setTab(key)}
+                className={`flex min-h-[48px] shrink-0 items-center gap-2 rounded-t-[10px] px-4 font-bold ${
+                  tab === key ? "bg-[var(--color-bg-body)]" : "hover:bg-black/10"
+                }`}
               >
-                {cfg.icon}
-              </span>
-              {cfg.label}
-              {tab === key && (
-                <span className="ml-auto w-1.5 h-5 rounded-full bg-[var(--color-primary)]" />
-              )}
-            </button>
-          ))}
-        </nav>
-
-        <div className="p-4 border-t border-[var(--color-border)]">
-          <div className="flex items-center gap-3 px-2 py-2">
-            <div className="w-8 h-8 rounded-full bg-[var(--color-primary-light)] flex items-center justify-center text-sm">
-              👤
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-[var(--color-text-primary)] truncate">
-                Administrator
-              </p>
-              <p className="text-xs text-[var(--color-text-secondary)] truncate">
-                admin@ecoshop.com
-              </p>
-            </div>
+                <Icon name={cfg.icon} size={18} />
+                {cfg.label}
+              </button>
+            ))}
           </div>
         </div>
-      </aside>
+      </div>
 
-      {/* MAIN CONTENT */}
-      <main className="flex-1 min-w-0 bg-[var(--color-bg-body)]">
-        {/* Fixed header with the current tab title */}
-        <div className="sticky top-[var(--spacing-header)] z-10 bg-[var(--color-bg-surface)] border-b border-[var(--color-border)] px-6 py-4">
-          <div className="flex items-center justify-between gap-4">
-            {/* Mobile tabs (horizontal scroll) */}
-            <div className="flex gap-2 lg:hidden overflow-x-auto pb-0.5 scrollbar-hide">
-              {(
-                Object.entries(TAB_CONFIG) as [Tab, (typeof TAB_CONFIG)[Tab]][]
-              ).map(([key, cfg]) => (
-                <button
-                  key={key}
-                  onClick={() => setTab(key)}
-                  className={`
-                    shrink-0 flex items-center gap-1.5
-                    px-3 py-1.5 rounded-full text-xs font-medium
-                    transition-all duration-200 border
-                    ${
-                      tab === key
-                        ? "bg-[var(--color-primary)] text-white border-[var(--color-primary)]"
-                        : "bg-transparent text-[var(--color-text-secondary)] border-[var(--color-border)] hover:border-[var(--color-primary)]"
-                    }
-                  `}
-                >
-                  <span>{cfg.icon}</span>
-                  {cfg.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Desktop title */}
-            <div className="hidden lg:block">
-              <h1
-                className="text-xl font-bold text-[var(--color-text-primary)]"
-                style={{ fontFamily: "var(--font-display)" }}
-              >
-                {TAB_CONFIG[tab].label}
-              </h1>
-              <p className="text-sm text-[var(--color-text-secondary)]">
-                {TAB_CONFIG[tab].desc}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Selected tab content */}
-        <div className="p-6">
-          {tab === "products" && <ProductsSection />}
-          {tab === "categories" && <CategoriesSection />}
-          {tab === "brands" && <BrandsSection />}
-          {tab === "certificates" && <CertificatesSection />}
-        </div>
-      </main>
-    </div>
+      <div className="container-eco py-8">
+        {tab === "products" && <ProductsSection />}
+        {tab === "categories" && <CategoriesSection />}
+        {tab === "brands" && <BrandsSection />}
+        {tab === "certificates" && <CertificatesSection />}
+      </div>
+    </main>
   );
 }
 
@@ -235,19 +132,7 @@ function DashboardPage() {
 // REUSABLE COMPONENTS
 // ============================================================================
 
-const inputCls = `
-  w-full px-3.5 py-2.5
-  rounded-xl
-  border border-[var(--color-border)]
-  bg-[var(--color-bg-body)]
-  text-sm text-[var(--color-text-primary)]
-  placeholder:text-[var(--color-text-tertiary)]
-  focus:outline-none
-  focus:border-[var(--color-primary)]
-  focus:ring-2 focus:ring-[var(--color-primary-light)]
-  transition-all duration-200
-  font-[var(--font-body)]
-`;
+const inputCls = "field";
 
 /**
  * Modal to manage the photos of a specific product.
@@ -321,10 +206,10 @@ function PhotosModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="bg-white rounded-2xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-[#35102f]/70">
+      <div className="bg-[var(--color-bg-surface)] rounded-[22px_22px_6px_6px] shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
-        <div className="sticky top-0 bg-white border-b border-[var(--color-border)] px-6 py-4 flex items-center justify-between">
+        <div className="sticky top-0 bg-[var(--color-bg-surface)] border-b border-[var(--color-border)] px-6 py-4 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-bold text-[var(--color-text-primary)]">
               Product Photos
@@ -335,9 +220,10 @@ function PhotosModal({
           </div>
           <button
             onClick={onClose}
-            className="text-2xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-[6px] hover:bg-[var(--color-bg-surface-hover)]"
+            aria-label="Close"
           >
-            ✕
+            <Icon name="close" />
           </button>
         </div>
 
@@ -379,7 +265,7 @@ function PhotosModal({
                   </>
                 ) : (
                   <>
-                    <span className="text-2xl">📸</span>
+                    <Icon name="camera" size={32} />
                     <div>
                       <p className="text-sm font-semibold text-[var(--color-text-primary)]">
                         Click to select an image
@@ -393,9 +279,9 @@ function PhotosModal({
               </label>
             </div>
             {uploadError && (
-              <p className="text-sm text-red-600 mt-2">❌ {uploadError}</p>
+              <p role="alert" className="mt-2 text-[var(--color-error)]">{uploadError}</p>
             )}
-            {error && <p className="text-sm text-red-600 mt-2">❌ {error}</p>}
+            {error && <p role="alert" className="mt-2 text-[var(--color-error)]">{error}</p>}
           </div>
 
           {/* Gallery of existing photos */}
@@ -425,23 +311,25 @@ function PhotosModal({
                       className="w-full h-40 object-cover"
                     />
 
-                    {/* Overlay with actions on hover */}
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all flex items-center justify-center gap-2">
+                    {/* Always visible: touch screens have no hover */}
+                    <div className="absolute right-2 top-2 flex gap-2">
                       <a
                         href={photo.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hidden group-hover:flex items-center justify-center w-9 h-9 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition-colors"
+                        className="grid h-11 w-11 place-items-center rounded-[6px] bg-[#35102f] text-white hover:bg-[var(--color-primary)]"
                         title="Open in new tab"
+                        aria-label="Open in new tab"
                       >
-                        🔗
+                        <Icon name="link" size={18} />
                       </a>
                       <button
                         onClick={() => handleDeletePhoto(photo.name)}
-                        className="hidden group-hover:flex items-center justify-center w-9 h-9 rounded-full bg-red-500 text-white hover:bg-red-600 transition-colors"
+                        className="grid h-11 w-11 place-items-center rounded-[6px] bg-[#35102f] text-white hover:bg-[var(--color-primary)]"
                         title="Delete photo"
+                        aria-label="Delete photo"
                       >
-                        🗑️
+                        <Icon name="trash" size={18} />
                       </button>
                     </div>
 
@@ -460,7 +348,7 @@ function PhotosModal({
         <div className="border-t border-[var(--color-border)] px-6 py-4 flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-[var(--color-bg-body)] text-[var(--color-text-primary)] hover:bg-[var(--color-border)] transition-colors"
+            className="btn-secondary"
           >
             Close
           </button>
@@ -580,7 +468,7 @@ function ProductsSection() {
   return (
     <>
       <SectionHeader
-        title="Products"
+        title="Product List"
         onAdd={() => handleOpenModal()}
         addLabel="New Product"
       />
@@ -640,24 +528,24 @@ function ProductsSection() {
                 </Td>
                 <Td>{product.category?.name || "Category not set"}</Td>
                 <Td>{product.brand?.name || "Brand not set"}</Td>
-                <Td className="space-x-2">
+                <Td className="whitespace-nowrap">
                   <ActionButton
                     variant="edit"
                     onClick={() => handleOpenModal(product)}
                   >
-                    ✏️ Edit
+                    Edit
                   </ActionButton>
                   <ActionButton
                     variant="edit"
                     onClick={() => handleOpenPhotos(product)}
                   >
-                    📸 Photos
+                    Photos
                   </ActionButton>
                   <ActionButton
                     variant="delete"
                     onClick={() => handleDelete(product.id)}
                   >
-                    🗑️ Delete
+                    Delete
                   </ActionButton>
                 </Td>
               </tr>
@@ -748,7 +636,7 @@ function ProductsSection() {
               </button>
               <button
                 onClick={() => setModalOpen(false)}
-                className="flex-1 px-4 py-2 bg-[var(--color-border)] text-[var(--color-text-primary)] rounded-lg hover:bg-[var(--color-border-hover)]"
+                className="btn-secondary flex-1"
               >
                 {" "}
                 Cancel{" "}
@@ -836,7 +724,7 @@ function CategoriesSection() {
   const mutationError = create.error || update.error || remove.error;
 
   return (
-    <section className="animate-[fadeIn_0.4s_ease]">
+    <section className="animate-[fadeSlideUp_0.3s_ease]">
       {mutationError && <ErrorMessage message={mutationError} />}
       <SectionHeader
         title="Category List"
@@ -879,13 +767,13 @@ function CategoriesSection() {
                 <Td>
                   <div className="flex gap-2">
                     <ActionButton variant="edit" onClick={() => openEdit(c)}>
-                      ✏️ Edit
+                      Edit
                     </ActionButton>
                     <ActionButton
                       variant="delete"
                       onClick={() => handleDelete(c.id)}
                     >
-                      🗑️ Delete
+                      Delete
                     </ActionButton>
                   </div>
                 </Td>
@@ -1000,7 +888,7 @@ function BrandsSection() {
     create.error || update.error || remove.error || approve.error;
 
   return (
-    <section className="animate-[fadeIn_0.4s_ease]">
+    <section className="animate-[fadeSlideUp_0.3s_ease]">
       {mutationError && <ErrorMessage message={mutationError} />}
       <SectionHeader
         title="Brand List"
@@ -1044,7 +932,7 @@ function BrandsSection() {
                 </Td>
                 <Td>
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-[var(--color-primary-light)] flex items-center justify-center text-xs font-bold text-[var(--color-primary)]">
+                    <div className="w-7 h-7 rounded-full bg-[var(--color-primary-light)] flex items-center justify-center text-xs font-bold text-[var(--color-link)]">
                       {m.user?.name.charAt(0).toUpperCase() || "?"}
                     </div>
                     <span className="text-sm">
@@ -1062,17 +950,17 @@ function BrandsSection() {
                         variant="approve"
                         onClick={() => handleApprove(m.id)}
                       >
-                        ✅ Approve
+                        Approve
                       </ActionButton>
                     )}
                     <ActionButton variant="edit" onClick={() => openEdit(m)}>
-                      ✏️ Edit
+                      Edit
                     </ActionButton>
                     <ActionButton
                       variant="delete"
                       onClick={() => handleDelete(m.id)}
                     >
-                      🗑️ Delete
+                      Delete
                     </ActionButton>
                   </div>
                 </Td>
@@ -1200,7 +1088,7 @@ function CertificatesSection() {
   const mutationError = create.error || update.error || remove.error;
 
   return (
-    <section className="animate-[fadeIn_0.4s_ease]">
+    <section className="animate-[fadeSlideUp_0.3s_ease]">
       {mutationError && <ErrorMessage message={mutationError} />}
       <SectionHeader
         title="Certificate List"
@@ -1237,14 +1125,12 @@ function CertificatesSection() {
                 </Td>
                 <Td>
                   <div className="flex items-center gap-2">
-                    <span className="w-7 h-7 rounded-lg bg-[var(--color-primary-light)] flex items-center justify-center text-sm">
-                      🌿
-                    </span>
+                    <Icon name="seal" size={20} className="text-[var(--color-link)]" />
                     <span className="font-medium">{c.name}</span>
                   </div>
                 </Td>
                 <Td>
-                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                  <span>
                     {c.issuingBody}
                   </span>
                 </Td>
@@ -1254,13 +1140,13 @@ function CertificatesSection() {
                 <Td>
                   <div className="flex gap-2">
                     <ActionButton variant="edit" onClick={() => openEdit(c)}>
-                      ✏️ Edit
+                      Edit
                     </ActionButton>
                     <ActionButton
                       variant="delete"
                       onClick={() => handleDelete(c.id)}
                     >
-                      🗑️ Delete
+                      Delete
                     </ActionButton>
                   </div>
                 </Td>
@@ -1315,25 +1201,11 @@ function CertificatesSection() {
 // REUSABLE HELPER COMPONENTS
 // ============================================================================
 
-function SectionHeader({
-  title,
-  onAdd,
-  addLabel,
-}: {
-  title: string;
-  onAdd: () => void;
-  addLabel: string;
-}) {
+function SectionHeader({ title, onAdd, addLabel }: { title: string; onAdd: () => void; addLabel: string }) {
   return (
-    <div className="flex items-center justify-between mb-6">
-      <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
-        {title}
-      </h2>
-      <button
-        onClick={onAdd}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-btn)] bg-[var(--color-primary)] text-white text-sm font-semibold shadow-[var(--shadow-btn)] hover:bg-[var(--color-primary-hover)] active:scale-95 transition-all duration-200"
-      >
-        <span className="text-base leading-none">+</span>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <h2 className="text-2xl">{title}</h2>
+      <button type="button" onClick={onAdd} className="btn-primary">
         {addLabel}
       </button>
     </div>
@@ -1342,9 +1214,9 @@ function SectionHeader({
 
 function TableContainer({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-bg-surface)] overflow-hidden shadow-[var(--shadow-card)]">
+    <div className="panel overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">{children}</table>
+        <table className="w-full text-base">{children}</table>
       </div>
     </div>
   );
@@ -1352,7 +1224,7 @@ function TableContainer({ children }: { children: React.ReactNode }) {
 
 function Th({ children }: { children: React.ReactNode }) {
   return (
-    <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)] bg-[var(--color-bg-body)] border-b border-[var(--color-border)] whitespace-nowrap">
+    <th className="whitespace-nowrap border-b-2 border-dashed border-[var(--color-border-hover)] px-4 py-3 text-left font-extrabold">
       {children}
     </th>
   );
@@ -1374,25 +1246,26 @@ function Td({
   );
 }
 
+const ACTION_STYLES = {
+  edit: "hover:bg-[var(--color-text-primary)] hover:text-[var(--color-bg-surface)]",
+  approve: "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]",
+  delete: "text-[var(--color-error)] hover:bg-[#b3261e] hover:text-white",
+} as const;
+
 function ActionButton({
   onClick,
   variant,
   children,
 }: {
   onClick: () => void;
-  variant: "edit" | "delete" | "approve";
+  variant: keyof typeof ACTION_STYLES;
   children: React.ReactNode;
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 active:scale-95 ${
-        variant === "edit"
-          ? "bg-[var(--color-primary-light)] text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
-          : variant === "approve"
-            ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white"
-            : "bg-red-50 text-red-600 hover:bg-red-600 hover:text-white"
-      }`}
+      className={`inline-flex min-h-[44px] items-center rounded-[6px] px-3 font-bold ${ACTION_STYLES[variant]}`}
     >
       {children}
     </button>
@@ -1402,9 +1275,9 @@ function ActionButton({
 /** Visual label for a brand's approval status (ADR-0018). */
 function BrandStatusBadge({ status }: { status: Brand["status"] }) {
   const styles: Record<Brand["status"], string> = {
-    PENDING: "bg-amber-50 text-amber-700",
-    APPROVED: "bg-emerald-50 text-emerald-700",
-    REJECTED: "bg-red-50 text-red-600",
+    PENDING: "bg-[#ffe2a8] text-[#4d2c00]",
+    APPROVED: "bg-[#35102f] text-white",
+    REJECTED: "bg-[#ffd9d5] text-[#8a1610]",
   };
   const labels: Record<Brand["status"], string> = {
     PENDING: "Pending",
@@ -1445,8 +1318,8 @@ function EmptyRow({ cols, message }: { cols: number; message: string }) {
 
 function ErrorMessage({ message }: { message: string }) {
   return (
-    <div className="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 text-red-700">
-      ❌ {message}
+    <div className="mb-6">
+      <ErrorNotice>{message}</ErrorNotice>
     </div>
   );
 }
@@ -1471,17 +1344,18 @@ function Modal({
   if (open === false) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="bg-white rounded-2xl shadow-xl max-w-md w-full mx-4">
+    <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-[#35102f]/70">
+      <div className="bg-[var(--color-bg-surface)] rounded-[22px_22px_6px_6px] shadow-xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div className="border-b border-[var(--color-border)] px-6 py-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-[var(--color-text-primary)]">
             {title}
           </h2>
           <button
             onClick={onClose}
-            className="text-2xl text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-[6px] hover:bg-[var(--color-bg-surface-hover)]"
+            aria-label="Close"
           >
-            ✕
+            <Icon name="close" />
           </button>
         </div>
         <form onSubmit={onSubmit} className="p-6">
@@ -1493,14 +1367,14 @@ function Modal({
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 px-4 py-2 bg-[var(--color-primary)] text-white rounded-lg hover:bg-[var(--color-primary-hover)] disabled:opacity-50 font-semibold"
+                  className="btn-primary flex-1"
                 >
                   {loading ? "Saving..." : "Save"}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 px-4 py-2 bg-[var(--color-border)] text-[var(--color-text-primary)] rounded-lg hover:bg-[var(--color-border-hover)]"
+                  className="btn-secondary flex-1"
                 >
                   Cancel
                 </button>
@@ -1535,10 +1409,8 @@ function Field({
   children?: React.ReactNode;
 }) {
   return (
-    <div>
-      <label className="block text-sm font-semibold text-[var(--color-text-primary)] mb-2">
-        {label}
-      </label>
+    <label className="block">
+      <span className="mb-1.5 block font-bold">{label}</span>
       {children ? (
         children
       ) : type === "textarea" ? (
@@ -1546,14 +1418,14 @@ function Field({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+          className="field"
           rows={3}
         />
       ) : type === "select" ? (
         <select
           value={value}
           onChange={onChange}
-          className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+          className="field"
         >
           <option value="">Select...</option>
           {options.map((opt) => (
@@ -1568,10 +1440,10 @@ function Field({
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className="w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-primary)]"
+          className="field"
         />
       )}
-    </div>
+    </label>
   );
 }
 

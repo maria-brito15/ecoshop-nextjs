@@ -50,7 +50,7 @@ type Options = {
  * Expected error response format from the API.
  * Every route answers errors as { error }.
  */
-type ApiErrorResponse = { error?: string };
+type ApiErrorResponse = { error?: string; message?: string; suggestion?: string };
 
 /**
  * Hook for API mutation operations.
@@ -110,7 +110,9 @@ export function useMutation<TResponse, TBody = unknown>(options?: Options) {
 
       if (!res.ok) {
         const errData = responseData as ApiErrorResponse;
-        const message = errData.error ?? "Unknown error";
+        // The scan answers 422 with `message` and `suggestion` instead of `error` (REQ-SCAN-02/07).
+        const details = [errData.message, errData.suggestion].filter(Boolean).join(" ");
+        const message = errData.error ?? (details || "Unknown error");
         setError(message);
         setLoading(false);
         return null;

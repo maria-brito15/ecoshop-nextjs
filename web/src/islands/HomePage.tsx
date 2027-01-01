@@ -1,474 +1,173 @@
-// Ported from app/page.tsx (spec 017): React island rendered by Astro.
-import { useScrollReveal } from "./motion/useScrollReveal";
-// app/page.tsx
-
-/**
- * HOME PAGE
- *
- * Route: "/"
- *
- * This is EcoShop's main page, responsible for introducing the
- * platform to new visitors and users.
- *
- * Features:
- * - Hero section with a call-to-action
- * - Listing of the first 4 products (highlights)
- * - Display of the available categories
- * - Informational banner about EcoScan AI
- * - Testimonials and impact metrics
- *
- * Loading states:
- * - Skeleton loading while fetching products/categories
- * - Friendly message on error
- *
- * @see lib/hooks/useProducts.ts - Hook to list products
- * @see lib/hooks/useCategories.ts - Hook to list categories
- */
-
-
+// Home page (specs 017 and 018). Route: "/". It explains the idea of the shop (read the
+// label first), shows products from the API and points to the scanner and the guides.
 import Link from "next/link";
 import { useListProducts } from "@/lib/hooks/useProducts";
 import { useListCategories } from "@/lib/hooks/useCategories";
-import type { Product, Category } from "@/types/api";
-
-// ----------------------------------------------------------------------------
-// HELPER COMPONENTS
-// ----------------------------------------------------------------------------
-
-/**
- * Returns a representative icon based on the category name.
- * Used to make navigation more visual.
- *
- * @param name - Category name (e.g. "Home and Decor")
- * @returns Emoji matching the category
- */
-function categoryIcon(name: string) {
-  const n = name.toLowerCase();
-  if (n.includes("home")) return "🏠";
-  if (n.includes("cosmetic") || n.includes("beauty") || n.includes("body")) return "🌿";
-  if (n.includes("cloth") || n.includes("fashion") || n.includes("footwear")) return "👕";
-  if (n.includes("pet")) return "🐾";
-  return "🍃";
-}
-
+import type { Product } from "@/types/api";
+import { formatPrice, materialOf } from "../lib/material";
+import { useScrollReveal } from "./motion/useScrollReveal";
+import ProductTag, { MaterialLine, TagSkeleton, TagTop } from "./parts/ProductTag";
+import { ErrorNotice } from "./parts/Notice";
 
 /**
- * Product card shown in the home grid.
- * Simplified version of the ProductCard used in /products.
- *
- * @param product - Data of the product to display
+ * The large tag of the hero. Until a real product arrives (or without JavaScript) it is a
+ * blank label that explains what each line is for; no product is invented.
  */
-function ProductCard({ product }: { product: Product }) {
-  const formattedPrice = Number(product.price).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  });
-
+function HeroTag({ product }: { product?: Product }) {
+  const certificate = product?.certificates?.[0]?.certificate.name;
   return (
-    <article className="product-card animate-on-scroll cursor-pointer visible">
-      <div className="h-48 flex items-center justify-center bg-[var(--color-bg-body)] relative overflow-hidden">
-        {product.photoUrl ? (
-          <img
-            src={product.photoUrl}
-            alt={product.name}
-            className="card-img w-full h-full object-cover"
-          />
-        ) : (
-          <span className="card-img text-6xl select-none">🌱</span>
-        )}
-        <span className="absolute top-3 left-3 text-xs font-bold px-3 py-1 rounded-full bg-[var(--color-primary-light)] text-[var(--color-primary-dark)]">
-          {product.category?.name}
-        </span>
+    <div className="w-[min(24rem,100%)] rotate-[3.5deg]">
+      <div className="tag shadow-[16px_20px_0_var(--color-band-shade)]">
+        {product ? <TagTop product={product} /> : <div className="tag-top swatch-cotton" />}
+        <div className="tag-body !p-6">
+          {product ? (
+            <MaterialLine product={product} className="text-[2.6rem] !leading-[0.98] !tracking-[-0.04em]" />
+          ) : (
+            <div>
+              <p className="text-[0.95rem] text-[var(--color-text-secondary)]">First line</p>
+              <p className="text-[2.6rem] font-extrabold leading-[0.98] tracking-[-0.04em]">What it’s made of</p>
+            </div>
+          )}
+          <div className="stitch mt-4 flex items-start justify-between gap-3 pt-4">
+            <div>
+              <p className="font-bold leading-snug">{product?.name ?? "Then the product"}</p>
+              <p className="text-[var(--color-text-secondary)]">{product?.brand?.name ?? "and who makes it"}</p>
+            </div>
+            <strong className="whitespace-nowrap text-xl font-extrabold">
+              {product ? formatPrice(product.price) : "Price last"}
+            </strong>
+          </div>
+          <div className="mt-2">
+            <span className="chip">{certificate ?? "Certificate, if it has one"}</span>
+          </div>
+        </div>
       </div>
-      <div className="p-5 flex flex-col gap-2 flex-1">
-        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-tertiary)]">
-          {product.brand?.name}
-        </span>
-        <h3 className="font-bold text-[var(--color-text-primary)] leading-snug line-clamp-2">
-          {product.name}
-        </h3>
-        <Link
-          href={`/products/${product.id}`}
-          className="mt-auto pt-3 text-lg font-extrabold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] transition-colors"
-        >
-          {formattedPrice}
-        </Link>
-      </div>
-    </article>
+    </div>
   );
 }
-
-/**
- * Category card shown in the home grid.
- * On click, redirects to the product listing with a filter.
- *
- * @param category - Category data
- */
-function CategoryCard({ category }: { category: Category }) {
-  return (
-    <Link
-      href={`/products?categoryId=${category.id}`}
-      className="
-        animate-on-scroll group w-full visible
-        flex flex-col items-center gap-3
-        p-6 rounded-[var(--radius-card)] text-center
-        bg-[var(--color-bg-surface)]
-        border border-[var(--color-border)]
-        hover:border-[var(--color-primary)]
-        hover:-translate-y-1
-        hover:shadow-[var(--shadow-card)]
-        transition-all duration-300
-      "
-    >
-      <span
-        className="
-          text-3xl w-14 h-14
-          flex items-center justify-center rounded-full
-          bg-[var(--color-primary-light)]
-          group-hover:bg-[var(--color-primary)]
-          transition-colors
-        "
-      >
-        {categoryIcon(category.name)}
-      </span>
-      <span className="font-bold text-[var(--color-text-primary)]">
-        {category.name}
-      </span>
-    </Link>
-  );
-}
-
-// ----------------------------------------------------------------------------
-// MAIN PAGE
-// ----------------------------------------------------------------------------
 
 export default function HomePage() {
-  // Fetch the first 4 products to show as highlights
-  const {
-    data: productsData,
-    loading: loadingProducts,
-    error: productsError,
-  } = useListProducts(1, 4);
-
-  // Fetch all categories to show in the grid
-  const { data: categoriesData, loading: loadingCategories } =
-    useListCategories();
+  const { data: productsData, loading, error } = useListProducts(1, 8);
+  const { data: categoriesData } = useListCategories();
 
   const products = productsData?.products ?? [];
   const categories = categoriesData?.categories ?? [];
-  const loading = loadingProducts || loadingCategories;
+  const total = productsData?.total ?? 0;
+  const hero = products.find((p) => materialOf(p) && p.certificates?.length) ?? products[0];
+  // The shelf starts with products that name their material.
+  const shelf = [...products]
+    .filter((p) => p.id !== hero?.id)
+    .sort((a, b) => Number(!materialOf(a)) - Number(!materialOf(b)))
+    .slice(0, 4);
 
   useScrollReveal();
 
   return (
-    <main className="min-h-screen bg-[var(--color-bg-body)]">
-      {/* --------------------------------------------------------------------
-        SECTION 1: HERO SECTION
-        Main presentation of the platform with a CTA
-      -------------------------------------------------------------------- */}
-      <section
-        className="
-          py-20 md:py-32 bg-[var(--color-bg-body)]
-          [background-image:radial-gradient(circle_at_10%_10%,rgba(45,149,105,0.05)_0%,transparent_25%),radial-gradient(circle_at_90%_90%,rgba(45,149,105,0.04)_0%,transparent_25%)]
-        "
-      >
-        <div className="container-eco">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div className="animate-on-scroll flex flex-col gap-6">
-              <span className="badge-eco w-fit">🌿 Conscious shopping</span>
-              <h1 className="font-display text-5xl md:text-6xl font-extrabold leading-[1.05]">
-                Your choice{" "}
-                <span className="text-gradient-eco">makes a difference</span>
-              </h1>
-              <p className="text-xl text-[var(--color-text-secondary)] max-w-lg">
-                Discover sustainable products that care for you and the planet, with fast delivery and real purpose.
-              </p>
-              <div className="flex flex-wrap gap-4 pt-2">
-                <Link href="/products" className="btn-primary">
-                  Explore Products
-                </Link>
-                <Link href="/education" className="btn-secondary">
-                  Learn more
-                </Link>
-              </div>
-
-              {/* Impact metrics */}
-              <div className="flex gap-8 pt-6 border-t border-[var(--color-border)]">
-                {[
-                  { value: "2k+", label: "Eco products" },
-                  { value: "98%", label: "Satisfaction" },
-                  { value: "0 CO₂", label: "Carbon-neutral deliveries" },
-                ].map((s) => (
-                  <div key={s.label} className="flex flex-col">
-                    <strong className="text-2xl font-extrabold font-display text-[var(--color-text-primary)]">
-                      {s.value}
-                    </strong>
-                    <span className="text-sm text-[var(--color-text-tertiary)]">
-                      {s.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              <p className="text-xs text-[var(--color-text-tertiary)] italic pt-1">
-                Illustrative numbers — no real data source yet (REQ-CONT-02).
-              </p>
+    <main>
+      <section className="band overflow-hidden">
+        <div className="container-eco grid items-center gap-12 pb-20 pt-10 md:pb-24 md:pt-16 lg:grid-cols-[1.25fr_1fr]">
+          <div className="animate-on-scroll">
+            <h1 className="headline">Know what it’s made&nbsp;of.</h1>
+            <p className="mb-8 mt-6 max-w-[31em] text-xl">
+              Every product here starts with its material. Then comes who makes it and which certificates it holds.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/products" className="btn-primary">
+                See the products
+              </Link>
+              <Link href="/ai-scan" className="btn-secondary">
+                Scan a material
+              </Link>
             </div>
-
-            {/* Image/illustration on the right side */}
-            <div className="hidden lg:flex items-center justify-center h-96 rounded-3xl overflow-hidden relative bg-[var(--color-primary-light)] border border-[var(--color-border)]">
-              <img
-                src="/banner.png"
-                alt="Banner"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              <div className="absolute bottom-6 left-6 flex items-center gap-3 px-4 py-3 bg-[var(--color-bg-surface)]/90 backdrop-blur-md rounded-2xl border border-[var(--color-border)]">
-                ✅ Eco-Friendly Certificate
-              </div>
-            </div>
+          </div>
+          <div className="flex justify-center px-3">
+            <HeroTag product={hero} />
           </div>
         </div>
       </section>
 
-      {/* --------------------------------------------------------------------
-        SECTION 2: FEATURED PRODUCTS
-        Grid with the first 4 products of the catalog
-      -------------------------------------------------------------------- */}
-      <section id="products" className="py-20 bg-[var(--color-bg-surface)]">
-        <div className="container-eco">
-          <div className="text-center max-w-xl mx-auto mb-12">
-            <span className="block text-sm font-bold uppercase tracking-widest text-[var(--color-primary)] mb-2">
-              Highlights
-            </span>
-            <h2 className="font-display text-4xl font-extrabold mb-3">
-              Best Products
-            </h2>
-            <p className="text-[var(--color-text-secondary)]">
-              Carefully selected for you and for the planet.
-            </p>
+      <section id="products" className="deep on-deep">
+        <div className="container-eco py-16 md:py-20">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
+            <h2 className="section-title">Read the label first</h2>
+            <Link href="/products" className="inline-link inline-flex min-h-[44px] items-center">
+              {total > 0 ? `All ${total} products` : "All products"}
+            </Link>
           </div>
 
-          {/* Loading state */}
-          {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-72 rounded-[var(--radius-card)] bg-[var(--color-bg-body)] animate-pulse"
-                />
+          {error ? (
+            <div className="text-[var(--color-text-primary)]">
+              <ErrorNotice title="The products did not load">
+                <p>{error}</p>
+                <button type="button" onClick={() => window.location.reload()} className="inline-link min-h-[44px]">
+                  Try again
+                </button>
+              </ErrorNotice>
+            </div>
+          ) : loading ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 4 }, (_, i) => (
+                <TagSkeleton key={i} />
               ))}
             </div>
-          ) : productsError ? (
-            /* Error state */
-            <div className="text-center py-12">
-              <p className="text-[var(--color-error)] font-semibold mb-2">
-                Oops! Something went wrong.
-              </p>
-              <p className="text-[var(--color-text-tertiary)] text-sm">
-                {productsError}
-              </p>
-              <button
-                onClick={() => window.location.reload()}
-                className="mt-4 text-[var(--color-primary)] hover:underline font-medium"
-              >
-                Try again
-              </button>
-            </div>
-          ) : products.length > 0 ? (
-            /* Product grid */
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {products.map((p) => (
-                <ProductCard key={p.id} product={p} />
+          ) : shelf.length > 0 ? (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {shelf.map((p) => (
+                <ProductTag key={p.id} product={p} />
               ))}
             </div>
           ) : (
-            <p className="text-center text-[var(--color-text-tertiary)] py-12">
-              No products found.
-            </p>
+            <p>No products yet.</p>
           )}
-
-          <div className="text-center mt-10">
-            <Link href="/products" className="btn-secondary">
-              See all products →
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* --------------------------------------------------------------------
-        SECTION 3: CATEGORIES
-        Grid with the main catalog categories
-      -------------------------------------------------------------------- */}
       {categories.length > 0 && (
-        <section className="py-20 bg-[var(--color-bg-body)]">
-          <div className="container-eco">
-            <div className="text-center max-w-xl mx-auto mb-12">
-              <span className="block text-sm font-bold uppercase tracking-widest text-[var(--color-primary)] mb-2">
-                Browse by
-              </span>
-              <h2 className="font-display text-4xl font-extrabold">
-                Categories
-              </h2>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 justify-items-center mx-auto max-w-5xl">
-              {categories.slice(0, 6).map((cat) => (
-                <CategoryCard key={cat.id} category={cat} />
-              ))}
-            </div>
-          </div>
+        <section className="container-eco py-16 md:py-20">
+          <h2 className="section-title mb-6">Or start from what you need</h2>
+          <ul>
+            {categories.slice(0, 6).map((cat) => (
+              <li key={cat.id} className="stitch border-[var(--color-border-hover)]">
+                <Link
+                  href={`/products?categoryId=${cat.id}`}
+                  className="group grid gap-x-8 gap-y-1 py-5 md:grid-cols-[1fr_1.4fr]"
+                >
+                  <span className="text-2xl font-extrabold tracking-[-0.02em] group-hover:text-[var(--color-link)] group-hover:underline">
+                    {cat.name}
+                  </span>
+                  <span className="text-[var(--color-text-secondary)]">{cat.description}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
-      {/* --------------------------------------------------------------------
-        SECTION 4: EDUCATION CENTER
-        Call-to-action for the environmental education section
-      -------------------------------------------------------------------- */}
-      <section className="py-20 bg-[linear-gradient(135deg,#1a3a2e_0%,#0f2419_100%)] text-white">
-        <div className="container-eco">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div className="animate-on-scroll flex flex-col gap-6 visible">
-              <span className="text-sm font-bold uppercase tracking-widest text-[var(--color-primary)]">
-                Conhecimento
-              </span>
-              <h2 className="font-display text-4xl md:text-5xl font-extrabold text-white">
-                Centro Educativo EcoShop
-              </h2>
-              <p className="text-[#a5c3b6] text-lg">
-                Access our guides and learn how your small actions transform the world.
-              </p>
-              {[
-                {
-                  icon: "📖",
-                  title: "Practical Guides",
-                  desc: "Learn how to reduce your household waste.",
-                },
-                {
-                  icon: "🌱",
-                  title: "Sustainability",
-                  desc: "Understand the real impact of each material.",
-                },
-              ].map((f) => (
-                <div key={f.title} className="flex gap-4 items-start">
-                  <span className="text-2xl">{f.icon}</span>
-                  <div>
-                    <h4 className="font-bold text-white">{f.title}</h4>
-                    <p className="text-sm text-[#a5c3b6]">{f.desc}</p>
-                  </div>
-                </div>
-              ))}
-              <Link href="/education" className="btn-primary w-fit mt-2">
-                Go to Educational Content
-              </Link>
-            </div>
-            <div className="animate-on-scroll hidden lg:flex items-center justify-center h-80 rounded-3xl text-9xl bg-white/5 border border-white/10 visible">
-              📚
-            </div>
+      <section className="band">
+        <div className="container-eco grid items-center gap-x-12 gap-y-8 py-16 md:grid-cols-[1.5fr_auto] md:py-20">
+          <div>
+            <h2 className="section-title">No label? Take a photo.</h2>
+            <p className="mt-4 max-w-[36em] text-xl">
+              EcoScan names the material in your photo and explains how to reuse, recycle or throw it away.
+            </p>
           </div>
+          <Link href="/ai-scan" className="btn-primary justify-self-start">
+            Open EcoScan
+          </Link>
         </div>
       </section>
 
-      {/* --------------------------------------------------------------------
-        SECTION 5: ECOSCAN AI
-        Promotional banner for the AI feature
-      -------------------------------------------------------------------- */}
-      <section className="py-20 bg-[var(--color-bg-surface)]">
-        <div className="container-eco">
-          <div className="animate-on-scroll flex flex-col md:flex-row items-center justify-between gap-8 p-10 rounded-3xl bg-[var(--color-primary)] relative overflow-hidden visible">
-            <div className="absolute inset-0 opacity-10 [background-image:radial-gradient(circle_at_80%_50%,white_0%,transparent_60%)] pointer-events-none" />
-            <div className="relative z-10 flex flex-col gap-3 text-white">
-              <span className="text-sm font-bold uppercase tracking-widest opacity-80">
-                Artificial Intelligence
-              </span>
-              <h2 className="font-display text-3xl md:text-4xl font-extrabold">
-                EcoScan IA
-              </h2>
-              <p className="text-white/80 max-w-md">
-                Use our AI to identify waste and find the right way to dispose of it.
-              </p>
-            </div>
-            <Link
-              href="/ai-scan"
-              className="relative z-10 flex-shrink-0 flex items-center gap-2 px-8 py-4 bg-white text-[var(--color-primary-dark)] font-bold rounded-full hover:-translate-y-1 hover:shadow-xl transition-all"
-            >
-              🔍 Try It Now
-            </Link>
-          </div>
+      <section className="container-eco grid items-center gap-x-12 gap-y-8 py-16 md:grid-cols-[1.5fr_auto] md:py-20">
+        <div className="animate-on-scroll">
+          <h2 className="section-title">And when you’re done with it?</h2>
+          <p className="mt-4 max-w-[36em] text-xl text-[var(--color-text-secondary)]">
+            Short guides on where each material goes next, and a quiz to check what you know.
+          </p>
         </div>
+        <Link href="/education" className="btn-secondary justify-self-start">
+          Read the guides
+        </Link>
       </section>
-
-      {/* --------------------------------------------------------------------
-        FOOTER
-        Footer with institutional links and social networks
-      -------------------------------------------------------------------- */}
-      <footer className="bg-[var(--color-bg-surface)] border-t border-[var(--color-border)] py-16">
-        <div className="container-eco">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-            <div className="lg:col-span-2 flex flex-col gap-4">
-              <span className="font-display text-2xl font-extrabold text-[var(--color-text-primary)] flex items-center gap-2">
-                🍃 EcoShop
-              </span>
-              <p className="text-[var(--color-text-secondary)] max-w-sm">
-                We connect people to sustainable products, making conscious choices easier.
-              </p>
-              <div className="flex gap-3">
-                {["Instagram", "Twitter", "YouTube"].map((r) => (
-                  <a
-                    key={r}
-                    href="#"
-                    aria-label={r}
-                    className="w-9 h-9 flex items-center justify-center rounded-full text-sm bg-[var(--color-bg-body)] text-[var(--color-text-secondary)] hover:bg-[var(--color-primary)] hover:text-white transition-colors"
-                  >
-                    {r[0]}
-                  </a>
-                ))}
-              </div>
-            </div>
-
-            {[
-              {
-                title: "Shop",
-                links: [
-                  { label: "Products", href: "/products" },
-                  { label: "Categories", href: "/products" },
-                  { label: "Novidades", href: "/products" },
-                ],
-              },
-              {
-                title: "Empresa",
-                links: [
-                  { label: "About us", href: "/about" },
-                  { label: "Education", href: "/education" },
-                  { label: "EcoScan IA", href: "/ai-scan" },
-                ],
-              },
-            ].map((col) => (
-              <div key={col.title}>
-                <h3 className="font-bold text-[var(--color-text-primary)] mb-4">
-                  {col.title}
-                </h3>
-                <ul className="flex flex-col gap-2">
-                  {col.links.map((l) => (
-                    <li key={l.label}>
-                      <Link
-                        href={l.href}
-                        className="text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] hover:pl-1 transition-all"
-                      >
-                        {l.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div className="border-t border-[var(--color-border)] pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-sm text-[var(--color-text-tertiary)]">
-            <span>
-              © {new Date().getFullYear()} EcoShop. All rights reserved.
-            </span>
-            <span className="flex gap-2 text-xl opacity-60">💳 🔒 ♻️</span>
-          </div>
-        </div>
-      </footer>
     </main>
   );
 }

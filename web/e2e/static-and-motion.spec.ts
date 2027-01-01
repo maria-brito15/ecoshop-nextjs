@@ -3,7 +3,7 @@ import { SEED, signIn } from "./helpers";
 
 // Spec 017 · REQ-CONT-06 (static pages work without JS) and REQ-CONT-07 (motion animations).
 const STATIC = [
-  { path: "/", text: "makes a difference" },
+  { path: "/", text: "Read the label first" },
   { path: "/about", text: "Academic project" },
   { path: "/education", text: "Understand how your choices impact the planet" },
 ];

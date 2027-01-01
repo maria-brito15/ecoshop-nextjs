@@ -3,9 +3,9 @@ import { SEED, signIn, trackErrors } from "./helpers";
 
 // Spec 017 · one smoke test per page, served by Astro with the same path (REQ-OPS-25).
 const PUBLIC = [
-  { path: "/", heading: /Your choice/ },
+  { path: "/", heading: /made\sof/ },
   { path: "/about", heading: /About/ },
-  { path: "/education", heading: /Knowledge for/ },
+  { path: "/education", heading: /where it goes/ },
   { path: "/products", heading: /Products/ },
   { path: "/sign-in", heading: /Welcome/ },
 ];

@@ -1,6 +1,6 @@
 # CAT · Product catalog (storefront)
 
-> Living spec. Source of truth for the expected behavior. Last review: 2026-11-11. ADRs: ADR-0004 · ADR-0009 · ADR-0018
+> Living spec. Source of truth for the expected behavior. Last review: 2027-01-01. ADRs: ADR-0004 · ADR-0009 · ADR-0018
 
 ## Goal
 
@@ -29,7 +29,8 @@ Visitor · CUSTOMER · BRAND · ADMIN (all can read).
 | REQ-CAT-08 | When the visitor opens a product, the system shall show its name, description, price, category, brand and certificates. | GET /api/products/[id] includes category, brand and certificates |
 | REQ-CAT-09 | If the `id` of `GET /api/products/[id]` is not a positive integer, the system shall respond 400. | `abc`, `0`, `-1`, `1.5`, `1e3`, `2147483648` → 400 (not 500) |
 | REQ-CAT-10 | The system shall build the listing cache key from the validated filters, in a fixed order and only with the known parameters (the `name` search ignores case and trims the ends and has at most 100 characters; more than that → 400). | The order of the parameters and unknown parameters do not change the key; a 101-character `name` → 400 |
-| REQ-CAT-11 | The product list and detail pages shall offer the brand filter, price sort, photo gallery, linked certificates and impact metrics of the catalog API. | The list sorts by price, lowest first; a product opens from the list with no page error |
+| REQ-CAT-11 | The product list and detail pages shall offer the brand filter, price sort, photo gallery, and linked certificates of the catalog API. | The list sorts by price, lowest first; a product opens from the list with no page error |
+| REQ-CAT-12 | When a product's name or description names a material, its tag and its page shall lead with that material; otherwise they shall say that the material is not listed. | "made from pineapple peel" → "Pineapple peel"; "Zero plastic" does not produce plastic |
 
 ## Edge cases
 

@@ -4,4 +4,4 @@ import Page from "../../islands/ProductPage";
 const { id = "" } = Astro.params;
 ---
 
-<Base><Page client:load id={id} /></Base>
+<Base title="Product"><Page client:load id={id} /></Base>

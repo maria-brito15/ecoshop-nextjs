@@ -1,46 +1,12 @@
-// Ported from app/(auth)/sign-in/page.tsx (spec 017): React island rendered by Astro.
-// app/(auth)/sign-in/page.tsx
-
-/**
- * AUTHENTICATION PAGE - LOGIN AND REGISTRATION
- *
- * Route: "/sign-in"
- *
- * Page responsible for user authentication, supporting:
- * - Login of existing users
- * - Registration of new users (CUSTOMER or BRAND)
- *
- * Features:
- * - Switching between login and registration modes
- * - Form validation (passwords match, minimum length)
- * - Phone mask (automatic formatting)
- * - Dark mode toggle
- * - Integrated rate limiting (backend)
- *
- * Login flow:
- * 1. User fills in email and password
- * 2. Submits to POST /api/auth
- * 3. Backend validates and returns an httpOnly cookie with the JWT
- * 4. Redirects to the previous page (next) or home
- *
- * Registration flow:
- * 1. User fills in name, email, password, phone
- * 2. Submits to POST /api/users
- * 3. Backend validates, creates the user, generates a token
- * 4. Redirects to home
- *
- * @see lib/hooks/useAuth.ts - Authentication hooks
- * @see app/api/auth/route.ts - Login endpoint
- * @see app/api/users/route.ts - Registration endpoint
- */
-
-
+// Sign-in and registration (specs 017 and 018). Route: "/sign-in". After signing in it returns to
+// the `next` path. A brand registration stays pending until an administrator approves it.
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useLogin, useRegistration } from "@/lib/hooks/useAuth";
 import { localPathOrRoot } from "@/lib/http/next-url";
 import { fetchSession } from "@/lib/hooks/session";
 import type { LoginBody, RegistrationBody } from "@/types/api";
+import { ErrorNotice } from "./parts/Notice";
 
 type Mode = "login" | "register";
 
@@ -54,55 +20,13 @@ type Form = {
   brandName: string;
 };
 
-/**
- * Decorative component with animated floating leaves.
- * Visual effect only, on the authentication page.
- */
-function Particles() {
+function TextField({ id, label, hint, ...input }: React.ComponentProps<"input"> & { id: string; label: string; hint?: string }) {
   return (
-    <div
-      className="pointer-events-none fixed inset-0 overflow-hidden z-0"
-      aria-hidden
-    >
-      {[...Array(6)].map((_, i) => (
-        <span
-          key={i}
-          style={{
-            position: "absolute",
-            left: `${10 + i * 15}%`,
-            top: `${5 + i * 12}%`,
-            fontSize: `${16 + i * 4}px`,
-            opacity: 0.06 + i * 0.02,
-            animation: `floatLeaf ${6 + i * 2}s ease-in-out infinite`,
-            animationDelay: `${i * 1.2}s`,
-          }}
-        >
-          🌿
-        </span>
-      ))}
-      <style>{`
-        @keyframes floatLeaf {
-          0%, 100% { transform: translateY(0) rotate(0deg); }
-          33% { transform: translateY(-18px) rotate(8deg); }
-          66% { transform: translateY(-8px) rotate(-5deg); }
-        }
-        @keyframes slideUp {
-          from { opacity: 0; transform: translateY(40px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeSlide {
-          from { opacity: 0; transform: translateY(10px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes spinIcon {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          50%       { transform: translateY(-8px) rotate(5deg); }
-        }
-        @keyframes gradientPulse {
-          0%, 100% { background-position: 0% 50%; }
-          50%       { background-position: 100% 50%; }
-        }
-      `}</style>
+    <div>
+      <label htmlFor={id} className="mb-1.5 block font-bold">
+        {label} {hint && <span className="font-normal text-[var(--color-text-secondary)]">({hint})</span>}
+      </label>
+      <input id={id} name={id} className="field" {...input} />
     </div>
   );
 }
@@ -121,7 +45,6 @@ export default function AuthPage() {
     brandName: "",
   });
 
-  const [darkMode, setDarkMode] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [pendingBrandMessage, setPendingBrandMessage] = useState(false);
 
@@ -138,18 +61,6 @@ export default function AuthPage() {
       if (user) router.replace("/");
     });
   }, [router]);
-
-  // Load the dark mode preference from localStorage
-  useEffect(() => {
-    const saved = localStorage.getItem("theme");
-    if (saved === "dark") setDarkMode(true);
-  }, []);
-
-  // Apply dark mode to the HTML
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-    localStorage.setItem("theme", darkMode ? "dark" : "light");
-  }, [darkMode]);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     const { name, value, type, checked } = e.target;
@@ -241,502 +152,115 @@ export default function AuthPage() {
     }
   }
 
-  const inputCls = `
-    w-full pl-11 pr-4 py-3.5 rounded-xl text-sm font-medium
-    border-2 border-[var(--color-border)]
-    bg-[var(--color-bg-surface-hover)]
-    text-[var(--color-text-primary)]
-    placeholder:text-[var(--color-text-tertiary)]
-    focus:outline-none focus:border-[var(--color-primary)]
-    focus:bg-[var(--color-bg-surface)]
-    focus:ring-4 focus:ring-[var(--color-primary)]/10
-    transition-all duration-200
-  `;
-
   return (
-    <div
-      className="min-h-screen flex items-center justify-center p-5 relative overflow-hidden"
-      style={{ background: "var(--color-bg-body)" }}
-    >
-      <Particles />
+    <main className="band min-h-[calc(100vh-var(--spacing-header))]">
+      <div className="container-eco grid items-start gap-x-16 gap-y-8 pb-16 pt-8 md:pt-14 lg:grid-cols-[1fr_30rem]">
+        <div className="lg:pt-10">
+          <h1 className="headline">{mode === "login" ? "Welcome back" : "Join EcoShop"}</h1>
+          <p className="mt-5 max-w-[28em] text-xl">
+            With an account you can scan materials with EcoScan, ask the sustainability chat and keep your profile.
+          </p>
+        </div>
 
-      <div
-        className="pointer-events-none fixed inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(circle at 20% 50%, rgba(45,149,105,0.07) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(61,170,122,0.05) 0%, transparent 50%)",
-        }}
-        aria-hidden
-      />
-
-      <div
-        className="relative z-10 w-full max-w-[460px]"
-        style={{ animation: "slideUp 0.55s cubic-bezier(0.4,0,0.2,1) both" }}
-      >
-        <div
-          className="rounded-2xl p-10 transition-all duration-300"
-          style={{
-            background: "var(--color-bg-surface)",
-            border: "1px solid var(--color-border)",
-            boxShadow: "var(--shadow-lg)",
-          }}
-        >
-          <div className="text-center mb-9">
-            <div
-              className="w-[72px] h-[72px] rounded-[18px] flex items-center justify-center mx-auto mb-5 text-white text-3xl"
-              style={{
-                background:
-                  "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)",
-                boxShadow: "0 12px 32px rgba(45,149,105,0.28)",
-                animation:
-                  "spinIcon 3s cubic-bezier(0.45,0.05,0.55,0.95) infinite",
-              }}
-              aria-hidden
-            >
-              🌿
-            </div>
-            <h1
-              className="text-3xl font-extrabold tracking-tight"
-              style={{ color: "var(--color-text-primary)" }}
-            >
-              {mode === "login" ? "Welcome" : "Create Account"}
-            </h1>
-            <p
-              className="mt-1.5 text-sm"
-              style={{ color: "var(--color-text-secondary)" }}
-            >
-              {mode === "login"
-                ? "Access your EcoShop account"
-                : "Join the sustainable community"}
-            </p>
-          </div>
-
-          {/* Toggle between Login and Registration */}
-          <div
-            className="grid grid-cols-2 gap-2.5 mb-8 p-2 rounded-2xl"
-            style={{
-              background: "var(--color-bg-surface-hover)",
-              border: "1px solid var(--color-border)",
-            }}
-          >
+        <div className="rounded-[22px_22px_6px_6px] bg-[var(--color-bg-surface)] p-6 sm:p-9">
+          <div role="group" aria-label="Sign in or create an account" className="mb-7 grid grid-cols-2 border-b-2 border-dashed border-[var(--color-border-hover)]">
             {(["login", "register"] as Mode[]).map((m) => (
               <button
                 key={m}
                 type="button"
+                aria-pressed={mode === m}
                 onClick={() => toggleMode(m)}
-                className="py-3 rounded-xl text-sm font-semibold transition-all duration-250 relative"
-                style={
+                className={`min-h-[48px] border-b-4 text-lg font-bold ${
                   mode === m
-                    ? {
-                        background: "var(--color-bg-surface)",
-                        color: "var(--color-primary)",
-                        border: "1px solid var(--color-primary-light)",
-                        boxShadow: "0 2px 8px rgba(45,149,105,0.14)",
-                      }
-                    : {
-                        background: "transparent",
-                        color: "var(--color-text-secondary)",
-                        border: "1px solid transparent",
-                      }
-                }
+                    ? "border-[var(--color-primary)]"
+                    : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                }`}
               >
-                {m === "login" ? "Login" : "Create Account"}
+                {m === "login" ? "Sign in" : "Create account"}
               </button>
             ))}
           </div>
 
-          {/* Error display */}
           {error && (
-            <div
-              className="mb-5 px-4 py-3.5 rounded-xl text-sm font-medium flex items-center gap-2.5"
-              style={{
-                background: "rgba(239,68,68,0.10)",
-                border: "1px solid rgba(239,68,68,0.25)",
-                color: "#ef4444",
-                animation: "fadeSlide 0.3s ease",
-              }}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden
-              >
-                <circle cx="12" cy="12" r="10" />
-                <line x1="12" y1="8" x2="12" y2="12" />
-                <line x1="12" y1="16" x2="12.01" y2="16" />
-              </svg>
-              {error}
+            <div className="mb-5">
+              <ErrorNotice title="Check this and try again">{error}</ErrorNotice>
             </div>
           )}
 
           {pendingBrandMessage ? (
-            <div
-              className="px-4 py-4 rounded-xl text-sm font-medium"
-              style={{
-                background: "var(--color-primary-light)",
-                color: "var(--color-primary-dark)",
-                animation: "fadeSlide 0.3s ease",
-              }}
-            >
-              Your registration as a partner brand is under review; for now you have customer access. We will let you know when an administrator approves it.
-            </div>
+            <p role="status" className="text-lg">
+              Your brand is waiting for an administrator to approve it. Until then you have a customer account, and you are
+              already signed in. <a href="/products" className="inline-link">See the products</a>
+            </p>
           ) : (
-          <form
-            onSubmit={handleSubmit}
-            style={{ animation: "fadeSlide 0.35s ease" }}
-            key={mode}
-          >
-            <div className="flex flex-col gap-5">
-              {/* Name field (registration only) */}
+            <form onSubmit={handleSubmit} key={mode} className="flex flex-col gap-5">
               {mode === "register" && (
-                <div>
-                  <label
-                    className="block text-sm font-semibold mb-2"
-                    style={{ color: "var(--color-text-primary)" }}
-                  >
-                    Full Name *
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-tertiary)]">
-                      <svg
-                        width="17"
-                        height="17"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                      </svg>
-                    </span>
-                    <input
-                      type="text"
-                      name="name"
-                      id="name"
-                      value={form.name}
-                      onChange={handleChange}
-                      placeholder="Your full name"
-                      required
-                      className={inputCls}
-                    />
-                  </div>
-                </div>
+                <TextField id="name" label="Full name" type="text" autoComplete="name" value={form.name} onChange={handleChange} required />
               )}
-
-              {/* Email field */}
-              <div>
-                <label
-                  className="block text-sm font-semibold mb-2"
-                  style={{ color: "var(--color-text-primary)" }}
-                >
-                  Email *
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-tertiary)]">
-                    <svg
-                      width="17"
-                      height="17"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                      <polyline points="22,6 12,13 2,6" />
-                    </svg>
-                  </span>
-                  <input
-                    type="email"
-                    name="email"
-                    id="email"
-                    value={form.email}
-                    onChange={handleChange}
-                    placeholder="you@email.com"
-                    required
-                    className={inputCls}
-                  />
-                </div>
-              </div>
-
-              {/* Phone field (registration only) */}
+              <TextField id="email" label="Email" type="email" autoComplete="email" value={form.email} onChange={handleChange} required />
               {mode === "register" && (
-                <div>
-                  <label
-                    className="block text-sm font-semibold mb-2"
-                    style={{ color: "var(--color-text-primary)" }}
-                  >
-                    Phone{" "}
-                    <span
-                      className="font-normal text-xs"
-                      style={{ color: "var(--color-text-tertiary)" }}
-                    >
-                      (optional)
-                    </span>
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-tertiary)]">
-                      <svg
-                        width="17"
-                        height="17"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                      </svg>
-                    </span>
-                    <input
-                      type="tel"
-                      name="phone"
-                      id="phone"
-                      value={form.phone}
-                      onChange={handlePhoneChange}
-                      placeholder="(00) 00000-0000"
-                      className={inputCls}
-                    />
-                  </div>
-                </div>
+                <TextField
+                  id="phone"
+                  label="Phone"
+                  hint="optional"
+                  type="tel"
+                  autoComplete="tel-national"
+                  placeholder="(00) 00000-0000"
+                  value={form.phone}
+                  onChange={handlePhoneChange}
+                />
               )}
-
-              {/* Password field */}
-              <div>
-                <label
-                  className="block text-sm font-semibold mb-2"
-                  style={{ color: "var(--color-text-primary)" }}
-                >
-                  Password *{" "}
-                  {mode === "register" && (
-                    <span
-                      className="font-normal text-xs"
-                      style={{ color: "var(--color-text-tertiary)" }}
-                    >
-                      (min. 8 characters)
-                    </span>
-                  )}
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-tertiary)]">
-                    <svg
-                      width="17"
-                      height="17"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                    </svg>
-                  </span>
-                  <input
+              <TextField
+                id="password"
+                label="Password"
+                hint={mode === "register" ? "at least 8 characters" : undefined}
+                type="password"
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
+                minLength={mode === "register" ? 8 : undefined}
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+              {mode === "register" && (
+                <>
+                  <TextField
+                    id="confirmPassword"
+                    label="Repeat the password"
                     type="password"
-                    name="password"
-                    id="password"
-                    value={form.password}
+                    autoComplete="new-password"
+                    value={form.confirmPassword}
                     onChange={handleChange}
-                    placeholder="••••••••"
                     required
-                    minLength={mode === "register" ? 8 : undefined}
-                    className={inputCls}
                   />
-                </div>
-              </div>
-
-              {/* Confirm Password field (registration only) */}
-              {mode === "register" && (
-                <div>
-                  <label
-                    className="block text-sm font-semibold mb-2"
-                    style={{ color: "var(--color-text-primary)" }}
-                  >
-                    Confirm Password *
-                  </label>
-                  <div className="relative">
-                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-tertiary)]">
-                      <svg
-                        width="17"
-                        height="17"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <polyline points="9 11 12 14 22 4" />
-                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                      </svg>
-                    </span>
-                    <input
-                      type="password"
-                      name="confirmPassword"
-                      id="confirmPassword"
-                      value={form.confirmPassword}
-                      onChange={handleChange}
-                      placeholder="Repeat the password"
-                      required
-                      className={inputCls}
-                    />
+                  <div className="stitch border-[var(--color-border-hover)] pt-4">
+                    <label className="flex min-h-[44px] cursor-pointer items-center gap-3 font-bold">
+                      <input
+                        type="checkbox"
+                        name="isLoja"
+                        checked={form.isLoja}
+                        onChange={handleChange}
+                        className="h-6 w-6 accent-[var(--color-primary)]"
+                      />
+                      I represent a brand
+                    </label>
+                    <p className="text-[var(--color-text-secondary)]">
+                      An administrator has to approve the brand before you can manage its products.
+                    </p>
+                    {form.isLoja && (
+                      <div className="mt-4">
+                        <TextField id="brandName" label="Brand name" type="text" autoComplete="organization" value={form.brandName} onChange={handleChange} required />
+                      </div>
+                    )}
                   </div>
-                </div>
+                </>
               )}
-
-              {/* Checkbox to register as a store/partner */}
-              {mode === "register" && (
-                <div
-                  className="flex flex-col gap-2.5 p-4 rounded-xl transition-all duration-200 cursor-pointer"
-                  style={{
-                    background: "var(--color-bg-surface-hover)",
-                    border: `1px solid ${form.isLoja ? "var(--color-primary)" : "var(--color-border)"}`,
-                  }}
-                  onClick={() => setForm((p) => ({ ...p, isLoja: !p.isLoja }))}
-                >
-                  <label className="flex items-center gap-3 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      name="isLoja"
-                      checked={form.isLoja}
-                      onChange={handleChange}
-                      className="w-5 h-5 cursor-pointer"
-                      style={{ accentColor: "var(--color-primary)" }}
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                    <span
-                      className="text-sm font-semibold"
-                      style={{ color: "var(--color-text-primary)" }}
-                    >
-                      I am a Store / Partner
-                    </span>
-                  </label>
-                  <p
-                    className="text-xs pl-8"
-                    style={{ color: "var(--color-text-tertiary)" }}
-                  >
-                    Check this if you want to manage and sell products. A brand registration stays pending until an administrator approves it.
-                  </p>
-                  {form.isLoja && (
-                    <input
-                      type="text"
-                      name="brandName"
-                      value={form.brandName}
-                      onChange={handleChange}
-                      placeholder="Brand name"
-                      required
-                      onClick={(e) => e.stopPropagation()}
-                      className={inputCls}
-                    />
-                  )}
-                </div>
-              )}
-
-              {/* Submit button */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-4 rounded-xl text-sm font-bold uppercase tracking-wide text-white flex items-center justify-center gap-2 transition-all duration-250 disabled:opacity-60 disabled:cursor-not-allowed"
-                style={{
-                  background:
-                    "linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%)",
-                  boxShadow: "0 4px 14px rgba(45,149,105,0.28)",
-                  marginTop: "4px",
-                }}
-                onMouseEnter={(e) => {
-                  if (!loading)
-                    (e.currentTarget as HTMLButtonElement).style.transform =
-                      "translateY(-2px)";
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLButtonElement).style.transform =
-                    "translateY(0)";
-                }}
-              >
-                {loading ? (
-                  <>
-                    <svg
-                      className="animate-spin"
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                    >
-                      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                    </svg>
-                    Please wait...
-                  </>
-                ) : mode === "login" ? (
-                  <>
-                    Sign in
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  </>
-                ) : (
-                  <>
-                    Create Account
-                    <svg
-                      width="16"
-                      height="16"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                      <circle cx="8.5" cy="7" r="4" />
-                      <line x1="20" y1="8" x2="20" y2="14" />
-                      <line x1="23" y1="11" x2="17" y2="11" />
-                    </svg>
-                  </>
-                )}
+              <button type="submit" disabled={loading} className="btn-primary mt-1 w-full text-lg">
+                {loading ? "Please wait" : mode === "login" ? "Sign in" : "Create account"}
               </button>
-            </div>
-          </form>
+            </form>
           )}
-
-          <div
-            className="mt-6 pt-5 text-center"
-            style={{ borderTop: "1px solid var(--color-border)" }}
-          >
-            <a
-              href="#"
-              className="text-sm font-semibold transition-colors duration-200 hover:underline"
-              style={{ color: "var(--color-primary)" }}
-            >
-              Forgot your password?
-            </a>
-          </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

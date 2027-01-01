@@ -1,32 +1,12 @@
-// Ported from app/(profile)/profile/page.tsx (spec 017): React island rendered by Astro.
-// app/(profile)/profile/page.tsx
-
-/**
- * USER PROFILE PAGE
- *
- * Route: "/profile" (protected - requires authentication)
- *
- * Page where the user can view and edit their personal data,
- * and also follow their visited-products history and environmental impact.
- *
- * Features:
- * - Viewing profile data (name, email, phone, account type)
- * - Profile editing (name and phone)
- * - History of viewed products (localStorage)
- * - Environmental impact metrics (based on the history)
- *
- * Permissions:
- * - A user can only view/edit their own profile
- * - The requireAuth middleware protects the route
- *
- * @see lib/auth/jwt.ts - Authentication
- * @see app/api/users/[id]/route.ts - Profile endpoint
- */
-
-
-import { useState, useEffect } from "react";
+// Profile (specs 017 and 018). Route: "/profile", signed-in users only. Personal data, the products
+// visited in this browser and the materials they are made of (REQ-PERF-05, REQ-PERF-06).
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { fetchSession, endClientSession } from "@/lib/hooks/session";
+import { formatPrice, materialOf } from "../lib/material";
+import { readHistory, type HistoryItem } from "./parts/history";
+import Icon from "./parts/Icon";
+import { EmptyNotice, ErrorNotice } from "./parts/Notice";
 
 type User = {
   id: number;
@@ -42,199 +22,20 @@ type EditForm = {
   phone: string;
 };
 
-/**
- * Item of the local visited-products history (REQ-PERF-05).
- * Same shape written by app/(store)/products/[id]/page.tsx under the key "ecoshop_history".
- */
-type HistoryItem = {
-  productId: number;
-  name: string;
-  photoUrl?: string;
-  price: number;
-  visitedAt: string;
+const ACCOUNT_TYPES: Record<string, string> = {
+  CUSTOMER: "Customer",
+  BRAND: "Partner brand",
+  ADMIN: "Administrator",
 };
 
-// ----------------------------------------------------------------------------
-// HELPER COMPONENTS
-// ----------------------------------------------------------------------------
-
-/**
- * Environmental impact metric card.
- * Shows an icon, a label and an animated value.
- */
-function ImpactCard({
-  icon,
-  label,
-  value,
-  color,
-  delay,
-  source,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: React.ReactNode;
-  color: string;
-  delay: number;
-  /** Metric source (REQ-PERF-06); no number without a declared source. */
-  source: string;
-}) {
-  return (
-    <div
-      className="relative flex flex-col items-center text-center p-8 rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-2 group"
-      style={{
-        background: "var(--color-bg-surface)",
-        border: "1px solid var(--color-border)",
-        boxShadow: "var(--shadow-sm)",
-        animation: `fadeInUp 0.55s ease-out ${delay}ms both`,
-      }}
-    >
-      <div
-        className="absolute top-0 left-0 right-0 h-1 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left rounded-t-2xl"
-        style={{
-          background:
-            "linear-gradient(90deg, var(--color-primary), var(--color-primary-dark))",
-        }}
-      />
-      <div
-        className="w-20 h-20 rounded-full flex items-center justify-center mb-5 text-3xl text-white transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6"
-        style={{ background: color }}
-      >
-        {icon}
-      </div>
-      <h3
-        className="text-lg font-bold mb-2"
-        style={{ color: "var(--color-text-primary)" }}
-      >
-        {label}
-      </h3>
-      <div
-        className="text-4xl font-extrabold my-2"
-        style={{
-          background:
-            "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-          backgroundClip: "text",
-        }}
-      >
-        {value}
-      </div>
-      <p
-        className="text-[11px] italic leading-snug"
-        style={{ color: "var(--color-text-tertiary)" }}
-      >
-        {source}
-      </p>
-    </div>
-  );
-}
-
-/**
- * Tab button to switch between "History" and "Impact".
- */
-function TabBtn({
-  active,
-  onClick,
-  icon,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="relative flex items-center gap-2 px-6 py-4 text-base font-semibold transition-all duration-250 whitespace-nowrap border-b-[3px]"
-      style={{
-        background: "none",
-        border: "none",
-        borderBottom: active
-          ? "3px solid var(--color-primary)"
-          : "3px solid transparent",
-        color: active ? "var(--color-primary)" : "var(--color-text-secondary)",
-        cursor: "pointer",
-      }}
-    >
-      <span className="text-lg">{icon}</span>
-      {children}
-    </button>
-  );
-}
-
-/**
- * Temporary notification (toast) shown in the top right corner.
- * Used for action feedback (success/error).
- */
-function Notification({
-  message,
-  type,
-}: {
-  message: string;
-  type: "success" | "error";
-}) {
-  return (
-    <div
-      className="fixed top-5 right-5 z-50 flex items-center gap-3 px-5 py-4 rounded-xl text-white text-sm font-semibold shadow-2xl"
-      style={{
-        background: type === "success" ? "#10b981" : "#ef4444",
-        animation: "slideInRight 0.3s ease",
-      }}
-    >
-      {type === "success" ? (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
-      ) : (
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12.01" y2="16" />
-        </svg>
-      )}
-      {message}
-      <style>{`
-        @keyframes slideInRight {
-          from { opacity: 0; transform: translateX(80px); }
-          to   { opacity: 1; transform: translateX(0); }
-        }
-      `}</style>
-    </div>
-  );
-}
-
-/**
- * Profile edit modal.
- * Allows editing name and phone (email is not editable).
- */
-function EditModal({
+function EditDialog({
   user,
   form,
   onChange,
   onSave,
   onCancel,
   saving,
-  editErrorMessage: editError,
+  error,
 }: {
   user: User;
   form: EditForm;
@@ -242,225 +43,104 @@ function EditModal({
   onSave: (e: React.FormEvent) => void;
   onCancel: () => void;
   saving: boolean;
-  editErrorMessage: string | null;
+  error: string | null;
 }) {
-  const inputCls = `
-    w-full px-4 py-3 rounded-xl text-sm font-medium
-    border border-[var(--color-border)]
-    bg-[var(--color-bg-body)]
-    text-[var(--color-text-primary)]
-    placeholder:text-[var(--color-text-tertiary)]
-    focus:outline-none focus:border-[var(--color-primary)]
-    focus:ring-4 focus:ring-[var(--color-primary)]/10
-    transition-all duration-200
-  `;
+  const ref = useRef<HTMLDialogElement>(null);
+  // The native dialog keeps the focus inside and closes with Escape.
+  useEffect(() => ref.current?.showModal(), []);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
-      style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(8px)" }}
-      onClick={onCancel}
+    <dialog
+      ref={ref}
+      onClose={onCancel}
+      aria-labelledby="edit-title"
+      className="m-auto w-[min(30rem,calc(100vw-2rem))] rounded-[22px_22px_6px_6px] bg-[var(--color-bg-surface)] p-6 text-[var(--color-text-primary)] backdrop:bg-[#35102f]/70 sm:p-8"
     >
-      <div
-        className="w-full max-w-md rounded-2xl overflow-hidden"
-        style={{
-          background: "var(--color-bg-surface)",
-          border: "1px solid var(--color-border)",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.3)",
-          animation: "scaleIn 0.28s cubic-bezier(0.4,0,0.2,1)",
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div
-          className="flex items-center justify-between px-7 py-5"
-          style={{ borderBottom: "1px solid var(--color-border)" }}
-        >
-          <h2
-            className="text-xl font-extrabold"
-            style={{ color: "var(--color-text-primary)" }}
-          >
-            Edit Profile
-          </h2>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="w-10 h-10 flex items-center justify-center rounded-full transition-all duration-200 hover:rotate-90 hover:bg-red-50 hover:text-red-600"
-            style={{
-              background: "var(--color-bg-body)",
-              color: "var(--color-text-secondary)",
-            }}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            >
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
+      <form onSubmit={onSave} className="flex flex-col gap-5">
+        <h2 id="edit-title" className="text-3xl">
+          Edit profile
+        </h2>
+        {error && <ErrorNotice title="Your changes were not saved">{error}</ErrorNotice>}
+        <label className="font-bold">
+          Full name
+          <input name="name" value={form.name} onChange={onChange} required autoComplete="name" className="field mt-1.5 font-normal" />
+        </label>
+        <label className="font-bold">
+          Phone <span className="font-normal text-[var(--color-text-secondary)]">(optional)</span>
+          <input
+            type="tel"
+            name="phone"
+            value={form.phone}
+            onChange={onChange}
+            placeholder="(00) 00000-0000"
+            className="field mt-1.5 font-normal"
+          />
+        </label>
+        <p className="text-[var(--color-text-secondary)]">Your email, {user.email}, can’t be changed here.</p>
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" disabled={saving} className="btn-primary">
+            {saving ? "Saving" : "Save changes"}
+          </button>
+          <button type="button" onClick={() => ref.current?.close()} disabled={saving} className="btn-secondary">
+            Cancel
           </button>
         </div>
-
-        <form onSubmit={onSave}>
-          <div className="px-7 py-6 flex flex-col gap-5">
-            <div>
-              <label
-                className="block text-sm font-semibold mb-2"
-                style={{ color: "var(--color-text-primary)" }}
-              >
-                Full Name *
-              </label>
-              <input
-                type="text"
-                name="name"
-                value={form.name}
-                onChange={onChange}
-                required
-                className={inputCls}
-                placeholder="Your name"
-              />
-            </div>
-            <div>
-              <label
-                className="block text-sm font-semibold mb-2"
-                style={{ color: "var(--color-text-primary)" }}
-              >
-                Email
-              </label>
-              <input
-                type="email"
-                value={user.email}
-                disabled
-                className={`${inputCls} opacity-50 cursor-not-allowed`}
-              />
-            </div>
-            <div>
-              <label
-                className="block text-sm font-semibold mb-2"
-                style={{ color: "var(--color-text-primary)" }}
-              >
-                Phone{" "}
-                <span
-                  className="font-normal text-xs"
-                  style={{ color: "var(--color-text-tertiary)" }}
-                >
-                  (optional)
-                </span>
-              </label>
-              <input
-                type="tel"
-                name="phone"
-                value={form.phone}
-                onChange={onChange}
-                className={inputCls}
-                placeholder="(00) 00000-0000"
-              />
-            </div>
-            {editError && (
-              <div
-                className="px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-2"
-                style={{
-                  background: "rgba(239,68,68,0.1)",
-                  border: "1px solid rgba(239,68,68,0.25)",
-                  color: "#ef4444",
-                }}
-              >
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                {editError}
-              </div>
-            )}
-          </div>
-          <div
-            className="flex gap-3 px-7 py-5 justify-end"
-            style={{ borderTop: "1px solid var(--color-border)" }}
-          >
-            <button
-              type="button"
-              onClick={onCancel}
-              disabled={saving}
-              className="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200"
-              style={{
-                background: "transparent",
-                color: "var(--color-text-secondary)",
-                border: "2px solid var(--color-border)",
-              }}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white transition-all duration-200 disabled:opacity-60"
-              style={{
-                background:
-                  "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
-                boxShadow: "0 4px 12px rgba(45,149,105,0.3)",
-              }}
-            >
-              {saving ? (
-                <svg
-                  className="animate-spin"
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                >
-                  <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                </svg>
-              ) : (
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
-                  <polyline points="17 21 17 13 7 13 7 21" />
-                  <polyline points="7 3 7 8 15 8" />
-                </svg>
-              )}
-              {saving ? "Saving..." : "Save Changes"}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <style>{`
-        @keyframes scaleIn {
-          from { opacity: 0; transform: scale(0.95) translateY(16px); }
-          to   { opacity: 1; transform: scale(1) translateY(0); }
-        }
-      `}</style>
-    </div>
+      </form>
+    </dialog>
   );
 }
 
-// ----------------------------------------------------------------------------
-// MAIN PAGE
-// ----------------------------------------------------------------------------
+function Visited({ history }: { history: HistoryItem[] }) {
+  return (
+    <ul>
+      {history.map((item) => {
+        const material = materialOf(item);
+        return (
+          <li key={item.productId} className="stitch border-[var(--color-border-hover)] first:border-t-0">
+            <a href={`/products/${item.productId}`} className="group flex items-center gap-4 py-4">
+              <span
+                className={`block h-16 w-16 shrink-0 overflow-hidden rounded-[6px] swatch-${material?.swatch ?? "blank"}`}
+              >
+                {item.photoUrl && <img src={item.photoUrl} alt="" className="h-full w-full object-cover" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-extrabold leading-tight group-hover:underline">{item.name}</span>
+                <span className="text-[var(--color-text-secondary)]">
+                  Seen on {new Date(item.visitedAt).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}
+                </span>
+              </span>
+              <strong className="whitespace-nowrap">{formatPrice(item.price)}</strong>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Counted from the user's own visits; nothing here is estimated (REQ-PERF-06). */
+function Materials({ history }: { history: HistoryItem[] }) {
+  const counts = new Map<string, { swatch: string; total: number }>();
+  for (const item of history) {
+    const material = materialOf(item);
+    const label = material?.label ?? "Not listed";
+    const current = counts.get(label);
+    counts.set(label, { swatch: material?.swatch ?? "blank", total: (current?.total ?? 0) + 1 });
+  }
+  const rows = [...counts].sort((a, b) => b[1].total - a[1].total);
+  return (
+    <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+      {rows.map(([label, { swatch, total }]) => (
+        <li key={label} className="overflow-hidden rounded-[10px] border-2 border-[var(--color-border)] bg-[var(--color-bg-surface)]">
+          <div className={`swatch-${swatch} h-24`} />
+          <p className="flex items-start justify-between gap-3 p-4 text-lg font-extrabold leading-tight">
+            {label} <span className="text-2xl leading-none text-[var(--color-link)]">{total}</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -468,7 +148,7 @@ export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<"history" | "impact">("history");
+  const [tab, setTab] = useState<"history" | "materials">("history");
 
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState<EditForm>({ name: "", phone: "" });
@@ -480,18 +160,9 @@ export default function ProfilePage() {
     type: "success" | "error";
   } | null>(null);
 
-  // Load the viewed-products history from localStorage (REQ-PERF-05);
-  // written in app/(store)/products/[id]/page.tsx when a product is opened.
-  const [history] = useState<HistoryItem[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const raw = localStorage.getItem("ecoshop_history");
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
-  const historyCount = history.length;
+  // Read after mount: the history lives in this browser only (REQ-PERF-05).
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  useEffect(() => setHistory(readHistory()), []);
 
   // Fetch the authenticated user's data
   useEffect(() => {
@@ -576,535 +247,112 @@ export default function ProfilePage() {
     setEditing(false);
   }
 
-  // Loading and error states
   if (loading) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--color-bg-body)" }}
-      >
-        <div className="flex flex-col items-center gap-4">
-          <svg
-            className="animate-spin"
-            width="40"
-            height="40"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="var(--color-primary)"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          >
-            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-          </svg>
-          <p
-            className="text-sm font-medium"
-            style={{ color: "var(--color-text-secondary)" }}
-          >
-            Loading profile...
-          </p>
-        </div>
-      </div>
+      <main className="container-eco min-h-[70vh] py-16" aria-busy="true">
+        <p className="text-xl">Loading your profile</p>
+      </main>
     );
   }
 
   if (error || !user) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center"
-        style={{ background: "var(--color-bg-body)" }}
-      >
-        <div className="text-center">
-          <p className="text-4xl mb-4">😕</p>
-          <p
-            className="font-semibold"
-            style={{ color: "var(--color-text-primary)" }}
-          >
-            {error ?? "Profile not found."}
-          </p>
-          <a
-            href="/sign-in"
-            className="mt-4 inline-block text-sm font-semibold hover:underline"
-            style={{ color: "var(--color-primary)" }}
-          >
-            Fazer login
-          </a>
-        </div>
-      </div>
+      <main className="container-eco min-h-[70vh] py-16">
+        <h1 className="section-title">Your profile did not load</h1>
+        <p className="mb-8 mt-3 text-xl text-[var(--color-text-secondary)]">{error ?? "Profile not found."}</p>
+        <a href="/sign-in" className="btn-primary">
+          Sign in
+        </a>
+      </main>
     );
   }
 
-  const memberSince = new Date(user.createdAt).toLocaleDateString("pt-BR", {
-    year: "numeric",
-    month: "long",
-  });
+  const memberSince = new Date(user.createdAt).toLocaleDateString("en-GB", { year: "numeric", month: "long" });
 
   return (
-    <>
-      <style>{`
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(28px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pulse {
-          0%, 100% { transform: scale(1); }
-          50% { transform: scale(1.05); }
-        }
-      `}</style>
-
-      {notification && <Notification message={notification.msg} type={notification.type} />}
+    <main className="min-h-screen">
+      {notification && (
+        <p
+          role="status"
+          className={`fixed left-1/2 top-[calc(var(--spacing-header)+12px)] z-50 flex -translate-x-1/2 items-center gap-2 rounded-[6px] px-5 py-3 font-bold text-white ${
+            notification.type === "success" ? "bg-[#35102f]" : "bg-[#b3261e]"
+          }`}
+        >
+          <Icon name={notification.type === "success" ? "check" : "alert"} /> {notification.msg}
+        </p>
+      )}
       {editing && (
-        <EditModal
+        <EditDialog
           user={user}
           form={form}
           onChange={handleChange}
           onSave={handleSave}
           onCancel={handleCancel}
           saving={saving}
-          editErrorMessage={editError}
+          error={editError}
         />
       )}
 
-      <main
-        className="min-h-screen pb-24"
-        style={{
-          background:
-            "linear-gradient(180deg, var(--color-bg-body) 0%, var(--color-bg-surface) 100%)",
-          paddingTop: "100px",
-        }}
-      >
-        {/* PROFILE HEADER */}
-        <section
-          className="mb-12"
-          style={{ animation: "fadeInUp 0.6s ease-out both" }}
-        >
-          <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px" }}>
-            <div
-              className="relative overflow-hidden rounded-3xl p-12 flex flex-wrap items-center gap-10 transition-all duration-300 hover:-translate-y-0.5"
-              style={{
-                background: "var(--color-bg-surface)",
-                border: "1px solid var(--color-border)",
-                boxShadow: "var(--shadow-md)",
-              }}
-            >
-              <div
-                className="absolute top-0 right-0 w-72 h-72 rounded-full pointer-events-none"
-                style={{
-                  background:
-                    "radial-gradient(circle, var(--color-primary) 0%, transparent 70%)",
-                  opacity: 0.07,
-                  transform: "translate(30%, -30%)",
-                }}
-                aria-hidden
-              />
-
-              {/* Avatar */}
-              <div
-                className="w-28 h-28 rounded-full flex items-center justify-center text-white text-5xl relative flex-shrink-0"
-                style={{
-                  background:
-                    "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
-                  boxShadow: "0 8px 24px rgba(45,149,105,0.32)",
-                  animation: "pulse 2.5s ease-in-out infinite",
-                }}
-              >
-                👤
-                <span
-                  className="absolute bottom-1.5 right-1.5 w-5 h-5 rounded-full"
-                  style={{
-                    background: "#10b981",
-                    border: "3px solid var(--color-bg-surface)",
-                    boxShadow: "var(--shadow-xs)",
-                  }}
-                />
-              </div>
-
-              {/* User information */}
-              <div className="flex-1 min-w-0">
-                <h1
-                  className="text-3xl font-extrabold tracking-tight mb-1.5"
-                  style={{ color: "var(--color-text-primary)" }}
-                >
-                  {user.name}
-                </h1>
-                <p
-                  className="text-base mb-1"
-                  style={{ color: "var(--color-text-secondary)" }}
-                >
-                  {user.email}
-                </p>
-                {user.phone && (
-                  <p
-                    className="text-sm mb-4"
-                    style={{ color: "var(--color-text-tertiary)" }}
-                  >
-                    {user.phone}
-                  </p>
-                )}
-                <div className="flex flex-wrap gap-2.5">
-                  <span
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all duration-200 hover:-translate-y-0.5"
-                    style={{
-                      background: "var(--color-primary-light)",
-                      color: "var(--color-primary)",
-                      border: "1px solid var(--color-border)",
-                    }}
-                  >
-                    🌱 Sustainable Beginner
-                  </span>
-                  <span
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold"
-                    style={{
-                      background: "var(--color-bg-surface-hover)",
-                      color: "var(--color-text-secondary)",
-                      border: "1px solid var(--color-border)",
-                    }}
-                  >
-                    📅 Membro desde {memberSince}
-                  </span>
-                  {user.type !== "CUSTOMER" && (
-                    <span
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold"
-                      style={{
-                        background: "rgba(245,158,11,0.12)",
-                        color: "#d97706",
-                        border: "1px solid rgba(245,158,11,0.25)",
-                      }}
-                    >
-                      🏪{" "}
-                      {user.type === "BRAND"
-                        ? "Partner Store"
-                        : "Administrator"}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="flex flex-col gap-3 ml-auto">
-                <button
-                  type="button"
-                  onClick={() => setEditing(true)}
-                  className="flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5"
-                  style={{
-                    background: "transparent",
-                    color: "var(--color-text-secondary)",
-                    border: "2px solid var(--color-border)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = "var(--color-primary)";
-                    e.currentTarget.style.color = "var(--color-primary)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = "var(--color-border)";
-                    e.currentTarget.style.color = "var(--color-text-secondary)";
-                  }}
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M12 20h9" />
-                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
-                  </svg>
-                  Preferences
-                </button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5"
-                  style={{
-                    background: "transparent",
-                    color: "#ef4444",
-                    border: "2px solid var(--color-border)",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "#ef4444";
-                    e.currentTarget.style.color = "white";
-                    e.currentTarget.style.borderColor = "#ef4444";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "transparent";
-                    e.currentTarget.style.color = "#ef4444";
-                    e.currentTarget.style.borderColor = "var(--color-border)";
-                  }}
-                >
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                    <polyline points="16 17 21 12 16 7" />
-                    <line x1="21" y1="12" x2="9" y2="12" />
-                  </svg>
-                  Sign out
-                </button>
-              </div>
-            </div>
+      <section className="band">
+        <div className="container-eco flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-10 pt-8 md:pb-14 md:pt-12">
+          <div className="min-w-0">
+            <h1 className="headline break-words !text-[clamp(2.5rem,6vw,4.75rem)]">{user.name}</h1>
+            <p className="mt-4 break-words text-lg">
+              {user.email}
+              {user.phone && <>, {user.phone}</>}
+            </p>
+            <p className="text-lg">
+              {ACCOUNT_TYPES[user.type] ?? user.type}, member since {memberSince}
+            </p>
           </div>
-        </section>
-
-        {/* TABS */}
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 24px" }}>
-          <div
-            className="flex gap-0 mb-10 overflow-x-auto"
-            style={{ borderBottom: "2px solid var(--color-border)" }}
-          >
-            <TabBtn
-              active={tab === "history"}
-              onClick={() => setTab("history")}
-              icon={
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <polyline points="12 6 12 12 16 14" />
-                </svg>
-              }
-            >
-              Vistos Recentemente
-            </TabBtn>
-            <TabBtn
-              active={tab === "impact"}
-              onClick={() => setTab("impact")}
-              icon={
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="2" y1="12" x2="22" y2="12" />
-                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                </svg>
-              }
-            >
-              My Impact
-            </TabBtn>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => setEditing(true)} className="btn-primary">
+              <Icon name="edit" size={18} /> Edit profile
+            </button>
+            <button type="button" onClick={handleLogout} className="btn-secondary">
+              Sign out
+            </button>
           </div>
-
-          {/* HISTORY (visited products) */}
-          {tab === "history" && (
-            <div style={{ animation: "fadeInUp 0.4s ease both" }}>
-              <div className="mb-8">
-                <h2
-                  className="text-2xl font-bold mb-2"
-                  style={{ color: "var(--color-text-primary)" }}
-                >
-                  Visited Products
-                </h2>
-                <p
-                  className="text-base"
-                  style={{ color: "var(--color-text-secondary)" }}
-                >
-                  Items you viewed recently.
-                </p>
-              </div>
-              {history.length === 0 ? (
-                <div
-                  className="flex flex-col items-center justify-center py-20 text-center rounded-2xl"
-                  style={{
-                    background: "var(--color-bg-surface)",
-                    border: "2px dashed var(--color-border)",
-                  }}
-                >
-                  <span className="text-6xl mb-5 opacity-40">👁️</span>
-                  <h3
-                    className="text-2xl font-bold mb-3"
-                    style={{ color: "var(--color-text-primary)" }}
-                  >
-                    Nothing here yet
-                  </h3>
-                  <p
-                    className="text-base mb-8"
-                    style={{ color: "var(--color-text-secondary)" }}
-                  >
-                    You have not viewed any product yet.
-                  </p>
-                  <a
-                    href="/products"
-                    className="flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-bold text-white transition-all duration-200 hover:-translate-y-1"
-                    style={{
-                      background:
-                        "linear-gradient(135deg, var(--color-primary), var(--color-primary-dark))",
-                      boxShadow: "0 4px 14px rgba(45,149,105,0.3)",
-                      textDecoration: "none",
-                    }}
-                  >
-                    Start Exploring
-                    <svg
-                      width="15"
-                      height="15"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <polyline points="9 18 15 12 9 6" />
-                    </svg>
-                  </a>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-3">
-                  {history.map((item) => (
-                    <a
-                      key={item.productId}
-                      href={`/products/${item.productId}`}
-                      className="flex items-center gap-4 p-4 rounded-2xl transition-all duration-200 hover:-translate-y-0.5"
-                      style={{
-                        background: "var(--color-bg-surface)",
-                        border: "1px solid var(--color-border)",
-                        textDecoration: "none",
-                      }}
-                    >
-                      <div
-                        className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 overflow-hidden"
-                        style={{ background: "var(--color-bg-body)" }}
-                      >
-                        {item.photoUrl ? (
-                           
-                          <img
-                            src={item.photoUrl}
-                            alt={item.name}
-                            className="w-full h-full object-contain"
-                          />
-                        ) : (
-                          "🌱"
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p
-                          className="font-semibold truncate"
-                          style={{ color: "var(--color-text-primary)" }}
-                        >
-                          {item.name}
-                        </p>
-                        <p
-                          className="text-sm"
-                          style={{ color: "var(--color-text-tertiary)" }}
-                        >
-                          Visited on{" "}
-                          {new Date(item.visitedAt).toLocaleDateString(
-                            "pt-BR",
-                          )}
-                        </p>
-                      </div>
-                      <p
-                        className="font-bold flex-shrink-0"
-                        style={{ color: "var(--color-primary)" }}
-                      >
-                        {item.price.toLocaleString("pt-BR", {
-                          style: "currency",
-                          currency: "BRL",
-                        })}
-                      </p>
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ENVIRONMENTAL IMPACT (metrics) */}
-          {tab === "impact" && (
-            <div style={{ animation: "fadeInUp 0.4s ease both" }}>
-              <div className="mb-8">
-                <h2
-                  className="text-2xl font-bold mb-2"
-                  style={{ color: "var(--color-text-primary)" }}
-                >
-                  My Environmental Impact
-                </h2>
-                <p
-                  className="text-base"
-                  style={{ color: "var(--color-text-secondary)" }}
-                >
-                  Your engagement with sustainable products.
-                </p>
-              </div>
-              <div
-                className="grid gap-6"
-                style={{
-                  gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-                }}
-              >
-                <ImpactCard
-                  icon="🌳"
-                  label="Green Explorer"
-                  value={historyCount}
-                  color="linear-gradient(135deg, var(--color-primary-light), var(--color-primary))"
-                  delay={100}
-                  source="Actual count of your visited-products history."
-                />
-                <ImpactCard
-                  icon="💧"
-                  label="Savings Potential"
-                  value={`${historyCount * 50}L`}
-                  color="linear-gradient(135deg, #bae6fd, #0ea5e9)"
-                  delay={200}
-                  source="Illustrative estimate: 50L per visited product — there is no real data source per product yet (REQ-PERF-06)."
-                />
-                <ImpactCard
-                  icon="♻️"
-                  label="Zero Plastic"
-                  value={Math.floor(historyCount * 0.3)}
-                  color="linear-gradient(135deg, #fde68a, #f59e0b)"
-                  delay={300}
-                  source="Illustrative estimate: 0.3 per visited product — there is no real data source per product yet (REQ-PERF-06)."
-                />
-              </div>
-              <div
-                className="mt-8 p-5 rounded-2xl flex items-start gap-4"
-                style={{
-                  background: "var(--color-primary-light)",
-                  border: "1px solid rgba(45, 149, 105, 0.25)",
-                }}
-              >
-                <span className="text-2xl flex-shrink-0">🌍</span>
-                <div>
-                  <p
-                    className="text-sm font-semibold mb-1"
-                    style={{ color: "var(--color-primary-dark)" }}
-                  >
-                    Continue explorando!
-                  </p>
-                  <p
-                    className="text-sm"
-                    style={{ color: "var(--color-primary)" }}
-                  >
-                    Each visited product represents your interest in more conscious consumption. Explore more products and increase your positive impact.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
-      </main>
-    </>
+      </section>
+
+      <div className="container-eco py-8 md:py-12">
+        <div role="group" aria-label="What to show" className="mb-6 flex gap-6 border-b-2 border-dashed border-[var(--color-border-hover)]">
+          {(
+            [
+              ["history", "Products you saw"],
+              ["materials", "Their materials"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={tab === key}
+              onClick={() => setTab(key)}
+              className={`min-h-[48px] border-b-4 text-lg font-bold ${
+                tab === key
+                  ? "border-[var(--color-primary)]"
+                  : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {history.length === 0 ? (
+          <EmptyNotice title="You have not opened a product yet">
+            <p>The ones you open in this browser show up here.</p>
+            <a href="/products" className="btn-primary">
+              See the products
+            </a>
+          </EmptyNotice>
+        ) : tab === "history" ? (
+          <Visited history={history} />
+        ) : (
+          <Materials history={history} />
+        )}
+      </div>
+    </main>
   );
 }

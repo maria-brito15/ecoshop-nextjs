@@ -3,25 +3,31 @@
 import "../styles.css";
 import Header from "../islands/Header";
 import FloatingChat from "../islands/FloatingChat";
+import Footer from "./Footer.astro";
 
 interface Props {
   title?: string;
+  /** The admin panel fills the screen and has no footer. */
+  footer?: boolean;
 }
-const defaultTitle = "EcoShop — Your choice makes a difference";
-const { title } = Astro.props;
+const defaultTitle = "EcoShop: know what it’s made of";
+const { title, footer = true } = Astro.props;
 const fullTitle = title ? `${title} | EcoShop` : defaultTitle;
-const description = "Discover sustainable products that care for you and the planet.";
+const description = "A catalog that starts with the material: what each product is made of, who makes it and which certificates it holds.";
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffc9d2" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content="EcoShop" />
-    <meta property="og:description" content="Sustainable products for a better future." />
+    <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <script is:inline src="/theme.js"></script>
     <noscript>
       <style>
         /* Without JS no animation runs: keep animated content visible (REQ-CONT-06). */
@@ -32,6 +38,7 @@ const description = "Discover sustainable products that care for you and the pla
   <body class="antialiased">
     <Header client:load />
     <slot />
+    {footer && <Footer />}
     <FloatingChat client:load />
   </body>
 </html>
