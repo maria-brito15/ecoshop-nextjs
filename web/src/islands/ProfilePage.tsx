@@ -987,7 +987,7 @@ export default function ProfilePage() {
                         style={{ background: "var(--color-bg-body)" }}
                       >
                         {item.photoUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
+                           
                           <img
                             src={item.photoUrl}
                             alt={item.name}

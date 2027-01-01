@@ -15,7 +15,8 @@ const config = [
       "node_modules/**",
       "next-env.d.ts",
       "public/**",
-      "web/**",
+      "web/dist/**",
+      "web/.astro/**",
       "prisma/migrations/**",
     ],
   },
@@ -23,7 +24,7 @@ const config = [
   {
     // Constitution, Art. V: Route Handlers and pages do not access Prisma directly.
     // The handlers were migrated to services (spec 012): the rule is now "error".
-    files: ["app/**/*.{ts,tsx}"],
+    files: ["app/**/*.{ts,tsx}", "web/src/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -45,8 +46,15 @@ const config = [
     // occurrence is fixed by a change spec. NEW code must be clean.
     rules: {
       "@typescript-eslint/no-explicit-any": "warn",
+      // A leading underscore marks a parameter or prop that is dropped on purpose.
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+      ],
       "@typescript-eslint/no-empty-object-type": "warn",
       "@next/next/no-html-link-for-pages": "warn",
+      // The UI runs on Astro (ADR-0024): there is no next/image there.
+      "@next/next/no-img-element": "off",
     },
   },
 ];

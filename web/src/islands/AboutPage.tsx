@@ -24,7 +24,6 @@ import { useScrollReveal } from "./motion/useScrollReveal";
 
 
 import Link from "next/link";
-import { useEffect } from "react";
 
 // ----------------------------------------------------------------------------
 // STATIC DATA

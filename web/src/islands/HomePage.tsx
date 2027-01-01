@@ -27,7 +27,6 @@ import { useScrollReveal } from "./motion/useScrollReveal";
 
 
 import Link from "next/link";
-import { useEffect } from "react";
 import { useListProducts } from "@/lib/hooks/useProducts";
 import { useListCategories } from "@/lib/hooks/useCategories";
 import type { Product, Category } from "@/types/api";
@@ -176,7 +175,7 @@ export default function HomePage() {
         <div className="container-eco">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div className="animate-on-scroll flex flex-col gap-6">
-              <span className="badge-eco w-fit">🌿 Compras conscientes</span>
+              <span className="badge-eco w-fit">🌿 Conscious shopping</span>
               <h1 className="font-display text-5xl md:text-6xl font-extrabold leading-[1.05]">
                 Your choice{" "}
                 <span className="text-gradient-eco">makes a difference</span>

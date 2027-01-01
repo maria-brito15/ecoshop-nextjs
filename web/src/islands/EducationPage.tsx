@@ -25,7 +25,7 @@ import { useScrollReveal } from "./motion/useScrollReveal";
  */
 
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 
 type Tab = "articles" | "tips" | "quiz";
@@ -652,7 +652,7 @@ export default function EducationPage() {
             <h1 className="font-display text-5xl md:text-6xl font-extrabold leading-tight mb-6">
               Knowledge for <br className="hidden sm:block" />
               <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-primary)] to-blue-500">
-                mudar o mundo
+                change the world
               </span>
             </h1>
             <p className="text-[var(--color-text-secondary)] text-lg max-w-2xl mx-auto leading-relaxed">
