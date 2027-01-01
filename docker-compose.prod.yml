@@ -21,6 +21,8 @@
 #
 # The catalog starts empty. To create the ADMIN (one-off step, on demand):
 #   docker compose -f docker-compose.prod.yml --profile bootstrap run --rm seed-admin
+# Then the products of the simulated store (no demo users; safe to repeat):
+#   docker compose -f docker-compose.prod.yml --profile bootstrap run --rm seed-store
 # =============================================================================
 
 services:
@@ -142,6 +144,19 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env (12+ characters)}
       ADMIN_NAME: ${ADMIN_NAME:-EcoShop Administrator}
     command: npx tsx prisma/seed-admin.ts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # One-off too: the EcoShop brand and its products (REQ-SHOP-20). Needs the ADMIN.
+  seed-store:
+    image: ${ECOSHOP_IMAGE:?set ECOSHOP_IMAGE in .env}:${APP_TAG:?set APP_TAG}-migrator
+    container_name: ecoshop-seed-store
+    profiles: ["bootstrap"]
+    environment:
+      DATABASE_URL: postgresql://ecoshop:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/ecoshop
+    command: npx tsx prisma/seed-store.ts
     depends_on:
       postgres:
         condition: service_healthy

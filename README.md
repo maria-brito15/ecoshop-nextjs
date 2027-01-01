@@ -28,7 +28,7 @@ Sign in as the demo customer (`john@customer.com`, password from `SEED_USER_PASS
 | Address | — | Generated, with a postal code that does not exist; there is no field for yours |
 | Receipt | The values of the order | The document: it says it is a simulation with no fiscal value |
 
-The reasons are in [ADR-0025](docs/architecture/adr/0025-simulated-store-for-own-brand.md). To add the store products to a database that already has an ADMIN: `npm run seed:store`.
+The reasons are in [ADR-0025](docs/architecture/adr/0025-simulated-store-for-own-brand.md). To add the store products to a database that already has an ADMIN: `npm run seed:store`. On the server: `docker compose -f docker-compose.prod.yml --profile bootstrap run --rm seed-store`, after `seed-admin`. Without it the store is empty.
 
 ## Run
 
@@ -61,7 +61,7 @@ npm run check --prefix web && npm run build --prefix web
 ## Verified status (2027-01-01)
 
 - `npm run lint`: 0 errors, 5 warnings · `npx tsc --noEmit`: clean.
-- `npm test`: 211 tests, 210 pass, 1 skipped.
+- `npm test`: 213 tests, 212 pass, 1 skipped.
 - `docker compose up --build`: all services healthy; sign-in, session refresh and photo upload checked.
 - Simulated store: the whole purchase walked through in a browser (Pix, declined card, PayPal, boleto, receipt, cancellation), desktop and phone widths.
 - Not exercised: the real Azure Custom Vision and Gemini services, and the deploy to a server.

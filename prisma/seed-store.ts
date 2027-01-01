@@ -17,7 +17,7 @@ export const STORE_BRAND = "EcoShop";
 const PRODUCTS = [
   { name: "Everyday Tote Bag", description: "100% organic cotton, long straps, folds into its own pocket.", price: 49.9, stock: 40, category: "Sustainable Clothing" },
   { name: "Hemp Work Shirt", description: "Hemp fabric with coconut buttons. Straight cut.", price: 159.9, stock: 18, category: "Sustainable Clothing" },
-  { name: "Cork Sole Sandals", description: "Cork sole with a cotton strap.", price: 189.9, stock: 12, category: "Eco-Friendly Footwear" },
+  { name: "Cork Sole Sandals", description: "Cork sole and straps, sewn by hand.", price: 189.9, stock: 12, category: "Eco-Friendly Footwear" },
   { name: "Travel Cutlery Kit", description: "Bamboo fork, knife, spoon and straw in a cloth roll.", price: 39.9, stock: 60, category: "Home and Decor" },
   { name: "Pantry Jar, 1 litre", description: "Glass jar with an airtight lid.", price: 34.9, stock: 35, category: "Home and Decor" },
   { name: "Daily Water Bottle", description: "Stainless steel, 600 ml, single wall.", price: 89.9, stock: 25, category: "Home and Decor" },

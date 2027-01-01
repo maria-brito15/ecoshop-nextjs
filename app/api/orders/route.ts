@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { ERRORS, mapError } from "@/lib/http/responses";
 import { checkoutSchema } from "@/lib/schemas/store";
+import { tooManyOrders } from "@/lib/store/limit";
 import { checkout, listOrders } from "@/services/store/order.service";
 
 export async function GET(req: NextRequest) {
@@ -22,6 +23,8 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const session = await getSession(req);
   if (!session) return ERRORS.unauthorized();
+  const limited = await tooManyOrders(session.id);
+  if (limited) return limited;
   const parsed = checkoutSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return ERRORS.invalidData(parsed.error.flatten());
   try {

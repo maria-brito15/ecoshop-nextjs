@@ -26,3 +26,5 @@ The whole purchase was also walked through in a browser on 2027-01-01 (Docker st
 | REQ-SHOP-16 | ✅ | test: tests/integration/store.test.ts | 2027-01-01 |
 | REQ-SHOP-17 | ✅ | test: tests/integration/store.test.ts | 2027-01-01 |
 | REQ-SHOP-18 | ✅ | test: tests/integration/store.test.ts (static check of the pages) | 2027-01-01 |
+| REQ-SHOP-19 | ✅ | test: tests/integration/store.test.ts | 2027-01-01 |
+| REQ-SHOP-20 | ✅ | test: tests/integration/store.test.ts (nothing changes when repeated; the publishing compose has the job); manual: 2027-01-01 migrator image on an empty database with only the ADMIN, run twice → 1 brand, 8 products, 1 user | 2027-01-01 |

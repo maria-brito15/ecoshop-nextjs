@@ -21,6 +21,8 @@ import { GET as readProduct } from "@/app/api/products/[id]/route";
 import { POST as createProduct } from "@/app/api/products/route";
 import { DELETE as deleteUser } from "@/app/api/users/[id]/route";
 import { expireOrders } from "@/services/store/order.service";
+import { ORDER_LIMIT } from "@/lib/store/limit";
+import { STORE_BRAND, seedStore } from "@/prisma/seed-store";
 import { TEST_CARDS } from "@/lib/store/test-cards";
 import type { Cart, StoreOrder } from "@/types/store";
 
@@ -340,6 +342,25 @@ test("REQ-SHOP-15: deleting an account returns the stock of what had not shipped
   assert.equal(res.status, 200);
   assert.equal(await stockOf(p.id), 3);
   assert.equal(await prisma.order.count({ where: { userId: b.user.id } }), 0);
+});
+
+test("REQ-SHOP-19: the 31st order attempt in a minute is refused", async () => {
+  const b = await buyer();
+  const send = () => b.call(checkout, "/api/orders", { method: "POST", body: {} });
+  for (let i = 0; i < ORDER_LIMIT; i++) assert.equal((await send()).status, 400);
+  assert.equal((await send()).status, 429);
+});
+
+test("REQ-SHOP-20: the store seed has no demo users and changes nothing when repeated", async () => {
+  await seedStore(prisma);
+  const count = () => Promise.all([prisma.user.count(), prisma.brand.count(), prisma.product.count()]);
+  const first = await count();
+  await seedStore(prisma);
+  assert.deepEqual(await count(), first);
+  const brand = await prisma.brand.findUniqueOrThrow({ where: { name: STORE_BRAND }, include: { _count: { select: { products: true } } } });
+  assert.deepEqual([brand.isStore, brand._count.products], [true, 8]);
+  const compose = fs.readFileSync("docker-compose.prod.yml", "utf8");
+  assert.match(compose, /seed-store:[\s\S]*?profiles: \["bootstrap"\][\s\S]*?prisma\/seed-store\.ts/);
 });
 
 test("REQ-SHOP-18: every store screen carries the simulation notice", () => {

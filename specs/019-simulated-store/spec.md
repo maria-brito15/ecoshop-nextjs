@@ -44,6 +44,8 @@ EcoShop shows products but the visit ends there. The owner wants the whole flow 
 | REQ-SHOP-16 | If an order is not paid in 30 minutes, the system shall expire it and return the stock. | An expired order cannot be paid |
 | REQ-SHOP-17 | The system shall require a session on all store routes and shall answer 404 for another person's order or address; an ADMIN can list and move every order. | No cookie → 401; someone else's order → 404 |
 | REQ-SHOP-18 | Every store screen shall say that the store is a simulation. | The notice is on cart, checkout, order, receipt and address pages |
+| REQ-SHOP-19 | If one person creates or pays orders more than 30 times in a minute, the system shall respond 429. | The 31st attempt → 429 |
+| REQ-SHOP-20 | The system shall offer a command that creates only the store brand and its products, without demo users, and that changes nothing when repeated. | Run twice on a database with only the ADMIN → 1 brand, 8 products, 1 user |
 
 Also changes: REQ-PROD-08 (an ADMIN sets the stock), and the text of REQ-CONT-05, which now allows purchase only for store products.
 

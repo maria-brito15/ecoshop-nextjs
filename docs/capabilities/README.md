@@ -8,7 +8,7 @@
 | AUTH | [authentication](authentication/spec.md) | 15 | 7 | 0 | 1 | 23 |
 | PERF | [account-and-profile](account-and-profile/spec.md) | 3 | 3 | 0 | 0 | 6 |
 | CAT | [catalog](catalog/spec.md) | 10 | 2 | 0 | 0 | 12 |
-| SHOP | [simulated-store](simulated-store/spec.md) | 18 | 0 | 0 | 0 | 18 |
+| SHOP | [simulated-store](simulated-store/spec.md) | 20 | 0 | 0 | 0 | 20 |
 | PROD | [product-management](product-management/spec.md) | 8 | 0 | 0 | 0 | 8 |
 | REF | [reference-data](reference-data/spec.md) | 5 | 0 | 0 | 0 | 5 |
 | MIDIA | [product-media](product-media/spec.md) | 6 | 1 | 0 | 0 | 7 |
@@ -17,6 +17,6 @@
 | CHAT | [sustainability-chat](sustainability-chat/spec.md) | 8 | 1 | 0 | 0 | 9 |
 | CONT | [institutional-content](institutional-content/spec.md) | 4 | 5 | 0 | 0 | 9 |
 | OPS | [operations](operations/spec.md) | 21 | 8 | 0 | 0 | 29 |
-| **Total** | | 121 | 30 | 1 | 1 | 153 |
+| **Total** | | 123 | 30 | 1 | 1 | 155 |
 
 Legend: ✅ implemented and tested · ◐ partial or untested · ❌ does not meet the spec · ❔ not verified.

@@ -6,12 +6,15 @@ import { getSession } from "@/lib/auth";
 import { routeId } from "@/lib/http/params";
 import { ERRORS, errorResponse, mapError } from "@/lib/http/responses";
 import { paymentSchema } from "@/lib/schemas/store";
+import { tooManyOrders } from "@/lib/store/limit";
 import { ONLY_TEST_CARDS, findTestCard } from "@/lib/store/test-cards";
 import { pay } from "@/services/store/order.service";
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession(req);
   if (!session) return ERRORS.unauthorized();
+  const limited = await tooManyOrders(session.id);
+  if (limited) return limited;
   const id = await routeId(params);
   if (id === null) return ERRORS.invalidData("Invalid ID");
   const parsed = paymentSchema.safeParse(await req.json().catch(() => null));
