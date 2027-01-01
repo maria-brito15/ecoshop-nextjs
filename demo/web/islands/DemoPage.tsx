@@ -1,6 +1,6 @@
 // Guide of the static demo. Route: "/demo". It exists only in the GitHub Pages build.
 import { useState } from "react";
-import DemoAccounts, { enter, type ACCOUNTS } from "./DemoAccounts";
+import DemoAccounts, { enter, useReady, type ACCOUNTS } from "./DemoAccounts";
 
 type Stop = { title: string; text: string; href: string; as?: keyof typeof ACCOUNTS };
 
@@ -33,6 +33,7 @@ const TOUR: { title: string; stops: Stop[] }[] = [
 ];
 
 export default function DemoPage() {
+  const ready = useReady();
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -75,7 +76,7 @@ export default function DemoPage() {
                   <h3 className="text-2xl">{stop.title}</h3>
                   <p className="text-[var(--color-text-secondary)]">{stop.text}</p>
                   {stop.as ? (
-                    <button type="button" className="btn-secondary justify-self-start md:justify-self-end" disabled={busy !== null} onClick={() => visit(stop)}>
+                    <button type="button" className="btn-secondary justify-self-start md:justify-self-end" disabled={!ready || busy !== null} onClick={() => visit(stop)}>
                       {busy === stop.title ? "Opening" : stop.as === "admin" ? "Open as admin" : "Open as John"}
                     </button>
                   ) : (
@@ -110,7 +111,7 @@ export default function DemoPage() {
               </a>
             </p>
           </div>
-          <button type="button" className="btn-secondary mt-6" disabled={busy !== null} onClick={startOver}>
+          <button type="button" className="btn-secondary mt-6" disabled={!ready || busy !== null} onClick={startOver}>
             {busy === "reset" ? "One moment" : "Start over with the sample data"}
           </button>
         </section>

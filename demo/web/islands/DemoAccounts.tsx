@@ -1,5 +1,5 @@
 // One-tap sign-in with the sample accounts. It uses the same route as the sign-in form.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { storeRequest } from "./parts/store/client";
 import { go } from "@/demo/navigation";
 
@@ -15,7 +15,15 @@ export async function enter(account: keyof typeof ACCOUNTS, href: string): Promi
   return res.error;
 }
 
+/** The page arrives before its code: until then a click would be lost. */
+export function useReady(): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready;
+}
+
 export default function DemoAccounts({ next }: { next?: string }) {
+  const ready = useReady();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
@@ -31,10 +39,10 @@ export default function DemoAccounts({ next }: { next?: string }) {
   return (
     <div>
       <div className="flex flex-wrap gap-3">
-        <button type="button" className="btn-primary" disabled={busy} onClick={() => open("customer")}>
+        <button type="button" className="btn-primary" disabled={!ready || busy} onClick={() => open("customer")}>
           {ACCOUNTS.customer.label}
         </button>
-        <button type="button" className="btn-secondary" disabled={busy} onClick={() => open("admin")}>
+        <button type="button" className="btn-secondary" disabled={!ready || busy} onClick={() => open("admin")}>
           {ACCOUNTS.admin.label}
         </button>
       </div>
