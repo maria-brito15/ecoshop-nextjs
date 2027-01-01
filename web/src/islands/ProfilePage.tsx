@@ -7,6 +7,7 @@ import { formatPrice, materialOf } from "../lib/material";
 import { readHistory, type HistoryItem } from "./parts/history";
 import Icon from "./parts/Icon";
 import { EmptyNotice, ErrorNotice } from "./parts/Notice";
+import { AccountNav } from "./parts/store/ui";
 
 type User = {
   id: number;
@@ -316,6 +317,11 @@ export default function ProfilePage() {
         </div>
       </section>
 
+      <div className="container-eco pt-4">
+        <div className="-ml-3">
+          <AccountNav />
+        </div>
+      </div>
       <div className="container-eco py-8 md:py-12">
         <div role="group" aria-label="What to show" className="mb-6 flex gap-6 border-b-2 border-dashed border-[var(--color-border-hover)]">
           {(

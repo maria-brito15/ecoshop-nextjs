@@ -23,6 +23,8 @@
  * @see lib/cache/keys.ts - Key generation functions
  */
 
+import { returnStockOfUser } from "@/services/store/order.service";
+import { stockChanged } from "@/services/store/products";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import {
@@ -303,7 +305,13 @@ export async function deleteUser(id: number, requesterId: number) {
     throw new ResourceNotFound("User");
   }
 
-  await prisma.user.delete({ where: { id } });
+  // The orders go with the account; what had not shipped returns to the stock (spec 019).
+  const products = await prisma.$transaction(async (tx) => {
+    const returned = await returnStockOfUser(tx, id);
+    await tx.user.delete({ where: { id } });
+    return returned;
+  });
+  if (products.length > 0) await stockChanged(products);
   await revokeUserSessions(id);
   await Promise.all([
     invalidateKey(userKey(id)),

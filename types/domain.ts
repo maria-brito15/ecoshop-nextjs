@@ -47,6 +47,8 @@ export interface Product {
   description?: string;
   /** Price in reais (BRL). Stored as Decimal in the database, serialized as number in the API */
   price: number;
+  /** Units available in the simulated store (spec 019) */
+  stock: number;
   /** URL of the product's main image (optional, can be null) */
   photoUrl?: string;
   /** Foreign key referencing the product's category */
@@ -93,6 +95,8 @@ export interface Brand {
   name: string;
   /** Brand description, its story and sustainable commitments */
   description?: string;
+  /** Products of this brand can be bought in the simulated store (ADR-0025) */
+  isStore?: boolean;
   /** Approval status of the brand request (ADR-0018) */
   status: BrandStatus;
   /** ID of the user responsible for the brand (owner or administrator) */

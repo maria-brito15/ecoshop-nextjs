@@ -47,6 +47,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import pg from "pg";
 import bcrypt from "bcryptjs";
 import { requireSeedPassword } from "./seed-password";
+import { seedDemoAccount, seedStore } from "./seed-store";
 
 /**
  * Plain-text password of the demo users (they all share the same one,
@@ -392,6 +393,10 @@ async function main() {
   console.log(
     "(idempotent seed, REQ-OPS-03 — existing products are never deleted).",
   );
+
+  // EcoShop's own products, sold in the simulated store (spec 019).
+  await seedStore(prisma);
+  await seedDemoAccount(prisma, "john@customer.com");
 }
 
 /**

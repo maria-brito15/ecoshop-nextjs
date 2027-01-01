@@ -25,6 +25,7 @@ ADMIN.
 | REQ-PROD-05 | When an ADMIN edits a product, the system shall allow associating and removing certificates. | PUT with certificateIds updates the link |
 | REQ-PROD-06 | If the `id` of `PUT` or `DELETE /api/products/[id]` is not a positive integer, the system shall respond 400. | ADMIN with `id=abc` → 400 |
 | REQ-PROD-07 | If an ADMIN tries to delete a product that has linked certificates, the system shall respond 409 and keep the product and the links; after unlinking the certificates (`PUT` with `certificateIds: []`), the deletion shall work. Owner decision (2026-11-11): block, not cascade. | `DELETE` with a linked certificate → 409; after `PUT {certificateIds: []}` → 200 |
+| REQ-PROD-08 | When an ADMIN creates or updates a product, the system shall accept a whole, non-negative stock; if omitted on creation, the stock is 0. | `stock: 7` → 201 with 7; `-1` or `1.5` → 400 |
 
 ## Edge cases
 

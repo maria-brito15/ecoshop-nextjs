@@ -94,6 +94,32 @@ export const ROUTE_RULES: RouteRule[] = [
     level: "authenticated",
     responseType: "page",
   },
+  // Simulated store (spec 019): the pages of a signed-in buyer.
+  {
+    prefix: "/cart",
+    level: "authenticated",
+    responseType: "page",
+  },
+  {
+    prefix: "/checkout",
+    level: "authenticated",
+    responseType: "page",
+  },
+  {
+    prefix: "/orders",
+    level: "authenticated",
+    responseType: "page",
+  },
+  {
+    prefix: "/favorites",
+    level: "authenticated",
+    responseType: "page",
+  },
+  {
+    prefix: "/addresses",
+    level: "authenticated",
+    responseType: "page",
+  },
   {
     prefix: "/dashboard",
     level: "admin",

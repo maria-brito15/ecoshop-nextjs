@@ -81,6 +81,12 @@ export default function ProductsPage() {
   const { data: catData } = useListCategories();
   const { data: brandsData } = useListBrands();
 
+  // ?store=1 (from the cart and the home page) starts on the brand that can be bought.
+  const storeBrandId = brandsData?.brands.find((b) => b.isStore)?.id;
+  useEffect(() => {
+    if (storeBrandId && new URLSearchParams(window.location.search).get("store") === "1") setBrandId(storeBrandId);
+  }, [storeBrandId]);
+
   const products = data?.products ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.ceil(total / PAGE_SIZE);

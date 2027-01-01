@@ -62,10 +62,12 @@ import {
 import type { Product, Category, Brand, Certificate } from "@/types/api";
 import Icon, { type IconName } from "./parts/Icon";
 import { ErrorNotice } from "./parts/Notice";
+import AdminOrders from "./parts/store/AdminOrders";
 
-type Tab = "products" | "categories" | "brands" | "certificates";
+type Tab = "orders" | "products" | "categories" | "brands" | "certificates";
 
 const TAB_CONFIG: Record<Tab, { label: string; icon: IconName; desc: string }> = {
+  orders: { label: "Orders", icon: "bag", desc: "Follow the simulated orders" },
   products: {
     label: "Products",
     icon: "box",
@@ -119,6 +121,7 @@ function DashboardPage() {
       </div>
 
       <div className="container-eco py-8">
+        {tab === "orders" && <AdminOrders />}
         {tab === "products" && <ProductsSection />}
         {tab === "categories" && <CategoriesSection />}
         {tab === "brands" && <BrandsSection />}
@@ -373,6 +376,7 @@ function ProductsSection() {
     name: "",
     description: "",
     price: "",
+    stock: "0",
     categoryId: "",
     brandId: "",
   });
@@ -401,6 +405,7 @@ function ProductsSection() {
         name: product.name,
         description: product.description || "",
         price: String(product.price),
+        stock: String(product.stock),
         categoryId: String(product.categoryId),
         brandId: String(product.brandId),
       });
@@ -413,6 +418,7 @@ function ProductsSection() {
         name: "",
         description: "",
         price: "",
+        stock: "0",
         categoryId: "",
         brandId: "",
       });
@@ -438,6 +444,7 @@ function ProductsSection() {
         name: form.name,
         description: form.description || undefined,
         price: parseFloat(form.price),
+        stock: parseInt(form.stock) || 0,
         categoryId: parseInt(form.categoryId),
         brandId: parseInt(form.brandId),
         certificateIds,
@@ -447,6 +454,7 @@ function ProductsSection() {
         name: form.name,
         description: form.description || undefined,
         price: parseFloat(form.price),
+        stock: parseInt(form.stock) || 0,
         categoryId: parseInt(form.categoryId),
         brandId: parseInt(form.brandId),
       });
@@ -579,6 +587,13 @@ function ProductsSection() {
               value={form.price}
               onChange={(e) => setForm({ ...form, price: e.target.value })}
               placeholder="0.00"
+              type="number"
+            />
+            <Field
+              label="Stock (only the store brand sells)"
+              value={form.stock}
+              onChange={(e) => setForm({ ...form, stock: e.target.value })}
+              placeholder="0"
               type="number"
             />
             <Field

@@ -90,7 +90,7 @@ export async function listProducts(query: ListProductsQuery) {
         where,
         include: {
           category: { select: { id: true, name: true } },
-          brand: { select: { id: true, name: true } },
+          brand: { select: { id: true, name: true, isStore: true } },
           certificates: { include: { certificate: true } },
         },
         skip: (page - 1) * size,

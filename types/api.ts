@@ -96,6 +96,8 @@ export interface CreateProductBody {
   name: string;
   description?: string;
   price: number;
+  /** Units for sale in the simulated store; 0 when omitted */
+  stock?: number;
   categoryId: number;
   brandId: number;
 }
@@ -119,6 +121,7 @@ export interface UpdateProductBody {
   name?: string;
   description?: string;
   price?: number;
+  stock?: number;
   categoryId?: number;
   brandId?: number;
   /** Fully replaces the certificate links (REQ-PROD-05); `[]` removes all */

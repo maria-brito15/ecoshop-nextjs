@@ -52,14 +52,15 @@ function sourceFiles(): string[] {
     .filter((f) => SOURCE_EXT.test(f) && f !== SELF);
 }
 
-test("REQ-OPS-21: the migrations are a single English `init` generated from the schema", () => {
+test("REQ-OPS-21: the migrations start with an English `init` and only English names follow", () => {
   const folders = readdirSync("prisma/migrations").filter((n) =>
     statSync(path.join("prisma/migrations", n)).isDirectory(),
   );
-  assert.equal(folders.length, 1, `expected one migration, found: ${folders.join(", ")}`);
+  folders.sort();
   assert.match(folders[0], /^\d{14}_init$/);
+  assert.equal(folders.filter((f) => f.endsWith("_init")).length, 1, "the history was restarted once (ADR-0023)");
 
-  const sql = readFileSync(path.join("prisma/migrations", folders[0], "migration.sql"), "utf8");
+  const sql = folders.map((f) => readFileSync(path.join("prisma/migrations", f, "migration.sql"), "utf8")).join("\n");
   const schema = readFileSync("prisma/schema.prisma", "utf8");
   for (const [label, text] of [["migration.sql", sql], ["schema.prisma", schema]] as const) {
     const hit = FORBIDDEN_RE.exec(text);

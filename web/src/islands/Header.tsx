@@ -5,7 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { UserType } from "@/types/api";
 import { fetchSession, endClientSession } from "@/lib/hooks/session";
+import type { Cart } from "@/types/store";
 import Icon from "./parts/Icon";
+import { CART_CHANGED } from "./parts/store/client";
 
 type SessionUser = {
   id: number;
@@ -66,6 +68,30 @@ function useDarkMode() {
   return { isDark, toggle };
 }
 
+/** Units in the cart; asked only when someone is signed in. */
+function useCartCount(signedIn: boolean) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!signedIn) return setCount(0);
+    const load = () =>
+      void fetch("/api/cart", { credentials: "include" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data: { cart: Cart } | null) => data && setCount(data.cart.count))
+        .catch(() => {});
+    load();
+    window.addEventListener(CART_CHANGED, load);
+    return () => window.removeEventListener(CART_CHANGED, load);
+  }, [signedIn]);
+  return count;
+}
+
+const ACCOUNT_ITEMS = [
+  { label: "My orders", href: "/orders", icon: "box" },
+  { label: "Favorites", href: "/favorites", icon: "heart" },
+  { label: "Addresses", href: "/addresses", icon: "pin" },
+  { label: "My profile", href: "/profile", icon: "user" },
+] as const;
+
 function useSession() {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -93,6 +119,7 @@ export default function Header() {
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
   const { user, loading, refresh } = useSession();
+  const cartCount = useCartCount(user !== null);
 
   useEffect(() => {
     refresh();
@@ -172,6 +199,19 @@ export default function Header() {
             <Icon name={isDark ? "sun" : "moon"} />
           </button>
 
+          <Link
+            href="/cart"
+            aria-label={cartCount > 0 ? `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Cart"}
+            className="relative grid h-11 w-11 place-items-center rounded-[6px] hover:bg-black/10"
+          >
+            <Icon name="bag" size={22} />
+            {cartCount > 0 && (
+              <span className="absolute right-0 top-0 min-w-[20px] rounded-full bg-[#c2185b] px-1 text-center text-sm font-bold leading-5 text-white">
+                {cartCount}
+              </span>
+            )}
+          </Link>
+
           {!loading &&
             (user ? (
               <div ref={profileRef} className="relative hidden sm:block">
@@ -193,9 +233,11 @@ export default function Header() {
                       <p className="truncate font-bold">{user.name}</p>
                       <p className="truncate text-sm text-[var(--color-text-secondary)]">{user.email}</p>
                     </div>
-                    <Link href="/profile" onClick={() => setProfileMenuOpen(false)} className={menuItem}>
-                      <Icon name="user" size={18} /> My profile
-                    </Link>
+                    {ACCOUNT_ITEMS.map((item) => (
+                      <Link key={item.href} href={item.href} onClick={() => setProfileMenuOpen(false)} className={menuItem}>
+                        <Icon name={item.icon} size={18} /> {item.label}
+                      </Link>
+                    ))}
                     {user.type === "ADMIN" && (
                       <Link href="/dashboard" onClick={() => setProfileMenuOpen(false)} className={menuItem}>
                         <Icon name="grid" size={18} /> Admin panel
@@ -258,11 +300,12 @@ export default function Header() {
                 {item.label}
               </Link>
             ))}
-            {user && (
-              <Link href="/profile" className="stitch py-4 text-3xl font-black tracking-[-0.03em]">
-                My profile
-              </Link>
-            )}
+            {user &&
+              ACCOUNT_ITEMS.map((item) => (
+                <Link key={item.href} href={item.href} className="stitch py-4 text-3xl font-black tracking-[-0.03em]">
+                  {item.label}
+                </Link>
+              ))}
             {user?.type === "ADMIN" && (
               <Link href="/dashboard" className="stitch py-4 text-3xl font-black tracking-[-0.03em]">
                 Admin panel

@@ -1,6 +1,6 @@
 // Product page (specs 017 and 018). Route: "/products/[id]". The label at full size: material,
 // maker, certificates, price and the photo gallery. It shows only what the catalog
-// has registered (REQ-CONT-05).
+// has registered (REQ-CONT-05). Only the store brand can be bought (REQ-SHOP-01).
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useGetProduct } from "@/lib/hooks/useProducts";
@@ -10,6 +10,7 @@ import { formatPrice, materialOf } from "../lib/material";
 import { recordVisit } from "./parts/history";
 import Icon from "./parts/Icon";
 import { MaterialLine } from "./parts/ProductTag";
+import BuyBox from "./parts/store/BuyBox";
 
 function Skeleton() {
   return (
@@ -146,9 +147,7 @@ export default function ProductPage({ id }: { id: string }) {
             <strong className="whitespace-nowrap text-3xl font-black tracking-[-0.02em]">{formatPrice(product.price)}</strong>
           </div>
           {product.description && <p className="mt-5 text-xl">{product.description}</p>}
-          <p className="mt-4 text-[var(--color-text-secondary)]">
-            EcoShop is a catalog, so you can’t buy it here.
-          </p>
+          <BuyBox product={{ id: product.id, name: product.name, stock: product.stock, forSale: product.brand?.isStore ?? false }} />
 
           <section className="mt-10">
             <h2 className="text-2xl">Certificates</h2>

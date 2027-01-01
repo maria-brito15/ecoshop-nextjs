@@ -1,6 +1,6 @@
 # EcoShop — context for Claude
 
-Showcase/catalog of sustainable products (no cart, order or payment). Astro 7 with React 19 islands in `web/` (public server), Next.js 15 as the internal API (ADR-0024), TypeScript strict, Prisma 7 + Postgres, Redis, jose (JWT), Zod, Azure Custom Vision + Gemini.
+Catalog of sustainable products, with a complete **simulated** store for the EcoShop brand (ADR-0025: never accept a real card, a typed address or anything that charges). Astro 7 with React 19 islands in `web/` (public server), Next.js 15 as the internal API (ADR-0024), TypeScript strict, Prisma 7 + Postgres, Redis, jose (JWT), Zod, Azure Custom Vision + Gemini.
 
 ## Sources of truth (read before changing behavior)
 - Project rules: `.specify/memory/constitution.md` (do not repeat them here).

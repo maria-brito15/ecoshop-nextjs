@@ -50,6 +50,8 @@ export const productSchema = z.object({
     .min(1, "Description must have at least 1 character")
     .optional(),
   price: z.number().positive("Price must be greater than zero"),
+  /** Units for sale; only matters for the store brand (spec 019). */
+  stock: z.number().int("Stock must be a whole number").min(0, "Stock cannot be negative").max(1_000_000).optional(),
   categoryId: z.number().int("Category ID must be an integer"),
   brandId: z.number().int("Brand ID must be an integer"),
 });
@@ -86,6 +88,7 @@ export const updateProductSchema = z.object({
   name: z.string().min(1, "Name cannot be empty").optional(),
   description: z.string().min(1, "Description cannot be empty").optional(),
   price: z.number().positive("Price must be greater than zero").optional(),
+  stock: z.number().int("Stock must be a whole number").min(0, "Stock cannot be negative").max(1_000_000).optional(),
   categoryId: z
     .number()
     .int("Category ID must be an integer")

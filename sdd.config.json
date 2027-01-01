@@ -44,6 +44,23 @@
         "lib/hooks/useProducts.ts"
       ]
     },
+    "SHOP": {
+      "folder": "simulated-store",
+      "code": [
+        "app/api/cart/**",
+        "app/api/favorites/**",
+        "app/api/addresses/**",
+        "app/api/orders/**",
+        "services/store/**",
+        "lib/store/**",
+        "lib/schemas/store.ts",
+        "types/store.ts",
+        "prisma/seed-store.ts",
+        "web/src/pages/{cart,checkout,favorites,addresses}.astro",
+        "web/src/pages/orders/**",
+        "web/src/islands/parts/store/**"
+      ]
+    },
     "PROD": {
       "folder": "product-management",
       "code": [
@@ -155,6 +172,9 @@
     { "path": "docker-compose*.yml", "adr": "ADR-0019" },
     { "path": "scripts/deploy/**", "adr": "ADR-0019" },
     { "path": ".github/workflows/**", "adr": "ADR-0019" },
+    { "path": "services/store/**", "adr": "ADR-0025" },
+    { "path": "lib/store/**", "adr": "ADR-0025" },
+    { "path": "app/api/orders/**", "adr": "ADR-0025" },
     { "path": "prisma/schema.prisma", "adr": "ADR-0006" },
     { "path": "prisma/migrations/**", "adr": "ADR-0006" }
   ]

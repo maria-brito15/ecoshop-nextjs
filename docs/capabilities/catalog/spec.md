@@ -1,6 +1,6 @@
 # CAT · Product catalog (storefront)
 
-> Living spec. Source of truth for the expected behavior. Last review: 2027-01-01. ADRs: ADR-0004 · ADR-0009 · ADR-0018
+> Living spec. Source of truth for the expected behavior. Last review: 2027-01-01. ADRs: ADR-0004 · ADR-0009 · ADR-0018 · ADR-0025
 
 ## Goal
 
@@ -13,7 +13,7 @@ Visitor · CUSTOMER · BRAND · ADMIN (all can read).
 ## Business rules
 
 - **BR-CAT-01** — Price is a positive decimal with 2 places and is shown as a number.
-- **BR-CAT-02** — The catalog is a storefront: there is no cart, order or payment (out of scope).
+- **BR-CAT-02** — The catalog is a storefront: buying belongs to the simulated store and only to its own brand (SHOP, ADR-0025).
 
 ## Requirements
 
@@ -46,7 +46,7 @@ NFR-DES-01, NFR-CONS-01.
 
 ## Out of scope
 
-Cart, order, payment, stock, reviews.
+Reviews. Cart, order, payment and stock are in [SHOP](../simulated-store/spec.md).
 
 ## Open questions
 

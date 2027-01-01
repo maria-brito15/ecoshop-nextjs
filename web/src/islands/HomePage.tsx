@@ -143,6 +143,21 @@ export default function HomePage() {
         </section>
       )}
 
+      <section className="container-eco pb-16 md:pb-20">
+        <div className="panel grid items-center gap-x-12 gap-y-6 p-7 md:grid-cols-[1.5fr_auto] md:p-10">
+          <div>
+            <h2 className="section-title">Buy it, in pretend</h2>
+            <p className="mt-4 max-w-[36em] text-xl text-[var(--color-text-secondary)]">
+              EcoShop’s own products have a whole store behind them: cart, Pix, cards, receipts and tracking. It is a simulation, so
+              nothing is charged.
+            </p>
+          </div>
+          <Link href="/products?store=1" className="btn-primary justify-self-start">
+            Open the store
+          </Link>
+        </div>
+      </section>
+
       <section className="band">
         <div className="container-eco grid items-center gap-x-12 gap-y-8 py-16 md:grid-cols-[1.5fr_auto] md:py-20">
           <div>

@@ -55,6 +55,9 @@ export default function ProductTag({ product, showCertificates }: { product: Pro
           <div className="min-w-0">
             <h3 className="text-base font-bold leading-snug tracking-normal">{product.name}</h3>
             <p className="text-[0.95rem] text-[var(--color-text-secondary)]">{product.brand?.name}</p>
+            {product.brand?.isStore && (
+              <p className="text-[0.95rem] font-bold text-[var(--color-link)]">{product.stock > 0 ? "For sale here" : "Sold out"}</p>
+            )}
           </div>
           <strong className="whitespace-nowrap font-extrabold">{formatPrice(product.price)}</strong>
         </div>
