@@ -12,7 +12,7 @@ ADMIN (write) · everyone (read).
 
 ## Business rules
 
-- **BR-MIDIA-01** — The photo is stored on the local filesystem (`public/data_photos/`, prefix `{productId}_`) and served as a static file (ADR-0011, ratified on 2026-11-10). The previous text of this rule said "database as bytes" — that was never in the code; it was the wrong spec, fixed together with the ADR.
+- **BR-MIDIA-01** — The photo is stored on the local filesystem (`public/data_photos/`, prefix `{productId}_`) and served at `/data_photos/<name>` (ADR-0011, ratified on 2026-11-10). The previous text of this rule said "database as bytes" — that was never in the code; it was the wrong spec, fixed together with the ADR.
 - ~~BR-MIDIA-02 — Each product has at most one main photo.~~ Removed on 2026-11-10: it was never true in the code, which always accepted several photos per product (it is 1:N through the file name prefix).
 
 ## Requirements

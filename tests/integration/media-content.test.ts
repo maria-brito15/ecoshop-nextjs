@@ -9,7 +9,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, existsSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { detectImageType, extensionMatchesType } from "@/lib/media/image-type";
-import { savePhoto } from "@/services/photo.service";
+import { readPhoto, savePhoto } from "@/services/photo.service";
 
 after(closeConnections);
 
@@ -92,5 +92,24 @@ test("REQ-MIDIA-07: two simultaneous uploads with the same name write only one a
     assert.equal(ok.length, 1);
     assert.equal(conflict.length, 1);
     assert.equal(readdirSync(dir).length, 1);
+  });
+});
+
+test("REQ-MIDIA-01: a photo can be read back right after the upload, with its type", async () => {
+  await withFolder(async (dir) => {
+    const saved = await savePhoto({ productId: 7, file: file("a.png", PNG), directory: dir });
+    assert.ok(saved.ok);
+    const photo = await readPhoto(saved.photo.name, dir);
+    assert.equal(photo?.type, "png");
+    assert.deepEqual(photo?.content, PNG);
+  });
+});
+
+test("REQ-MIDIA-01: only existing image files of the photo folder can be read", async () => {
+  await withFolder(async (dir) => {
+    await savePhoto({ productId: 7, file: file("a.png", PNG), customName: "a", directory: dir });
+    for (const name of ["7_b.png", "../secret.png", "..", "", "sub/7_a.png", "7_a.txt", "\0.png"]) {
+      assert.equal(await readPhoto(name, dir), null, JSON.stringify(name));
+    }
   });
 });

@@ -28,6 +28,7 @@ import path from "path";
 import { prisma } from "@/lib/db";
 import { invalidateCache } from "@/lib/cache";
 import {
+  type ImageType,
   detectImageType,
   extensionMatchesType,
 } from "@/lib/media/image-type";
@@ -100,6 +101,28 @@ export async function listPhotos(productId: number) {
   } catch {
     // Directory does not exist or read error
     return { photos: [], total: 0, productId };
+  }
+}
+
+/**
+ * Reads an uploaded photo. Returns null when the name is not a plain photo file name
+ * (path traversal, other extension), the file does not exist or is not an image.
+ *
+ * @param directory - Only tests pass another folder
+ */
+export async function readPhoto(
+  fileName: string,
+  directory: string = PHOTOS_DIR,
+): Promise<{ content: Buffer; type: ImageType } | null> {
+  if (path.basename(fileName) !== fileName || !hasAllowedExtension(fileName)) {
+    return null;
+  }
+  try {
+    const content = await fs.readFile(path.join(directory, fileName));
+    const type = detectImageType(content);
+    return type ? { content, type } : null;
+  } catch {
+    return null;
   }
 }
 
