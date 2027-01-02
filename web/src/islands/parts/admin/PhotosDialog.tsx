@@ -3,6 +3,7 @@ import { useDeletePhoto, useListPhotos, useUploadPhoto } from "@/lib/hooks/usePh
 import type { Product } from "@/types/api";
 import Icon from "../Icon";
 import { Dialog } from "./ui";
+import { t } from "../../../i18n";
 
 export default function PhotosDialog({ product, onClose }: { product: Product; onClose: () => void }) {
   const url = `/api/products/${product.id}/photos`;
@@ -23,16 +24,16 @@ export default function PhotosDialog({ product, onClose }: { product: Product; o
   }
 
   async function deletePhoto(name: string) {
-    if (!confirm("Are you sure you want to delete this photo?")) return;
+    if (!confirm(t("Are you sure you want to delete this photo?"))) return;
     await remove.execute(`${url}?name=${encodeURIComponent(name)}`);
   }
 
   return (
-    <Dialog title="Product Photos" subtitle={product.name} wide onClose={onClose}>
+    <Dialog title={t("Product Photos")} subtitle={t(product.name)} wide onClose={onClose}>
       <div className="space-y-6">
           {/* Upload area */}
           <div>
-            <h3 className="block text-sm font-semibold text-[var(--color-text-primary)] mb-3">Add New Photo</h3>
+            <h3 className="block text-sm font-semibold text-[var(--color-text-primary)] mb-3">{t("Add New Photo")}</h3>
             <div className="relative">
               <input
                 type="file"
@@ -60,7 +61,7 @@ export default function PhotosDialog({ product, onClose }: { product: Product; o
                   <>
                     <div className="w-5 h-5 border-2 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin" />
                     <span className="text-sm font-medium text-[var(--color-text-secondary)]">
-                      Uploading...
+                      {t("Uploading...")}
                     </span>
                   </>
                 ) : (
@@ -68,22 +69,22 @@ export default function PhotosDialog({ product, onClose }: { product: Product; o
                     <Icon name="camera" size={32} />
                     <div>
                       <p className="text-sm font-semibold text-[var(--color-text-primary)]">
-                        Click to select an image
+                        {t("Click to select an image")}
                       </p>
                       <p className="text-xs text-[var(--color-text-secondary)]">
-                        JPG, PNG, WebP or GIF (max. 5MB)
+                        {t("JPG, PNG, WebP or GIF (max. 5MB)")}
                       </p>
                     </div>
                   </>
                 )}
               </label>
             </div>
-            {problem && <p role="alert" className="mt-2 text-[var(--color-error)]">{problem}</p>}
+            {problem && <p role="alert" className="mt-2 text-[var(--color-error)]">{t(problem)}</p>}
           </div>
 
           {/* Gallery of existing photos */}
           <div>
-            <h3 className="block text-sm font-semibold text-[var(--color-text-primary)] mb-3">Existing Photos ({photos.length})</h3>
+            <h3 className="block text-sm font-semibold text-[var(--color-text-primary)] mb-3">{t("Existing Photos (")}{photos.length})</h3>
 
             {loading ? (
               <div className="flex items-center justify-center py-8">
@@ -91,7 +92,7 @@ export default function PhotosDialog({ product, onClose }: { product: Product; o
               </div>
             ) : photos.length === 0 ? (
               <p className="text-center py-8 text-[var(--color-text-secondary)]">
-                No photos yet. Add one above!
+                {t("No photos yet. Add one above!")}
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-4">
@@ -112,18 +113,18 @@ export default function PhotosDialog({ product, onClose }: { product: Product; o
                         href={photo.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="grid h-11 w-11 place-items-center rounded-[6px] bg-[#35102f] text-white hover:bg-[var(--color-primary)]"
-                        title="Open in new tab"
-                        aria-label="Open in new tab"
+                        className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#0f3d26] text-white hover:bg-[var(--color-primary)]"
+                        title={t("Open in new tab")}
+                        aria-label={t("Open in new tab")}
                       >
                         <Icon name="link" size={18} />
                       </a>
                       <button
                         type="button"
                         onClick={() => deletePhoto(photo.name)}
-                        className="grid h-11 w-11 place-items-center rounded-[6px] bg-[#35102f] text-white hover:bg-[var(--color-primary)]"
-                        title="Delete photo"
-                        aria-label="Delete photo"
+                        className="grid h-11 w-11 place-items-center rounded-[14px] bg-[#0f3d26] text-white hover:bg-[var(--color-primary)]"
+                        title={t("Delete photo")}
+                        aria-label={t("Delete photo")}
                       >
                         <Icon name="trash" size={18} />
                       </button>

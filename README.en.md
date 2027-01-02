@@ -13,17 +13,21 @@ A catalog of sustainable products with an AI material scanner. Products of the E
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Gemini API](https://img.shields.io/badge/Gemini_API-8E75B2?logo=googlegemini&logoColor=white)
 
-**Demo:** https://maria-brito15.github.io/ecoshop-nextjs/
+**Demo:** https://maria-brito15.github.io/ecoshop-nextjs/ ([in Portuguese](https://maria-brito15.github.io/ecoshop-nextjs/pt/))
 
 > **Status:** under development, not in production. What is implemented and what is missing is in [`docs/capabilities/`](docs/capabilities/README.md).
 
 <img src="prints/home.png" alt="EcoShop home page" width="420" />
+<img src="prints/account.png" alt="Account with personal data, access and notices" width="420" />
 <img src="prints/checkout.png" alt="Order waiting for a simulated Pix" width="420" />
 
 ## Features
 
 - Catalog with search, category filter and product pages, including certifications
-- Sign-up, login and user profile
+- Sign-up, login and an account with personal data, email and password change, and notice choices
+- On-site notifications about orders and favorites
+- Interface in English and Portuguese, with light and dark themes
+- Home page with a garden that grows with the habits a person picks
 - Simulated store: favorites, cart, address, shipping, Pix, card, PayPal, boleto, receipt and order tracking
 - Admin panel for orders, products, stock, categories, brands and certificates
 - EcoScan: identifies the material in a photo and explains its sustainability
@@ -145,7 +149,7 @@ npm run check --prefix web && npm run build --prefix web
 
 Status verified on 2027-01-01, requirement by requirement in [`docs/capabilities/`](docs/capabilities/README.md):
 
-- Of 221 integration tests, 220 pass and 1 is skipped.
+- Of 233 integration tests, 232 pass and 1 is skipped.
 - Only the demo is online. The full version needs a server for the API, PostgreSQL and Redis.
 - The real Azure Custom Vision and Gemini integrations have not been tested.
 - The store has no coupons, reviews or returns, and buying requires an account.

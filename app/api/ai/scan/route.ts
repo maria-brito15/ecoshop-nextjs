@@ -28,6 +28,7 @@ export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
 import { analyzeImage } from "@/lib/ai";
+import { toAnswerLanguage } from "@/lib/ai/language";
 import { ERRORS } from "@/lib/http/responses";
 import { requireAuth } from "@/app/_middleware/auth";
 
@@ -74,7 +75,7 @@ export async function POST(req: NextRequest) {
 
     const imageId = `analysis_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
 
-    const result = await analyzeImage(buffer, imageId);
+    const result = await analyzeImage(buffer, imageId, toAnswerLanguage(formData.get("language")));
 
     return NextResponse.json(result, {
       status: result.success ? 200 : 422,

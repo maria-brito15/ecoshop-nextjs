@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Product } from "@/types/api";
 import { formatPrice, materialOf } from "../../lib/material";
+import { t } from "../../i18n";
 
 /** Top of a tag: the product photo, or the material swatch when there is none. */
 export function TagTop({ product }: { product: Pick<Product, "name" | "description" | "photoUrl"> }) {
@@ -10,7 +11,7 @@ export function TagTop({ product }: { product: Pick<Product, "name" | "descripti
   if (product.photoUrl) {
     return (
       <div className="tag-top swatch">
-        <img src={product.photoUrl} alt={product.name} loading="lazy" decoding="async" />
+        <img src={product.photoUrl} alt={t(product.name)} loading="lazy" decoding="async" />
       </div>
     );
   }
@@ -27,8 +28,8 @@ export function MaterialLine({
   const material = materialOf(product);
   return (
     <div>
-      <p className="text-[0.95rem] text-[var(--color-text-secondary)]">{material?.lead ?? "Material"}</p>
-      <p className={`font-extrabold leading-[1.1] tracking-[-0.02em] ${className}`}>{material?.label ?? "Not listed"}</p>
+      <p className="text-[0.95rem] text-[var(--color-text-secondary)]">{t(material?.lead ?? "Material")}</p>
+      <p className={`font-extrabold leading-[1.1] tracking-[-0.02em] ${className}`}>{t(material?.label ?? "Not listed")}</p>
     </div>
   );
 }
@@ -43,20 +44,20 @@ export default function ProductTag({ product, showCertificates }: { product: Pro
           <MaterialLine product={product} />
         </div>
         {showCertificates && certificates.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5 py-1" aria-label="Certificates">
+          <ul className="flex flex-wrap gap-1.5 py-1" aria-label={t("Certificates")}>
             {certificates.map(({ certificate }) => (
               <li key={certificate.id} className="chip">
-                {certificate.name}
+                {t(certificate.name)}
               </li>
             ))}
           </ul>
         )}
         <div className="stitch mt-auto flex items-start justify-between gap-3 pt-3">
           <div className="min-w-0">
-            <h3 className="text-base font-bold leading-snug tracking-normal">{product.name}</h3>
-            <p className="text-[0.95rem] text-[var(--color-text-secondary)]">{product.brand?.name}</p>
+            <h3 className="text-base font-bold leading-snug tracking-normal">{t(product.name)}</h3>
+            <p className="text-[0.95rem] text-[var(--color-text-secondary)]">{t(product.brand?.name)}</p>
             {product.brand?.isStore && (
-              <p className="text-[0.95rem] font-bold text-[var(--color-link)]">{product.stock > 0 ? "For sale here" : "Sold out"}</p>
+              <p className="text-[0.95rem] font-bold text-[var(--color-link)]">{product.stock > 0 ? t("For sale here") : t("Sold out")}</p>
             )}
           </div>
           <strong className="whitespace-nowrap font-extrabold">{formatPrice(product.price)}</strong>

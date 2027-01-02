@@ -1,5 +1,6 @@
 // State of a section of the admin panel: the create/edit dialog, its form and the deletion.
 import { useState } from "react";
+import { t } from "../../../i18n";
 
 interface Mutation<B> {
   execute: (url: string, body?: B) => Promise<unknown>;
@@ -48,7 +49,7 @@ export function useCrud<T extends { id: number }, F, C, U>(options: CrudOptions<
   }
 
   async function destroy(item: T) {
-    if (!confirm(`Are you sure you want to delete this ${noun}?`)) return;
+    if (!confirm(t(`Are you sure you want to delete this ${noun}?`))) return;
     await remove.execute(`${path}/${item.id}`);
   }
 

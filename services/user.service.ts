@@ -243,7 +243,8 @@ export async function updateUser(
 
   // REQ-AUTH-21: whoever changes their OWN password proves they know it (a hijacked
   // session is not enough to take over the account). An ADMIN changing another user does not need it.
-  if (fields.password && requesterId === id) {
+  // REQ-PERF-08: the same for their own email, which is what they sign in with.
+  if (requesterId === id && (fields.password || (await changesEmail(id, fields.email)))) {
     await requireCurrentPassword(id, currentPassword);
   }
 
@@ -322,6 +323,12 @@ export async function deleteUser(id: number, requesterId: number) {
   ]);
 
   return true;
+}
+
+async function changesEmail(id: number, email: string | undefined): Promise<boolean> {
+  if (email === undefined) return false;
+  const user = await prisma.user.findUnique({ where: { id }, select: { email: true } });
+  return user?.email.toLowerCase() !== email;
 }
 
 /**

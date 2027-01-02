@@ -22,6 +22,7 @@ import "./motion/config";
 import { useChat } from "@/lib/hooks/useAI";
 import { fetchSession } from "@/lib/hooks/session";
 import Icon from "./parts/Icon";
+import { getLang, t } from "../i18n";
 
 type Message = { role: "user" | "model"; text: string };
 
@@ -59,6 +60,7 @@ export default function FloatingChat() {
     const result = await chat.execute("/api/ai/chat", {
       message,
       history,
+      language: getLang(),
     });
     if (result) {
       setMessages((prev) => [
@@ -78,15 +80,15 @@ export default function FloatingChat() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="flex h-[28rem] max-h-[70vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[10px] border-2 border-[#35102f] bg-[var(--color-bg-surface)] shadow-[var(--shadow-lg)]"
+            className="flex h-[28rem] max-h-[70vh] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[20px] border-2 border-[#0f3d26] bg-[var(--color-bg-surface)] shadow-[var(--shadow-lg)]"
           >
-            <div className="on-deep flex items-center justify-between bg-[#35102f] py-1 pl-4 pr-1 text-white">
-              <span className="font-bold">Sustainability Chat</span>
+            <div className="on-deep flex items-center justify-between bg-[#0f3d26] py-1 pl-4 pr-1 text-white">
+              <span className="font-bold">{t("Sustainability Chat")}</span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close chat"
-                className="grid h-11 w-11 place-items-center rounded-[6px] hover:bg-white/15"
+                aria-label={t("Close chat")}
+                className="grid h-11 w-11 place-items-center rounded-[14px] hover:bg-white/15"
               >
                 <Icon name="close" size={18} />
               </button>
@@ -95,25 +97,25 @@ export default function FloatingChat() {
             <div ref={listRef} aria-live="polite" className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
               {messages.length === 0 && (
                 <p className="text-[var(--color-text-secondary)]">
-                  Ask about a material, how to recycle it or what to use instead.
+                  {t("Ask about a material, how to recycle it or what to use instead.")}
                 </p>
               )}
               {messages.map((m, i) => (
                 <div
                   key={i}
-                  className={`max-w-[85%] whitespace-pre-wrap rounded-[10px] px-3.5 py-2.5 text-base ${
+                  className={`max-w-[85%] whitespace-pre-wrap rounded-[20px] px-3.5 py-2.5 text-base ${
                     m.role === "user"
                       ? "self-end bg-[var(--color-primary)] text-white"
                       : "self-start bg-[var(--color-bg-surface-hover)]"
                   }`}
                 >
-                  {m.text}
+                  {t(m.text)}
                 </div>
               ))}
-              {chat.loading && <p className="text-[var(--color-text-secondary)]">Typing…</p>}
+              {chat.loading && <p className="text-[var(--color-text-secondary)]">{t("Typing…")}</p>}
               {chat.error && (
                 <p role="alert" className="text-[var(--color-error)]">
-                  {chat.error}
+                  {t(chat.error)}
                 </p>
               )}
             </div>
@@ -123,8 +125,8 @@ export default function FloatingChat() {
                 type="text"
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                aria-label="Your question"
-                placeholder="Type your question"
+                aria-label={t("Your question")}
+                placeholder={t("Type your question")}
                 maxLength={2000}
                 disabled={chat.loading}
                 className="field min-w-0 flex-1"
@@ -132,7 +134,7 @@ export default function FloatingChat() {
               <button
                 type="submit"
                 disabled={chat.loading || !text.trim()}
-                aria-label="Send message"
+                aria-label={t("Send message")}
                 className="btn-primary !px-3.5"
               >
                 <Icon name="send" />
@@ -145,7 +147,7 @@ export default function FloatingChat() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label={open ? "Close chat" : "Open sustainability chat"}
+        aria-label={open ? t("Close chat") : t("Open sustainability chat")}
         className="grid h-14 w-14 place-items-center rounded-full bg-[var(--color-primary)] text-white shadow-[var(--shadow-lg)] hover:bg-[var(--color-primary-hover)]"
       >
         <Icon name={open ? "close" : "chat"} size={24} />

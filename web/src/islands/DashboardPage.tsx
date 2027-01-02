@@ -7,6 +7,7 @@ import CategoriesSection from "./parts/admin/CategoriesSection";
 import CertificatesSection from "./parts/admin/CertificatesSection";
 import ProductsSection from "./parts/admin/ProductsSection";
 import AdminOrders from "./parts/store/AdminOrders";
+import { t } from "../i18n";
 
 type Tab = "orders" | "products" | "categories" | "brands" | "certificates";
 
@@ -39,9 +40,9 @@ export default function DashboardPage() {
     <main className="min-h-screen">
       <div className="band">
         <div className="container-eco pt-7">
-          <h1 className="text-4xl font-black tracking-[-0.035em] md:text-5xl">{TAB_CONFIG[tab].label}</h1>
-          <p className="mt-1 text-lg">{TAB_CONFIG[tab].desc}</p>
-          <div role="group" aria-label="What to manage" className="mt-5 flex gap-1 overflow-x-auto">
+          <h1 className="text-4xl font-extrabold tracking-[-0.02em] md:text-5xl">{t(TAB_CONFIG[tab].label)}</h1>
+          <p className="mt-1 text-lg">{t(TAB_CONFIG[tab].desc)}</p>
+          <div role="group" aria-label={t("What to manage")} className="mt-5 flex gap-1 overflow-x-auto">
             {tabs.map(([key, cfg]) => (
               <button
                 key={key}
@@ -53,7 +54,7 @@ export default function DashboardPage() {
                 }`}
               >
                 <Icon name={cfg.icon} size={18} />
-                {cfg.label}
+                {t(cfg.label)}
               </button>
             ))}
           </div>

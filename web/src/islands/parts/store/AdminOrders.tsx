@@ -5,6 +5,7 @@ import { formatPrice } from "../../../lib/material";
 import { EmptyNotice, ErrorNotice } from "../Notice";
 import { storeRequest, useStoreData } from "./client";
 import { Loading, METHOD_NAMES, StatusChip, shortDate } from "./ui";
+import { t } from "../../../i18n";
 
 const NEXT: Partial<Record<OrderStatus, { event: string; label: string }>> = {
   PAID: { event: "SHIPPED", label: "Mark as shipped" },
@@ -28,25 +29,25 @@ export default function AdminOrders() {
 
   return (
     <>
-      <h2 className="mb-1 text-2xl">Orders</h2>
-      <p className="mb-5 text-[var(--color-text-secondary)]">The newest 100. All of them are simulated: no money, no parcels.</p>
+      <h2 className="mb-1 text-2xl">{t("Orders")}</h2>
+      <p className="mb-5 text-[var(--color-text-secondary)]">{t("The newest 100. All of them are simulated: no money, no parcels.")}</p>
       {(problem ?? error) && (
         <div className="mb-5">
-          <ErrorNotice>{problem ?? error?.message}</ErrorNotice>
+          <ErrorNotice>{problem ?? t(error?.message)}</ErrorNotice>
         </div>
       )}
       {!data ? (
-        !error && <Loading what="the orders" />
+        !error && <Loading what={t("the orders")} />
       ) : data.orders.length === 0 ? (
-        <EmptyNotice title="No orders yet" />
+        <EmptyNotice title={t("No orders yet")} />
       ) : (
-        <div className="panel overflow-x-auto" tabIndex={0} role="region" aria-label="Orders table">
+        <div className="panel overflow-x-auto" tabIndex={0} role="region" aria-label={t("Orders table")}>
           <table className="w-full">
             <thead>
               <tr>
                 {["Order", "Customer", "Date", "Payment", "Total", "Status", "Actions"].map((h) => (
                   <th key={h} className={th}>
-                    {h}
+                    {t(h)}
                   </th>
                 ))}
               </tr>
@@ -63,7 +64,7 @@ export default function AdminOrders() {
                     </td>
                     <td className={td}>{o.customer}</td>
                     <td className={`${td} whitespace-nowrap`}>{shortDate(o.createdAt)}</td>
-                    <td className={td}>{o.payment ? METHOD_NAMES[o.payment.method] : "Not chosen"}</td>
+                    <td className={td}>{o.payment ? t(METHOD_NAMES[o.payment.method]) : t("Not chosen")}</td>
                     <td className={`${td} whitespace-nowrap font-bold`}>{formatPrice(o.total)}</td>
                     <td className={td}>
                       <StatusChip status={o.status} />
@@ -71,7 +72,7 @@ export default function AdminOrders() {
                     <td className={`${td} whitespace-nowrap`}>
                       {next && (
                         <button type="button" disabled={busy} className="inline-link mr-4 min-h-[44px]" onClick={() => act(o.id, "simulate", { event: next.event })}>
-                          {next.label}
+                          {t(next.label)}
                         </button>
                       )}
                       {(o.status === "PENDING_PAYMENT" || o.status === "PAID") && (
@@ -79,9 +80,9 @@ export default function AdminOrders() {
                           type="button"
                           disabled={busy}
                           className="inline-link min-h-[44px]"
-                          onClick={() => confirm(`Cancel order ${o.number}?`) && act(o.id, "cancel")}
+                          onClick={() => confirm(t("Cancel order {number}?", { number: o.number })) && act(o.id, "cancel")}
                         >
-                          Cancel
+                          {t("Cancel")}
                         </button>
                       )}
                     </td>

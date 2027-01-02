@@ -15,3 +15,4 @@ Legend: ✅ implemented and tested · ◐ partial or untested · ❌ not impleme
 | REQ-CHAT-07 | ✅ | test: tests/integration/authorization.test.ts | 2026-11-10 |
 | REQ-CHAT-08 | ✅ | test: tests/integration/input-and-errors.test.ts (schema, the chat's and the scan's Gemini call, handler with 21 items) | 2026-11-11 |
 | REQ-CHAT-09 | ✅ | test: tests/integration/input-and-errors.test.ts | 2026-11-11 |
+| REQ-CHAT-10 | ◐ | test: tests/integration/notifications.test.ts (prompt only); not checked with the real Gemini | 2027-01-01 |

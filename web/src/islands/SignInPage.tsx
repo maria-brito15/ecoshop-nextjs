@@ -7,6 +7,7 @@ import { localPathOrRoot } from "@/lib/http/next-url";
 import { fetchSession } from "@/lib/hooks/session";
 import type { LoginBody, RegistrationBody } from "@/types/api";
 import { ErrorNotice } from "./parts/Notice";
+import { t } from "../i18n";
 
 type Mode = "login" | "register";
 
@@ -52,7 +53,8 @@ export default function AuthPage() {
   const record = useRegistration();
 
   const hook = mode === "login" ? login : record;
-  const error = passwordError || hook.error;
+  // The API answers the same to any sign-in it refuses; here it can only mean this.
+  const error = passwordError || (hook.error === "Not authorized" ? t("Wrong email or password") : hook.error);
   const loading = hook.loading;
 
   // Redirect if the user is already signed in
@@ -120,15 +122,15 @@ export default function AuthPage() {
     } else {
       // Registration validations
       if (form.password !== form.confirmPassword) {
-        setPasswordError("Passwords do not match.");
+        setPasswordError(t("Passwords do not match."));
         return;
       }
       if (form.password.length < 8) {
-        setPasswordError("Password must have at least 8 characters.");
+        setPasswordError(t("Password must have at least 8 characters."));
         return;
       }
       if (form.isLoja && !form.brandName.trim()) {
-        setPasswordError("Enter the brand name.");
+        setPasswordError(t("Enter the brand name."));
         return;
       }
 
@@ -156,14 +158,14 @@ export default function AuthPage() {
     <main className="band min-h-[calc(100vh-var(--spacing-header))]">
       <div className="container-eco grid items-start gap-x-16 gap-y-8 pb-16 pt-8 md:pt-14 lg:grid-cols-[1fr_30rem]">
         <div className="lg:pt-10">
-          <h1 className="headline">{mode === "login" ? "Welcome back" : "Join EcoShop"}</h1>
+          <h1 className="headline">{mode === "login" ? t("Welcome back") : t("Join EcoShop")}</h1>
           <p className="mt-5 max-w-[28em] text-xl">
-            With an account you can scan materials with EcoScan, ask the sustainability chat and keep your profile.
+            {t("With an account you can scan materials with EcoScan, ask the sustainability chat and keep your profile.")}
           </p>
         </div>
 
-        <div className="rounded-[22px_22px_6px_6px] bg-[var(--color-bg-surface)] p-6 sm:p-9">
-          <div role="group" aria-label="Sign in or create an account" className="mb-7 grid grid-cols-2 border-b-2 border-dashed border-[var(--color-border-hover)]">
+        <div className="rounded-[28px] bg-[var(--color-bg-surface)] p-6 sm:p-9">
+          <div role="group" aria-label={t("Sign in or create an account")} className="mb-7 grid grid-cols-2 border-b-2 border-dashed border-[var(--color-border-hover)]">
             {(["login", "register"] as Mode[]).map((m) => (
               <button
                 key={m}
@@ -176,33 +178,32 @@ export default function AuthPage() {
                     : "border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
                 }`}
               >
-                {m === "login" ? "Sign in" : "Create account"}
+                {m === "login" ? t("Sign in") : t("Create account")}
               </button>
             ))}
           </div>
 
           {error && (
             <div className="mb-5">
-              <ErrorNotice title="Check this and try again">{error}</ErrorNotice>
+              <ErrorNotice title={t("Check this and try again")}>{error}</ErrorNotice>
             </div>
           )}
 
           {pendingBrandMessage ? (
             <p role="status" className="text-lg">
-              Your brand is waiting for an administrator to approve it. Until then you have a customer account, and you are
-              already signed in. <a href="/products" className="inline-link">See the products</a>
+              {t("Your brand is waiting for an administrator to approve it. Until then you have a customer account, and you are already signed in.")} <a href="/products" className="inline-link">{t("See the products")}</a>
             </p>
           ) : (
             <form onSubmit={handleSubmit} key={mode} className="flex flex-col gap-5">
               {mode === "register" && (
-                <TextField id="name" label="Full name" type="text" autoComplete="name" value={form.name} onChange={handleChange} required />
+                <TextField id="name" label={t("Full name")} type="text" autoComplete="name" value={form.name} onChange={handleChange} required />
               )}
-              <TextField id="email" label="Email" type="email" autoComplete="email" value={form.email} onChange={handleChange} required />
+              <TextField id="email" label={t("Email")} type="email" autoComplete="email" value={form.email} onChange={handleChange} required />
               {mode === "register" && (
                 <TextField
                   id="phone"
-                  label="Phone"
-                  hint="optional"
+                  label={t("Phone")}
+                  hint={t("optional")}
                   type="tel"
                   autoComplete="tel-national"
                   placeholder="(00) 00000-0000"
@@ -212,8 +213,8 @@ export default function AuthPage() {
               )}
               <TextField
                 id="password"
-                label="Password"
-                hint={mode === "register" ? "at least 8 characters" : undefined}
+                label={t("Password")}
+                hint={mode === "register" ? t("at least 8 characters") : undefined}
                 type="password"
                 autoComplete={mode === "register" ? "new-password" : "current-password"}
                 minLength={mode === "register" ? 8 : undefined}
@@ -225,7 +226,7 @@ export default function AuthPage() {
                 <>
                   <TextField
                     id="confirmPassword"
-                    label="Repeat the password"
+                    label={t("Repeat the password")}
                     type="password"
                     autoComplete="new-password"
                     value={form.confirmPassword}
@@ -241,21 +242,21 @@ export default function AuthPage() {
                         onChange={handleChange}
                         className="h-6 w-6 accent-[var(--color-primary)]"
                       />
-                      I represent a brand
+                      {t("I represent a brand")}
                     </label>
                     <p className="text-[var(--color-text-secondary)]">
-                      An administrator has to approve the brand before you can manage its products.
+                      {t("An administrator has to approve the brand before you can manage its products.")}
                     </p>
                     {form.isLoja && (
                       <div className="mt-4">
-                        <TextField id="brandName" label="Brand name" type="text" autoComplete="organization" value={form.brandName} onChange={handleChange} required />
+                        <TextField id="brandName" label={t("Brand name")} type="text" autoComplete="organization" value={form.brandName} onChange={handleChange} required />
                       </div>
                     )}
                   </div>
                 </>
               )}
               <button type="submit" disabled={loading} className="btn-primary mt-1 w-full text-lg">
-                {loading ? "Please wait" : mode === "login" ? "Sign in" : "Create account"}
+                {loading ? t("Please wait") : mode === "login" ? t("Sign in") : t("Create account")}
               </button>
             </form>
           )}

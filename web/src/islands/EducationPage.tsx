@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useScrollReveal } from "./motion/useScrollReveal";
 import Icon from "./parts/Icon";
 import Quiz from "./parts/Quiz";
+import { t } from "../i18n";
 
 const MATERIALS = [
   {
@@ -110,33 +111,33 @@ function MaterialGuide() {
               type="button"
               aria-pressed={active}
               onClick={() => setSelected(m)}
-              className={`overflow-hidden rounded-[10px] border-[3px] text-left ${
+              className={`overflow-hidden rounded-[20px] border-[3px] text-left ${
                 active ? "border-[var(--color-text-primary)]" : "border-transparent"
               }`}
             >
               <span className={`swatch-${m.swatch} block h-24 md:h-32`} />
               <span
                 className={`flex min-h-[48px] items-center justify-between px-3 text-lg font-extrabold ${
-                  active ? "bg-[#35102f] text-white" : "bg-[var(--color-bg-surface-hover)]"
+                  active ? "bg-[#0f3d26] text-white" : "bg-[var(--color-bg-surface-hover)]"
                 }`}
               >
-                {m.title}
+                {t(m.title)}
                 {active && <Icon name="check" size={18} />}
               </span>
             </button>
           );
         })}
       </div>
-      <div className="tag !h-auto border-2 border-[var(--color-border)] [--tag-ring:#35102f]" aria-live="polite">
+      <div className="tag !h-auto border-2 border-[var(--color-border)] [--tag-ring:#0f3d26]" aria-live="polite">
         <div className={`tag-top swatch-${selected.swatch} !h-24`} />
         <div className="tag-body !p-6">
-          <h3 className="text-4xl">{selected.title}</h3>
-          <p className="text-lg text-[var(--color-text-secondary)]">{selected.bin}</p>
+          <h3 className="text-4xl">{t(selected.title)}</h3>
+          <p className="text-lg text-[var(--color-text-secondary)]">{t(selected.bin)}</p>
           <ul className="stitch mt-4 flex flex-col gap-3 pt-5">
             {selected.tips.map((tip) => (
               <li key={tip} className="flex gap-3">
                 <Icon name="check" className="mt-0.5 text-[var(--color-link)]" />
-                {tip}
+                {t(tip)}
               </li>
             ))}
           </ul>
@@ -153,34 +154,34 @@ export default function EducationPage() {
     <main>
       <section className="band">
         <div className="container-eco pb-16 pt-10 md:pb-20 md:pt-16">
-          <h1 className="headline">Know where it goes.</h1>
+          <h1 className="headline">{t("Know where it goes.")}</h1>
           <p className="mt-6 max-w-[34em] text-xl">
-            Understand how your choices impact the planet, starting with what happens to a material after you use it.
+            {t("Understand how your choices impact the planet, starting with what happens to a material after you use it.")}
           </p>
         </div>
       </section>
 
       <section className="container-eco py-16 md:py-20">
-        <h2 className="section-title mb-8">What are you holding?</h2>
+        <h2 className="section-title mb-8">{t("What are you holding?")}</h2>
         <MaterialGuide />
       </section>
 
       <section className="container-eco pb-16 md:pb-20">
-        <h2 className="section-title mb-6">Short reads</h2>
+        <h2 className="section-title mb-6">{t("Short reads")}</h2>
         {ARTICLES.map((article) => (
           <details key={article.title} className="group stitch border-[var(--color-border-hover)]">
             <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 [&::-webkit-details-marker]:hidden">
               <span>
                 <span className="block text-2xl font-extrabold tracking-[-0.02em] group-hover:text-[var(--color-link)]">
-                  {article.title}
+                  {t(article.title)}
                 </span>
-                <span className="text-[var(--color-text-secondary)]">{article.summary}</span>
+                <span className="text-[var(--color-text-secondary)]">{t(article.summary)}</span>
               </span>
               <Icon name="chevron" size={26} className="mt-1 transition-transform group-open:rotate-180" />
             </summary>
             <div className="max-w-[40em] space-y-4 pb-8 text-lg">
               {article.body.map((p) => (
-                <p key={p}>{p}</p>
+                <p key={p}>{t(p)}</p>
               ))}
             </div>
           </details>
@@ -189,28 +190,28 @@ export default function EducationPage() {
 
       <section className="deep on-deep">
         <div className="container-eco py-16 md:py-20">
-          <h2 className="section-title mb-8">Five questions</h2>
+          <h2 className="section-title mb-8">{t("Five questions")}</h2>
           <Quiz />
         </div>
       </section>
 
       <section className="container-eco py-16 md:py-20">
         <div className="animate-on-scroll">
-          <h2 className="section-title mb-6">The words behind it</h2>
+          <h2 className="section-title mb-6">{t("The words behind it")}</h2>
           <dl>
             {BASICS.map((b) => (
               <div
                 key={b.term}
                 className="stitch grid gap-x-8 border-[var(--color-border-hover)] py-4 md:grid-cols-[16rem_1fr]"
               >
-                <dt className="text-xl font-extrabold">{b.term}</dt>
-                <dd className="max-w-[40em] text-lg text-[var(--color-text-secondary)]">{b.text}</dd>
+                <dt className="text-xl font-extrabold">{t(b.term)}</dt>
+                <dd className="max-w-[40em] text-lg text-[var(--color-text-secondary)]">{t(b.text)}</dd>
               </div>
             ))}
           </dl>
         </div>
         <Link href="/products" className="btn-primary mt-10">
-          See the products
+          {t("See the products")}
         </Link>
       </section>
     </main>

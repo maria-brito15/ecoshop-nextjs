@@ -9,6 +9,7 @@ import type { ScanResponse } from "@/types/api";
 import { scannedMaterial } from "../lib/material";
 import Icon from "./parts/Icon";
 import { ErrorNotice } from "./parts/Notice";
+import { getLang, t } from "../i18n";
 
 // Image formats accepted by Azure Vision
 const VALID_TYPES = [
@@ -37,9 +38,10 @@ function formatBytes(bytes: number) {
 
 function SustainabilityText({ value }: { value: unknown }) {
   if (!value)
-    return <p className="text-[var(--color-text-secondary)]">No information.</p>;
+    return <p className="text-[var(--color-text-secondary)]">{t("No information.")}</p>;
+  // The label beside already names the material, in the language of the page.
   const text =
-    typeof value === "string" ? value : JSON.stringify(value, null, 2);
+    typeof value === "string" ? t(value.replace(/^Material identified as [^.]+\. /, "")) : JSON.stringify(value, null, 2);
   const paras = text.split(/\n\n+/).filter(Boolean);
   return (
     <>
@@ -73,22 +75,21 @@ function ScanLabel({ data, photo, onReset }: { data: Success; photo?: string; on
   return (
     <div aria-live="polite" className="grid items-start gap-x-14 gap-y-8 lg:grid-cols-[22rem_1fr]">
       <div className="lg:sticky lg:top-[calc(var(--spacing-header)+24px)]">
-        <div className="tag !h-auto [--tag-ring:#35102f] border-2 border-[var(--color-border)]">
-          <div className={`tag-top swatch-${material.swatch} !h-64`}>{photo && <img src={photo} alt="The photo you sent" />}</div>
+        <div className="tag !h-auto [--tag-ring:#0f3d26] border-2 border-[var(--color-border)]">
+          <div className={`tag-top swatch-${material.swatch} !h-64`}>{photo && <img src={photo} alt={t("The photo you sent")} />}</div>
           <div className="tag-body !p-6">
-            <p className="text-[var(--color-text-secondary)]">This looks like</p>
-            <h2 className="text-[2.6rem] !leading-[0.98]">{material.label}</h2>
+            <p className="text-[var(--color-text-secondary)]">{t("This looks like")}</p>
+            <h2 className="text-[2.6rem] !leading-[0.98]">{t(material.label)}</h2>
             <p className="stitch mt-4 pt-4">
-              The scanner is <strong>{data.confidence.toFixed(0)}% sure</strong>. The text beside this was written by AI, so
-              check the rules of your city too.
+              {t("The scanner is")} <strong>{t("{n}% sure", { n: data.confidence.toFixed(0) })}</strong>{t(". The text beside this was written by AI, so check the rules of your city too.")}
             </p>
           </div>
         </div>
         <button type="button" onClick={onReset} className="btn-primary mt-5 w-full">
-          Analyze another item
+          {t("Analyze another item")}
         </button>
         <Link href="/products" className="btn-secondary mt-3 w-full">
-          See the products
+          {t("See the products")}
         </Link>
       </div>
       <div>
@@ -158,6 +159,7 @@ export default function AiScanPage() {
     if (!file) return;
     const form = new FormData();
     form.append("image", file.file);
+    form.append("language", getLang());
     setResultOpen(true);
     execute("/api/ai/scan", form);
   }
@@ -187,7 +189,7 @@ export default function AiScanPage() {
         <div className="container-eco pb-10 pt-8 md:pb-14 md:pt-12">
           <h1 className="headline">EcoScan</h1>
           <p className="mt-4 max-w-[34em] text-xl">
-            Take a photo of something with no label. EcoScan names the material and explains what to do with it.
+            {t("Take a photo of something with no label. EcoScan names the material and explains what to do with it.")}
           </p>
         </div>
       </section>
@@ -195,14 +197,14 @@ export default function AiScanPage() {
       <div className="container-eco py-10 md:py-14">
         {error && !loading && (
           <div className="mb-6 max-w-2xl">
-            <ErrorNotice title="EcoScan could not read this photo">{error}</ErrorNotice>
+            <ErrorNotice title={t("EcoScan could not read this photo")}>{error}</ErrorNotice>
           </div>
         )}
         {unclear && (
           <div className="mb-6 max-w-2xl">
-            <ErrorNotice title="EcoScan is not sure about this one">
-              <p>{unclear.message}</p>
-              <p>{unclear.suggestion}</p>
+            <ErrorNotice title={t("EcoScan is not sure about this one")}>
+              <p>{t(unclear.message)}</p>
+              <p>{t(unclear.suggestion)}</p>
             </ErrorNotice>
           </div>
         )}
@@ -212,21 +214,21 @@ export default function AiScanPage() {
         ) : loading ? (
           <div aria-live="polite" className="max-w-2xl">
             <div className="swatch-blank h-3 animate-pulse rounded-full" />
-            <h2 className="mt-5 text-3xl">Reading the material</h2>
-            <p className="mt-1 text-[var(--color-text-secondary)]">This can take a few seconds.</p>
+            <h2 className="mt-5 text-3xl">{t("Reading the material")}</h2>
+            <p className="mt-1 text-[var(--color-text-secondary)]">{t("This can take a few seconds.")}</p>
           </div>
         ) : file ? (
           <div className="panel flex max-w-2xl flex-col gap-5 p-5 sm:flex-row sm:items-center">
-            <img src={file.previewUrl} alt="Your photo" className="h-40 w-full rounded-[6px] object-cover sm:h-32 sm:w-32" />
+            <img src={file.previewUrl} alt={t("Your photo")} className="h-40 w-full rounded-[14px] object-cover sm:h-32 sm:w-32" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-xl font-extrabold">{file.name}</p>
               <p className="mb-4 text-[var(--color-text-secondary)]">{file.size}</p>
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={analyze} className="btn-primary">
-                  Analyze
+                  {t("Analyze")}
                 </button>
                 <button type="button" onClick={reset} className="btn-secondary">
-                  Choose another
+                  {t("Choose another")}
                 </button>
               </div>
             </div>
@@ -236,7 +238,7 @@ export default function AiScanPage() {
             onDragOver={onDragOver}
             onDragLeave={onDragLeave}
             onDrop={onDrop}
-            className={`flex max-w-2xl cursor-pointer flex-col items-start gap-5 rounded-[22px_22px_6px_6px] border-[3px] border-dashed p-8 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-4 focus-within:outline-[var(--color-link)] md:p-12 ${
+            className={`flex max-w-2xl cursor-pointer flex-col items-start gap-5 rounded-[28px] border-[3px] border-dashed p-8 focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-4 focus-within:outline-[var(--color-link)] md:p-12 ${
               dragover
                 ? "border-[var(--color-primary)] bg-[var(--color-primary-light)]"
                 : "border-[var(--color-border-hover)] hover:bg-[var(--color-bg-surface-hover)]"
@@ -244,17 +246,17 @@ export default function AiScanPage() {
           >
             <Icon name="camera" size={56} />
             <span>
-              <span className="block text-3xl font-extrabold tracking-[-0.025em]">Add a photo</span>
+              <span className="block text-3xl font-extrabold tracking-[-0.025em]">{t("Add a photo")}</span>
               <span className="text-[var(--color-text-secondary)]">
-                Drop it here or choose one. JPG, PNG, GIF or WebP, up to 10 MB.
+                {t("Drop it here or choose one. JPG, PNG, GIF or WebP, up to 10 MB.")}
               </span>
             </span>
-            <span className="btn-primary">Choose a photo</span>
+            <span className="btn-primary">{t("Choose a photo")}</span>
             <input
               ref={fileRef}
               type="file"
               accept="image/jpeg,image/png,image/gif,image/webp"
-              aria-label="Photo to analyze"
+              aria-label={t("Photo to analyze")}
               className="sr-only"
               onChange={(e) => {
                 const f = e.target.files?.[0];

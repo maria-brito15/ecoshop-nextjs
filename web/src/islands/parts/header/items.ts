@@ -10,8 +10,9 @@ export const NAV_ITEMS = [
 export const ACCOUNT_ITEMS = [
   { label: "My orders", href: "/orders", icon: "box" },
   { label: "Favorites", href: "/favorites", icon: "heart" },
+  { label: "Notifications", href: "/notifications", icon: "bell" },
   { label: "Addresses", href: "/addresses", icon: "pin" },
-  { label: "My profile", href: "/profile", icon: "user" },
+  { label: "My account", href: "/profile", icon: "user" },
 ] as const;
 
 export const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));

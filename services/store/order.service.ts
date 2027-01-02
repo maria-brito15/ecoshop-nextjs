@@ -17,6 +17,7 @@ import {
 import type { TestCard } from "@/lib/store/test-cards";
 import type { CheckoutInput, PaymentInput, SimulatedEvent } from "@/lib/schemas/store";
 import type { Receipt, StoreOrder } from "@/types/store";
+import { notifyOrder } from "@/services/notification.service";
 import { addressCity, addressLine } from "./address.service";
 import { stockChanged } from "./products";
 
@@ -260,6 +261,7 @@ export async function pay(userId: number, orderId: number, input: PaymentInput, 
         confirmedAt: approved ? now : null,
       },
     });
+    if (approved) await notifyOrder(tx, orderId, "ORDER_PAID");
   });
   return toDto(await findOrder(viewer, orderId));
 }
@@ -272,10 +274,12 @@ export async function simulate(viewer: Viewer, orderId: number, event: Simulated
 
   await prisma.$transaction(async (tx) => {
     if (event === "SHIPPED") {
-      return lockOrder(tx, orderId, ["PAID"], { status: "SHIPPED", shippedAt: now }, "Only a paid order can be shipped");
+      await lockOrder(tx, orderId, ["PAID"], { status: "SHIPPED", shippedAt: now }, "Only a paid order can be shipped");
+      return notifyOrder(tx, orderId, "ORDER_SHIPPED");
     }
     if (event === "DELIVERED") {
-      return lockOrder(tx, orderId, ["SHIPPED"], { status: "DELIVERED", deliveredAt: now }, "Only a shipped order can be delivered");
+      await lockOrder(tx, orderId, ["SHIPPED"], { status: "DELIVERED", deliveredAt: now }, "Only a shipped order can be delivered");
+      return notifyOrder(tx, orderId, "ORDER_DELIVERED");
     }
     await lockOrder(tx, orderId, ["PENDING_PAYMENT"], { status: "PAID", paidAt: now }, "This order is not waiting for a payment");
     const { count } = await tx.payment.updateMany({
@@ -283,6 +287,7 @@ export async function simulate(viewer: Viewer, orderId: number, event: Simulated
       data: { status: "APPROVED", confirmedAt: now },
     });
     if (count === 0) throw new BusinessConflict("Choose a payment method first");
+    await notifyOrder(tx, orderId, "ORDER_PAID");
   });
   return toDto(await findOrder(viewer, orderId));
 }
@@ -301,6 +306,7 @@ export async function cancel(viewer: Viewer, orderId: number): Promise<StoreOrde
     await tx.payment.updateMany({ where: { orderId, status: "PENDING" }, data: { status: "CANCELED" } });
     await tx.payment.updateMany({ where: { orderId, status: "APPROVED" }, data: { status: "REFUNDED" } });
     await returnStock(tx, orderId);
+    await notifyOrder(tx, orderId, "ORDER_CANCELED");
   });
   await stockChanged();
   return toDto(await findOrder(viewer, orderId));

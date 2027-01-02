@@ -76,7 +76,7 @@ const loader = /const \{ default: module \} = await import\("[^"]+\.wasm\?module
 if (!loader.test(client)) throw new Error("[demo] the Prisma client loads its compiler in another way");
 writeFileSync(
   to("generated/internal/class.ts"),
-  client.replace(loader, "return WebAssembly.compile(await (await fetch(`${import.meta.env.BASE_URL.replace(/\\/$/, \"\")}/engine/prisma.wasm`)).arrayBuffer())"),
+  client.replace(loader, "return WebAssembly.compile(await (await fetch(`${import.meta.env.BASE_URL.replace(/\\/(pt\\/)?$/, \"\")}/engine/prisma.wasm`)).arrayBuffer())"),
 );
 for (const name of ["pglite.wasm", "pglite.data", "initdb.wasm"]) copy(`node_modules/@electric-sql/pglite/dist/${name}`, `web/public/engine/${name}`);
 
@@ -98,9 +98,6 @@ const store = read("prisma/seed-store.ts");
 writeFileSync(to("prisma/seed-store.ts"), store.slice(0, store.indexOf("\nif (process.argv[1]")));
 replace("prisma/seed-store.ts", ['import { PrismaPg } from "@prisma/adapter-pg";\nimport { PrismaClient }', "import type { PrismaClient }"]);
 
-// The tags of the vision model are in Portuguese, and this sentence shows them as they are.
-replace("lib/ai/fallbacks/sustainability.ts", ["Material identified as ${material}. Production", "Production"]);
-
 // Pages and islands.
 copy("demo/web/islands", "web/src/islands");
 copy("demo/web/pages", "web/src/pages");
@@ -120,9 +117,15 @@ replace(
   ['<script is:inline src="/theme.js"></script>', '<script is:inline src="/theme.js"></script>\n    <DemoHead />'],
   ["<Header client:load />", "<Header client:load />\n    <DemoStrip />"],
 );
-replace("web/src/islands/AiScanPage.tsx", [
-  "The text beside this was written by AI, so\n",
-  "That is a fixed example, not a reading of your photo, so\n",
+replace("web/src/islands/AiScanPage.tsx", ["The text beside this was written by AI, so", "That is a fixed example, not a reading of your photo, so"]);
+replace("web/src/islands/parts/profile/dialogs.tsx", [
+  'const CurrentPassword = () => <TextInput label="Current password" name="current" type="password" autoComplete="current-password" required />;',
+  `const CurrentPassword = () => (
+  <>
+    <TextInput label="Current password" name="current" type="password" autoComplete="current-password" required />
+    <p className="text-[var(--color-text-secondary)]">{t("The sample accounts start with the password ecoshop-demo.")}</p>
+  </>
+);`,
 ]);
 const addImport = (file, line) => writeFileSync(to(file), `${line}\n${read(file)}`);
 for (const name of ["CartPage", "CheckoutPage", "parts/store/BuyBox", "parts/store/client"]) {
@@ -133,28 +136,53 @@ for (const name of ["CartPage", "CheckoutPage", "parts/store/BuyBox", "parts/sto
 // The page guard may already be on its way to sign-in when an API call answers 401.
 replace("web/src/islands/parts/store/client.ts", ["  go(`/sign-in?next=${encodeURIComponent(window.location.pathname)}`);", "  if (appPath() !== \"/sign-in\") go(`/sign-in?next=${encodeURIComponent(appPath())}`);"]);
 replace("web/src/islands/SignInPage.tsx", [
-  "your profile.\n          </p>",
-  'your profile.\n          </p>\n          <h2 className="mb-3 mt-8 text-2xl">This is a demo, so skip the form</h2>\n          <DemoAccounts />\n          <p>An account you create here exists only in this browser.</p>',
+  'keep your profile.")}\n          </p>',
+  'keep your profile.")}\n          </p>\n          <h2 className="mb-3 mt-8 text-2xl">{t("This is a demo, so skip the form")}</h2>\n          <DemoAccounts />\n          <p>{t("An account you create here exists only in this browser.")}</p>',
 ]);
 addImport("web/src/islands/SignInPage.tsx", 'import DemoAccounts from "./DemoAccounts";');
 writeFileSync(
   to("web/src/pages/ai-scan.astro"),
-  read("web/src/pages/ai-scan.astro").replace(
-    /(<Base[^>]*>)/,
-    '$1<p class="container-eco pt-5 text-lg"><strong>Example results.</strong> This demo has no vision model: your photo stays in the browser and nobody looks at it, so the result does not match it.</p>',
-  ),
+  read("web/src/pages/ai-scan.astro")
+    .replace("import Base", 'import { t } from "../i18n";\nimport Base')
+    .replace(
+      /(<Base[^>]*>)/,
+      '$1<p class="container-eco pt-5 text-lg"><strong>{t("Example results.")}</strong> {t("This demo has no vision model: your photo stays in the browser and nobody looks at it, so the result does not match it.")}</p>',
+    ),
 );
 
-execFileSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "build"], { cwd: to("web"), stdio: "inherit", env });
+// Languages: one site for each, in / and in /pt, over the same database of the browser (ADR-0027).
+copy("demo/web/pt.ts", "web/src/i18n/demo-pt.ts");
+writeFileSync(to("web/src/i18n/pt.ts"), `import { DEMO_PT } from "./demo-pt";\n${read("web/src/i18n/pt.ts")}\nObject.assign(PT, DEMO_PT);\n`);
+replace(
+  "web/src/i18n/index.ts",
+  ['typeof document !== "undefined" && document.documentElement.lang.startsWith("pt")', 'import.meta.env.BASE_URL.endsWith("/pt/")'],
+  [
+    "  window.location.reload();",
+    `  const base = import.meta.env.BASE_URL.replace(/\\/$/, "");
+  const root = base.replace(/\\/pt$/, "");
+  window.location.assign((lang === "pt" ? \`\${root}/pt\` : root) + window.location.pathname.slice(base.length) + window.location.search);`,
+  ],
+);
 
-// Addresses written in .astro files.
-for (const html of files(to("out")).filter((f) => f.endsWith(".html"))) {
-  const text = readFileSync(html, "utf8").replace(/(\s(?:href|src)=")(\/[^"/][^"]*|\/)(?=")/g, (all, name, address) => {
-    if (address.startsWith(`${base}/`) || address === base) return all;
-    const [path, query] = address.split("?");
-    return `${name}${base}${path}${/\.\w+$/.test(path) || path.endsWith("/") ? "" : "/"}${query ? `?${query}` : ""}`;
+/** Builds one site and points the addresses written in .astro files to its folder. */
+function build(siteBase, out) {
+  execFileSync(process.execPath, ["node_modules/astro/bin/astro.mjs", "build"], {
+    cwd: to("web"),
+    stdio: "inherit",
+    env: { ...env, DEMO_BASE: siteBase, DEMO_OUT: to(out) },
   });
-  writeFileSync(html, text);
+  for (const html of files(to(out)).filter((f) => f.endsWith(".html"))) {
+    const text = readFileSync(html, "utf8").replace(/(\s(?:href|src)=")(\/[^"/][^"]*|\/)(?=")/g, (all, name, address) => {
+      if (address.startsWith(`${siteBase}/`) || address === siteBase) return all;
+      const [path, query] = address.split("?");
+      return `${name}${siteBase}${path}${/\.\w+$/.test(path) || path.endsWith("/") ? "" : "/"}${query ? `?${query}` : ""}`;
+    });
+    writeFileSync(html, text);
+  }
 }
+build(base, "out");
+build(`${base}/pt`, "out/pt");
+// The engine and the 404 page are the ones of the first site.
+for (const name of ["engine", "404.html"]) rmSync(to("out/pt", name), { recursive: true });
 writeFileSync(to("out/.nojekyll"), "");
 console.log(`[demo] ready in ${relative(root, to("out"))}`);

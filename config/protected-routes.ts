@@ -116,6 +116,11 @@ export const ROUTE_RULES: RouteRule[] = [
     responseType: "page",
   },
   {
+    prefix: "/notifications",
+    level: "authenticated",
+    responseType: "page",
+  },
+  {
     prefix: "/addresses",
     level: "authenticated",
     responseType: "page",

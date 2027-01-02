@@ -11,6 +11,7 @@ import CatalogFilters, { MAX_PRICE } from "./parts/CatalogFilters";
 import Icon from "./parts/Icon";
 import ProductTag, { TagSkeleton } from "./parts/ProductTag";
 import { EmptyNotice, ErrorNotice } from "./parts/Notice";
+import { namesInCatalog, t } from "../i18n";
 
 const PAGE_SIZE = 12;
 
@@ -19,18 +20,18 @@ function Pagination({ page, totalPages, onPage }: { page: number; totalPages: nu
   const first = Math.max(1, Math.min(page - 2, totalPages - 4));
   const pages = Array.from({ length: Math.min(5, totalPages) }, (_, i) => first + i);
   return (
-    <nav aria-label="Pages" className="mt-12 flex flex-wrap items-center justify-center gap-2">
+    <nav aria-label={t("Pages")} className="mt-12 flex flex-wrap items-center justify-center gap-2">
       <button type="button" onClick={() => onPage(page - 1)} disabled={page === 1} className="btn-secondary">
-        Previous
+        {t("Previous")}
       </button>
       {pages.map((p) => (
         <button
           type="button"
           key={p}
           onClick={() => onPage(p)}
-          aria-label={`Page ${p}`}
+          aria-label={t("Page {p}", { p })}
           aria-current={p === page ? "page" : undefined}
-          className={`h-12 w-12 rounded-[6px] font-bold ${
+          className={`h-12 w-12 rounded-[14px] font-bold ${
             p === page ? "bg-[var(--color-primary)] text-white" : "hover:bg-[var(--color-bg-surface-hover)]"
           }`}
         >
@@ -38,7 +39,7 @@ function Pagination({ page, totalPages, onPage }: { page: number; totalPages: nu
         </button>
       ))}
       <button type="button" onClick={() => onPage(page + 1)} disabled={page === totalPages} className="btn-secondary">
-        Next
+        {t("Next")}
       </button>
     </nav>
   );
@@ -77,6 +78,7 @@ export default function ProductsPage() {
     brandId,
     maxPrice: maxPrice < MAX_PRICE ? maxPrice : undefined,
     sort: sortBy,
+    also: namesInCatalog(search),
   });
   const { data: catData } = useListCategories();
   const { data: brandsData } = useListBrands();
@@ -144,32 +146,32 @@ export default function ProductsPage() {
     <main className="min-h-screen">
       <div className="band">
         <div className="container-eco flex flex-wrap items-end justify-between gap-x-12 gap-y-6 pb-10 pt-8 md:pb-12 md:pt-12">
-          <h1 className="headline !text-[clamp(2.75rem,6vw,4.75rem)]">Products</h1>
+          <h1 className="headline !text-[clamp(2.75rem,6vw,4.75rem)]">{t("Products")}</h1>
           <form onSubmit={handleSearch} role="search" className="flex w-full gap-2 md:w-[26rem]">
             <input
               type="search"
-              aria-label="Search products"
-              placeholder="T-shirt, coffee, shampoo"
+              aria-label={t("Search products")}
+              placeholder={t("T-shirt, coffee, shampoo")}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className="field min-w-0 flex-1"
             />
             <button type="submit" className="btn-primary">
-              Search
+              {t("Search")}
             </button>
           </form>
         </div>
       </div>
 
       <div className="container-eco flex items-start gap-12 py-8 md:py-10">
-        <aside aria-label="Filters" className="hidden w-60 shrink-0 lg:block">
+        <aside aria-label={t("Filters")} className="hidden w-60 shrink-0 lg:block">
           <CatalogFilters idPrefix="side" {...filters} />
         </aside>
 
         <div className="min-w-0 flex-1">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <p aria-live="polite" className="text-lg font-bold">
-              {loading ? "Loading products" : `${total} ${total === 1 ? "product" : "products"}`}
+              {loading ? t("Loading products") : t(total === 1 ? "{total} product" : "{total} products", { total })}
             </p>
             <div className="flex w-full flex-wrap gap-2 sm:w-auto">
               <button
@@ -178,10 +180,10 @@ export default function ProductsPage() {
                 className="btn-secondary flex-1 sm:flex-none lg:!hidden"
               >
                 <Icon name="filter" size={18} />
-                Filters{activeFilters > 0 ? ` (${activeFilters})` : ""}
+                {t("Filters")}{activeFilters > 0 ? ` (${activeFilters})` : ""}
               </button>
               <select
-                aria-label="Sort by"
+                aria-label={t("Sort by")}
                 value={sortBy}
                 onChange={(e) => {
                   setSortBy(e.target.value as ProductOrder);
@@ -189,20 +191,20 @@ export default function ProductsPage() {
                 }}
                 className="field !w-auto flex-1 font-semibold sm:flex-none"
               >
-                <option value="relevance">Relevance</option>
-                <option value="price_asc">Lowest price</option>
-                <option value="price_desc">Highest price</option>
-                <option value="name_asc">Name, A to Z</option>
-                <option value="name_desc">Name, Z to A</option>
+                <option value="relevance">{t("Relevance")}</option>
+                <option value="price_asc">{t("Lowest price")}</option>
+                <option value="price_desc">{t("Highest price")}</option>
+                <option value="name_asc">{t("Name, A to Z")}</option>
+                <option value="name_desc">{t("Name, Z to A")}</option>
               </select>
             </div>
           </div>
 
           {error ? (
-            <ErrorNotice title="The products did not load">
+            <ErrorNotice title={t("The products did not load")}>
               <p>{error}</p>
               <button type="button" onClick={() => window.location.reload()} className="inline-link min-h-[44px]">
-                Try again
+                {t("Try again")}
               </button>
             </ErrorNotice>
           ) : loading ? (
@@ -212,9 +214,9 @@ export default function ProductsPage() {
               ))}
             </div>
           ) : products.length === 0 ? (
-            <EmptyNotice title="No product matches these filters">
+            <EmptyNotice title={t("No product matches these filters")}>
               <button type="button" onClick={clearFilters} className="btn-primary">
-                Clear filters
+                {t("Clear filters")}
               </button>
             </EmptyNotice>
           ) : (
@@ -228,7 +230,7 @@ export default function ProductsPage() {
                   viewport={{ once: true, amount: 0.08 }}
                   transition={{ duration: 0.45, ease: [0.2, 1, 0.3, 1], delay: (i % 3) * 0.06 }}
                 >
-                  <div className="h-full rounded-[22px_22px_6px_6px] border-2 [--tag-ring:#35102f] border-[var(--color-border)]">
+                  <div className="h-full rounded-[28px] border-2 [--tag-ring:#0f3d26] border-[var(--color-border)]">
                     <ProductTag product={product} showCertificates />
                   </div>
                 </motion.div>
@@ -242,20 +244,20 @@ export default function ProductsPage() {
 
       {drawerOpen && (
         <div className="fixed inset-0 z-[1100] lg:hidden">
-          <div onClick={() => setDrawerOpen(false)} aria-hidden="true" className="absolute inset-0 bg-[#35102f]/70" />
+          <div onClick={() => setDrawerOpen(false)} aria-hidden="true" className="absolute inset-0 bg-[#0f3d26]/70" />
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Filters"
+            aria-label={t("Filters")}
             className="absolute inset-y-0 left-0 flex w-[min(22rem,90vw)] animate-[slideInLeft_0.2s_ease] flex-col bg-[var(--color-bg-surface)]"
           >
             <div className="flex items-center justify-between border-b-2 border-dashed border-[var(--color-border-hover)] py-3 pl-5 pr-3">
-              <h2 className="text-2xl">Filters</h2>
+              <h2 className="text-2xl">{t("Filters")}</h2>
               <button
                 type="button"
                 autoFocus
                 onClick={() => setDrawerOpen(false)}
-                aria-label="Close filters"
+                aria-label={t("Close filters")}
                 className="grid h-11 w-11 place-items-center"
               >
                 <Icon name="close" />
@@ -266,7 +268,7 @@ export default function ProductsPage() {
             </div>
             <div className="border-t-2 border-dashed border-[var(--color-border-hover)] p-4">
               <button type="button" onClick={() => setDrawerOpen(false)} className="btn-primary w-full">
-                {loading ? "Show products" : `Show ${total} ${total === 1 ? "product" : "products"}`}
+                {loading ? t("Show products") : t(total === 1 ? "Show {total} product" : "Show {total} products", { total })}
               </button>
             </div>
           </div>

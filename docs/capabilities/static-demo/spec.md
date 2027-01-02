@@ -30,6 +30,7 @@ The rules are the app's own: see the other capabilities. The demo adds no rule t
 | REQ-DEMO-10 | If a page that needs an account or an administrator is opened without it, the demo shall apply the app's page rule. | `/cart` → sign-in; `/dashboard` as a customer → home |
 | REQ-DEMO-11 | The demo's replacements for Redis and node:crypto shall behave as the originals for what the app uses. | `tests/integration/demo.test.ts` |
 | REQ-DEMO-12 | The demo's pages shall have no WCAG 2.2 A/AA violation found by axe and no sideways scrolling at 390 and 1360 px. | Browser journey in both themes |
+| REQ-DEMO-13 | The demo shall exist in English and in Portuguese, over the same data. | `/` and `/pt/`; a change made in one shows in the other |
 
 ## Edge cases
 

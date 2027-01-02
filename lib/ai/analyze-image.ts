@@ -27,6 +27,7 @@ import { generateText } from "./providers/gemini-chat";
 import { buildSustainabilityPrompt } from "./prompts/sustainability";
 import { parseAnalysis } from "./parsers/sustainability";
 import { fallbackAnalysis } from "./fallbacks/sustainability";
+import type { AnswerLanguage } from "./language";
 import type { ScanResult } from "@/types/ai";
 
 /**
@@ -60,6 +61,7 @@ const MIN_CONFIDENCE = Number(process.env.AI_CONFIDENCE_THRESHOLD ?? 0.7);
 export async function analyzeImage(
   imageBuffer: Buffer,
   imageId: string,
+  language: AnswerLanguage = "en",
 ): Promise<ScanResult> {
   const timestamp = new Date().toISOString();
   const predictions = await classifyImage(imageBuffer);
@@ -101,7 +103,7 @@ export async function analyzeImage(
   }
 
   // Case 3: successful identification → generate the analysis with Gemini
-  const prompt = buildSustainabilityPrompt(best.tagName);
+  const prompt = buildSustainabilityPrompt(best.tagName, language);
   const rawText = await generateText(prompt);
 
   // Try to parse Gemini's JSON; if it fails, use the generic fallback

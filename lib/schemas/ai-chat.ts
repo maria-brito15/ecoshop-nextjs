@@ -52,6 +52,8 @@ import { z } from "zod";
  * };
  */
 export const chatSchema = z.object({
+  /** Language of the page, so the answer comes in it (REQ-CHAT-10). */
+  language: z.enum(["en", "pt"]).default("en"),
   message: z
     .string()
     .min(1, "Message cannot be empty")

@@ -1,6 +1,7 @@
 // Quiz of the education page: one question at a time, with the explanation after each answer.
 import { useState } from "react";
 import Icon from "./Icon";
+import { t } from "../../i18n";
 
 const QUESTIONS = [
   {
@@ -67,13 +68,13 @@ export default function Quiz() {
     return (
       <div aria-live="polite">
         <p className="text-[clamp(3rem,8vw,5.5rem)] font-black leading-none tracking-[-0.045em]">
-          {score} of {QUESTIONS.length}
+          {score} {t("of")} {QUESTIONS.length}
         </p>
         <p className="mb-6 mt-3 text-xl">
-          {score === QUESTIONS.length ? "You got every one right." : "The guides above cover the ones you missed."}
+          {score === QUESTIONS.length ? t("You got every one right.") : t("The guides above cover the ones you missed.")}
         </p>
         <button type="button" onClick={reset} className="btn-light">
-          Start again
+          {t("Start again")}
         </button>
       </div>
     );
@@ -81,10 +82,10 @@ export default function Quiz() {
 
   return (
     <div className="max-w-3xl">
-      <p className="text-[#f3cfdb]">
-        Question {index + 1} of {QUESTIONS.length}
+      <p className="text-[#d3ebc4]">
+        {t("Question")} {index + 1} {t("of")} {QUESTIONS.length}
       </p>
-      <h3 className="mb-6 mt-1 text-3xl">{question.q}</h3>
+      <h3 className="mb-6 mt-1 text-3xl">{t(question.q)}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         {question.opts.map((opt, i) => {
           const answered = choice !== null;
@@ -96,17 +97,17 @@ export default function Quiz() {
               type="button"
               onClick={() => answer(i)}
               disabled={answered}
-              className={`flex min-h-[56px] items-center justify-between gap-3 rounded-[6px] border-2 px-4 text-left text-lg font-semibold ${
+              className={`flex min-h-[56px] items-center justify-between gap-3 rounded-[14px] border-2 px-4 text-left text-lg font-semibold ${
                 right
-                  ? "border-[#ffc9d2] bg-[#ffc9d2] text-[#35102f]"
+                  ? "border-[#c8ee8f] bg-[#c8ee8f] text-[#0f3d26]"
                   : wrong
-                    ? "border-[#ffc9d2] line-through decoration-2"
+                    ? "border-[#c8ee8f] line-through decoration-2"
                     : answered
                       ? "border-white/25 text-white/70"
-                      : "border-white/45 hover:border-[#ffc9d2] hover:bg-white/10"
+                      : "border-white/45 hover:border-[#c8ee8f] hover:bg-white/10"
               }`}
             >
-              {opt}
+              {t(opt)}
               {right && <Icon name="check" />}
               {wrong && <Icon name="close" />}
             </button>
@@ -117,10 +118,10 @@ export default function Quiz() {
         {choice !== null && (
           <>
             <p className="mb-4 text-lg">
-              <strong>{choice === question.ans ? "Right." : "Not quite."}</strong> {question.exp}
+              <strong>{choice === question.ans ? t("Right.") : t("Not quite.")}</strong> {t(question.exp)}
             </p>
             <button type="button" onClick={advance} className="btn-light">
-              {last ? "See the result" : "Next question"}
+              {last ? t("See the result") : t("Next question")}
             </button>
           </>
         )}

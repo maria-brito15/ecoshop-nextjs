@@ -9,6 +9,7 @@ import type { Certificate } from "@/types/api";
 import Icon from "../Icon";
 import { CrudDialog, DataTable, DescriptionCell, ErrorMessage, Field, IdCell, RowActions, SectionHeader, Td } from "./ui";
 import { useCrud } from "./useCrud";
+import { t } from "../../../i18n";
 
 const EMPTY = { name: "", description: "", issuingBody: "" };
 const toBody = (form: typeof EMPTY) => ({
@@ -34,20 +35,20 @@ export default function CertificatesSection() {
   return (
     <section>
       {crud.deleteError && <ErrorMessage message={crud.deleteError} />}
-      <SectionHeader title="Certificate List" onAdd={crud.openNew} addLabel="New Certificate" />
+      <SectionHeader title={t("Certificate List")} onAdd={crud.openNew} addLabel={t("New Certificate")} />
       <DataTable
         head={["ID", "Name", "Issuing Body", "Description", "Actions"]}
         rows={data?.certificates ?? []}
         loading={loading}
         error={error}
-        empty="No certificates registered yet."
+        empty={t("No certificates registered yet.")}
       >
         {(c) => (
           <>
             <IdCell id={c.id} />
             <Td>
               <span className="flex items-center gap-2 font-medium">
-                <Icon name="seal" size={20} className="text-[var(--color-link)]" /> {c.name}
+                <Icon name="seal" size={20} className="text-[var(--color-link)]" /> {t(c.name)}
               </span>
             </Td>
             <Td>{c.issuingBody}</Td>
@@ -57,9 +58,9 @@ export default function CertificatesSection() {
         )}
       </DataTable>
       <CrudDialog crud={crud} noun="Certificate">
-        <Field crud={crud} name="name" label="Name" placeholder="Certificate name" required />
-        <Field crud={crud} name="issuingBody" label="Issuing Body" placeholder="Ex: INMETRO, IBD..." required />
-        <Field crud={crud} name="description" label="Description" placeholder="Optional description" />
+        <Field crud={crud} name="name" label={t("Name")} placeholder={t("Certificate name")} required />
+        <Field crud={crud} name="issuingBody" label={t("Issuing Body")} placeholder={t("Ex: INMETRO, IBD...")} required />
+        <Field crud={crud} name="description" label={t("Description")} placeholder={t("Optional description")} />
       </CrudDialog>
     </section>
   );

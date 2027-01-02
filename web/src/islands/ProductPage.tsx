@@ -11,6 +11,7 @@ import { recordVisit } from "./parts/history";
 import Icon from "./parts/Icon";
 import { MaterialLine } from "./parts/ProductTag";
 import BuyBox from "./parts/store/BuyBox";
+import { locale, t } from "../i18n";
 
 function Skeleton() {
   return (
@@ -32,9 +33,9 @@ function CertificateRow({ certificate }: { certificate: Certificate }) {
     <li className="flex gap-4 py-4">
       <Icon name="seal" size={30} className="mt-0.5 text-[var(--color-link)]" />
       <div>
-        <h3 className="text-xl">{certificate.name}</h3>
-        <p className="text-[var(--color-text-secondary)]">Issued by {certificate.issuingBody}</p>
-        {certificate.description && <p className="mt-1 max-w-[38em]">{certificate.description}</p>}
+        <h3 className="text-xl">{t(certificate.name)}</h3>
+        <p className="text-[var(--color-text-secondary)]">{t("Issued by")} {certificate.issuingBody}</p>
+        {certificate.description && <p className="mt-1 max-w-[38em]">{t(certificate.description)}</p>}
       </div>
     </li>
   );
@@ -53,23 +54,23 @@ function Gallery({ product }: { product: Product }) {
         className={`relative aspect-square overflow-hidden rounded-[22px] ${main ? "border-2 border-[var(--color-border)] bg-white" : `swatch-${material?.swatch ?? "blank"}`}`}
       >
         {main ? (
-          <img src={main} alt={product.name} className="h-full w-full object-contain p-4" />
+          <img src={main} alt={t(product.name)} className="h-full w-full object-contain p-4" />
         ) : (
-          <p className="absolute bottom-4 left-4 rounded-[6px] bg-white px-3 py-1.5 text-base font-semibold text-[#35102f]">
-            Material pattern. No photo yet.
+          <p className="absolute bottom-4 left-4 rounded-[14px] bg-white px-3 py-1.5 text-base font-semibold text-[#0f3d26]">
+            {t("Material pattern. No photo yet.")}
           </p>
         )}
       </div>
       {photos.length > 1 && (
-        <ul className="mt-4 flex gap-3 overflow-x-auto p-1" aria-label="Photos">
+        <ul className="mt-4 flex gap-3 overflow-x-auto p-1" aria-label={t("Photos")}>
           {photos.map((photo, i) => (
             <li key={photo.name}>
               <button
                 type="button"
                 onClick={() => setSelected(photo.url)}
-                aria-label={`View photo ${i + 1}`}
+                aria-label={t("View photo {n}", { n: i + 1 })}
                 aria-pressed={main === photo.url}
-                className={`h-20 w-20 overflow-hidden rounded-[6px] border-[3px] ${
+                className={`h-20 w-20 overflow-hidden rounded-[14px] border-[3px] ${
                   main === photo.url ? "border-[var(--color-primary)]" : "border-[var(--color-border)]"
                 }`}
               >
@@ -90,7 +91,7 @@ export default function ProductPage({ id }: { id: string }) {
   // REQ-PERF-05: the profile reads this history.
   useEffect(() => {
     if (!product) return;
-    document.title = `${product.name} | EcoShop`;
+    document.title = `${t(product.name)} | EcoShop`;
     recordVisit({
       productId: product.id,
       name: product.name,
@@ -106,10 +107,10 @@ export default function ProductPage({ id }: { id: string }) {
   if (error || !product) {
     return (
       <main className="container-eco min-h-[70vh] py-20">
-        <h1 className="section-title">Product not found</h1>
-        <p className="mb-8 mt-3 text-xl text-[var(--color-text-secondary)]">{error ?? "It may have been removed."}</p>
+        <h1 className="section-title">{t("Product not found")}</h1>
+        <p className="mb-8 mt-3 text-xl text-[var(--color-text-secondary)]">{error ?? t("It may have been removed.")}</p>
         <Link href="/products" className="btn-primary">
-          Back to products
+          {t("Back to products")}
         </Link>
       </main>
     );
@@ -123,14 +124,14 @@ export default function ProductPage({ id }: { id: string }) {
     ["About the brand", product.brand?.description],
     [
       "In the catalog since",
-      new Date(product.createdAt).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric" }),
+      new Date(product.createdAt).toLocaleDateString(locale(), { year: "numeric", month: "long", day: "numeric" }),
     ],
   ];
 
   return (
     <main className="container-eco min-h-screen pb-20 pt-5">
       <Link href="/products" className="inline-flex min-h-[44px] items-center gap-1 font-semibold hover:underline">
-        <Icon name="left" size={18} /> Back to products
+        <Icon name="left" size={18} /> {t("Back to products")}
       </Link>
 
       <div className="mt-3 grid items-start gap-x-16 gap-y-10 lg:grid-cols-[1.1fr_1fr]">
@@ -141,16 +142,16 @@ export default function ProductPage({ id }: { id: string }) {
 
           <div className="stitch mt-7 flex flex-wrap items-start justify-between gap-x-8 gap-y-3 pt-6">
             <div>
-              <h1 className="text-3xl">{product.name}</h1>
-              <p className="mt-1 text-lg text-[var(--color-text-secondary)]">by {product.brand?.name}</p>
+              <h1 className="text-3xl">{t(product.name)}</h1>
+              <p className="mt-1 text-lg text-[var(--color-text-secondary)]">{t("by")} {t(product.brand?.name)}</p>
             </div>
             <strong className="whitespace-nowrap text-3xl font-black tracking-[-0.02em]">{formatPrice(product.price)}</strong>
           </div>
-          {product.description && <p className="mt-5 text-xl">{product.description}</p>}
+          {product.description && <p className="mt-5 text-xl">{t(product.description)}</p>}
           <BuyBox product={{ id: product.id, name: product.name, stock: product.stock, forSale: product.brand?.isStore ?? false }} />
 
           <section className="mt-10">
-            <h2 className="text-2xl">Certificates</h2>
+            <h2 className="text-2xl">{t("Certificates")}</h2>
             {certificates.length > 0 ? (
               <ul className="mt-2 divide-y-2 divide-dashed divide-[var(--color-border-hover)]">
                 {certificates.map(({ certificate }) => (
@@ -158,19 +159,19 @@ export default function ProductPage({ id }: { id: string }) {
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-[var(--color-text-secondary)]">None registered for this product.</p>
+              <p className="mt-2 text-[var(--color-text-secondary)]">{t("None registered for this product.")}</p>
             )}
           </section>
 
           <section className="mt-8">
-            <h2 className="mb-2 text-2xl">The rest of the label</h2>
+            <h2 className="mb-2 text-2xl">{t("The rest of the label")}</h2>
             <dl>
               {facts
                 .filter((f): f is [string, string] => Boolean(f[1]))
                 .map(([key, value]) => (
                   <div key={key} className="stitch grid gap-x-6 border-[var(--color-border-hover)] py-3 sm:grid-cols-[11rem_1fr]">
-                    <dt className="font-bold">{key}</dt>
-                    <dd className="text-[var(--color-text-secondary)]">{value}</dd>
+                    <dt className="font-bold">{t(key)}</dt>
+                    <dd className="text-[var(--color-text-secondary)]">{t(value)}</dd>
                   </div>
                 ))}
             </dl>

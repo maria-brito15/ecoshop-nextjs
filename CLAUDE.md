@@ -13,7 +13,7 @@ Catalog of sustainable products, with a complete **simulated** store for the Eco
 ## Language (ADR-0023)
 - English is the single language: identifiers, files, comments, messages, tests and docs. That includes the wire and data contract: API paths and JSON keys (`/api/products`, `name`, `price`, …), Prisma models/fields, tables and columns, and enum values (`CUSTOMER`, `BRAND`, `ADMIN`, `PENDING`, …).
 - Kept as they are: proper nouns, capability codes/requirement IDs (`REQ-AUTZ-07`), the Azure Custom Vision material tags (`plastico`, `vidro`, `outros`; they are labels in the trained model) and the legacy sample secrets the validator rejects.
-- UI copy is English for now; i18n comes later.
+- UI copy is in English and Brazilian Portuguese (ADR-0027): write the English text inside `t()` and its translation in `web/src/i18n/pt.ts`.
 
 ## Flow
 1. Classify the track (full / fix / fix with a rule change / no behavior) — see `docs/guides/sdd-flow.md`.

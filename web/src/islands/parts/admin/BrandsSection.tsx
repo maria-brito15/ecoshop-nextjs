@@ -14,10 +14,11 @@ import {
   Td,
 } from "./ui";
 import { useCrud } from "./useCrud";
+import { t } from "../../../i18n";
 
 const STATUS: Record<Brand["status"], { label: string; style: string }> = {
   PENDING: { label: "Pending", style: "bg-[#ffe2a8] text-[#4d2c00]" },
-  APPROVED: { label: "Approved", style: "bg-[#35102f] text-white" },
+  APPROVED: { label: "Approved", style: "bg-[#0f3d26] text-white" },
   REJECTED: { label: "Rejected", style: "bg-[#ffd9d5] text-[#8a1610]" },
 };
 
@@ -33,7 +34,7 @@ function Owner({ name }: { name?: string }) {
       >
         {name?.charAt(0).toUpperCase() || "?"}
       </span>
-      <span className="text-sm">{name || "User not set"}</span>
+      <span className="text-sm">{name || t("User not set")}</span>
     </span>
   );
 }
@@ -57,31 +58,31 @@ export default function BrandsSection() {
   return (
     <section>
       {problem && <ErrorMessage message={problem} />}
-      <SectionHeader title="Brand List" onAdd={crud.openNew} addLabel="New Brand" />
+      <SectionHeader title={t("Brand List")} onAdd={crud.openNew} addLabel={t("New Brand")} />
       <DataTable
         head={["ID", "Name", "Description", "Owner", "Status", "Actions"]}
         rows={data?.brands ?? []}
         loading={loading}
         error={error}
-        empty="No brands registered yet."
+        empty={t("No brands registered yet.")}
       >
         {(b) => (
           <>
             <IdCell id={b.id} />
-            <Td className="font-medium">{b.name}</Td>
+            <Td className="font-medium">{t(b.name)}</Td>
             <DescriptionCell text={b.description} />
             <Td>
               <Owner name={b.user?.name} />
             </Td>
             <Td>
               <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS[b.status].style}`}>
-                {STATUS[b.status].label}
+                {t(STATUS[b.status].label)}
               </span>
             </Td>
             <RowActions crud={crud} item={b}>
               {b.status === "PENDING" && (
                 <ActionButton variant="approve" onClick={() => approve.execute(`/api/brands/${b.id}/approve`)}>
-                  Approve
+                  {t("Approve")}
                 </ActionButton>
               )}
             </RowActions>
@@ -89,9 +90,9 @@ export default function BrandsSection() {
         )}
       </DataTable>
       <CrudDialog crud={crud} noun="Brand">
-        <Field crud={crud} name="name" label="Name" placeholder="Brand name" required />
-        <Field crud={crud} name="description" label="Description" placeholder="Optional description" />
-        {!crud.editing && <Field crud={crud} name="userId" label="Owner User ID" type="number" placeholder="Ex: 1" required />}
+        <Field crud={crud} name="name" label={t("Name")} placeholder={t("Brand name")} required />
+        <Field crud={crud} name="description" label={t("Description")} placeholder={t("Optional description")} />
+        {!crud.editing && <Field crud={crud} name="userId" label={t("Owner User ID")} type="number" placeholder={t("Ex: 1")} required />}
       </CrudDialog>
     </section>
   );

@@ -31,7 +31,7 @@ export default defineConfig({
   output: "static",
   base: process.env.DEMO_BASE,
   trailingSlash: "always",
-  outDir: "../out",
+  outDir: process.env.DEMO_OUT,
   integrations: [react()],
   devToolbar: { enabled: false },
   vite: {

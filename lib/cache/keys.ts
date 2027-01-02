@@ -55,15 +55,17 @@ export interface ProductFilters {
   maxPrice?: number;
   sort: string;
   name?: string;
+  also?: string[];
 }
 
 export function productListKey(filters: ProductFilters): string {
   // Name search ignores case; the key does too (same search, same key).
   const name = encodeURIComponent((filters.name ?? "").trim().toLowerCase());
+  const also = encodeURIComponent((filters.also ?? []).join("|").toLowerCase());
   return (
     `${PREFIX.PRODUCTS}page=${filters.page}&size=${filters.size}` +
     `&categoryId=${filters.categoryId ?? ""}&brandId=${filters.brandId ?? ""}` +
-    `&maxPrice=${filters.maxPrice ?? ""}&sort=${filters.sort}&name=${name}`
+    `&maxPrice=${filters.maxPrice ?? ""}&sort=${filters.sort}&name=${name}&also=${also}`
   );
 }
 

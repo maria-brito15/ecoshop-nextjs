@@ -30,6 +30,12 @@
         "web/src/pages/profile.astro",
         "web/src/islands/ProfilePage.tsx",
         "web/src/islands/parts/profile/**",
+        "web/src/pages/notifications.astro",
+        "web/src/islands/NotificationsPage.tsx",
+        "app/api/notifications/**",
+        "services/notification.service.ts",
+        "lib/schemas/notification.ts",
+        "types/notification.ts",
         "app/api/users/[id]/**"
       ]
     },
@@ -128,6 +134,7 @@
         "web/src/pages/education.astro",
         "web/src/islands/**",
         "web/src/layouts/**",
+        "web/src/i18n/**",
         "web/src/styles.css"
       ]
     },

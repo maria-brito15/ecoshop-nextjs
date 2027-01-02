@@ -5,6 +5,7 @@ import { formatPrice } from "../lib/material";
 import { EmptyNotice, ErrorNotice } from "./parts/Notice";
 import { storeRequest, useStoreData } from "./parts/store/client";
 import { Loading, Quantity, SimulationNotice, StorePage, Thumb, Totals } from "./parts/store/ui";
+import { t } from "../i18n";
 
 export default function CartPage() {
   const { data, setData, error } = useStoreData<{ cart: Cart }>("/api/cart");
@@ -24,20 +25,20 @@ export default function CartPage() {
   const blocked = cart?.items.some((i) => !i.available) ?? false;
 
   return (
-    <StorePage title="Your cart">
+    <StorePage title={t("Your cart")}>
       <SimulationNotice />
       {(problem ?? error) && (
         <div className="mb-6">
-          <ErrorNotice>{problem ?? error?.message}</ErrorNotice>
+          <ErrorNotice>{problem ?? t(error?.message)}</ErrorNotice>
         </div>
       )}
       {!cart ? (
-        !error && <Loading what="your cart" />
+        !error && <Loading what={t("your cart")} />
       ) : cart.items.length === 0 ? (
-        <EmptyNotice title="Your cart is empty">
-          <p>EcoShop’s own products can be bought. The other brands are here as a catalog.</p>
+        <EmptyNotice title={t("Your cart is empty")}>
+          <p>{t("EcoShop’s own products can be bought. The other brands are here as a catalog.")}</p>
           <a href="/products?store=1" className="btn-primary">
-            See what is for sale
+            {t("See what is for sale")}
           </a>
         </EmptyNotice>
       ) : (
@@ -49,27 +50,27 @@ export default function CartPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-start justify-between gap-x-4">
                     <a href={`/products/${product.id}`} className="text-xl font-extrabold leading-tight hover:underline">
-                      {product.name}
+                      {t(product.name)}
                     </a>
                     <strong className="whitespace-nowrap text-xl">{formatPrice(total)}</strong>
                   </div>
-                  <p className="text-[var(--color-text-secondary)]">{formatPrice(product.price)} each</p>
+                  <p className="text-[var(--color-text-secondary)]">{formatPrice(product.price)} {t("each")}</p>
                   {!available && (
                     <p className="font-bold text-[var(--color-error)]">
-                      {product.stock === 0 ? "Sold out. Remove it to continue." : `Only ${product.stock} left. Lower the quantity to continue.`}
+                      {product.stock === 0 ? t("Sold out. Remove it to continue.") : t("Only {stock} left. Lower the quantity to continue.", { stock: product.stock })}
                     </p>
                   )}
                   <div className="mt-3 flex flex-wrap items-center gap-3">
-                    <Quantity value={quantity} max={Math.min(10, product.stock)} disabled={busy} label={product.name} onChange={(n) => set(product.id, n)} />
-                    <button type="button" disabled={busy} onClick={() => set(product.id, 0)} className="inline-link min-h-[44px]" aria-label={`Remove ${product.name}`}>
-                      Remove
+                    <Quantity value={quantity} max={Math.min(10, product.stock)} disabled={busy} label={t(product.name)} onChange={(n) => set(product.id, n)} />
+                    <button type="button" disabled={busy} onClick={() => set(product.id, 0)} className="inline-link min-h-[44px]" aria-label={t("Remove {name}", { name: product.name })}>
+                      {t("Remove")}
                     </button>
                   </div>
                 </div>
               </li>
             ))}
           </ul>
-          <section className="panel p-6" aria-label="Summary">
+          <section className="panel p-6" aria-label={t("Summary")}>
             <Totals
               rows={[
                 ["Products", formatPrice(cart.subtotal)],
@@ -78,10 +79,10 @@ export default function CartPage() {
               total={standard?.total ?? cart.subtotal}
             />
             <button type="button" className="btn-primary mt-5 w-full" disabled={blocked || busy} onClick={() => window.location.assign("/checkout")}>
-              Go to checkout
+              {t("Go to checkout")}
             </button>
             <a href="/products?store=1" className="btn-secondary mt-2 w-full">
-              Keep shopping
+              {t("Keep shopping")}
             </a>
           </section>
         </div>

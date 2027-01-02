@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { PrismaPGlite } from "pglite-prisma-adapter";
 import { PrismaClient } from "@prisma/client";
 import { MIGRATIONS } from "./migrations";
-import { BASE } from "./navigation";
+import { ROOT } from "./navigation";
 
 const NAME = "ecoshop-demo";
 let client: PrismaClient | undefined;
@@ -29,7 +29,7 @@ function claimTab(): Promise<boolean> {
 }
 
 async function download(file: string): Promise<Response> {
-  const res = await fetch(`${BASE}/engine/${file}`);
+  const res = await fetch(`${ROOT}/engine/${file}`);
   if (!res.ok) throw new Error(`Could not download ${file} (${res.status})`);
   return res;
 }

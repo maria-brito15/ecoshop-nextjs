@@ -13,6 +13,7 @@
   "dependencies": {
     "@astrojs/node": "^11.2.0",
     "@astrojs/react": "^7.1.10",
+    "@fontsource-variable/gabarito": "^6.0.1",
     "@fontsource-variable/hanken-grotesk": "^6.0.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.1",

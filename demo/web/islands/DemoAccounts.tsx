@@ -1,7 +1,7 @@
 // One-tap sign-in with the sample accounts. It uses the same route as the sign-in form.
 import { useEffect, useState } from "react";
-import { storeRequest } from "./parts/store/client";
 import { go } from "@/demo/navigation";
+import { t } from "../i18n";
 
 const PASSWORD = "ecoshop-demo";
 export const ACCOUNTS = {
@@ -9,10 +9,20 @@ export const ACCOUNTS = {
   admin: { email: "admin@ecoplace.com", label: "Enter as the administrator" },
 } as const;
 
+const CHANGED = "You changed the email or password of this account. Use them in the form, or start over on the demo page.";
+
 export async function enter(account: keyof typeof ACCOUNTS, href: string): Promise<string | null> {
-  const res = await storeRequest("POST", "/api/auth", { email: ACCOUNTS[account].email, password: PASSWORD });
-  if (res.error === null) go(href);
-  return res.error;
+  const res = await fetch("/api/auth", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: ACCOUNTS[account].email, password: PASSWORD }),
+  });
+  if (res.ok) {
+    go(href);
+    return null;
+  }
+  // The visitor can change the email and the password of a sample account.
+  return res.status === 401 ? CHANGED : ((await res.json()) as { error: string }).error;
 }
 
 /** The page arrives before its code: until then a click would be lost. */
@@ -40,14 +50,14 @@ export default function DemoAccounts({ next }: { next?: string }) {
     <div>
       <div className="flex flex-wrap gap-3">
         <button type="button" className="btn-primary" disabled={!ready || busy} onClick={() => open("customer")}>
-          {ACCOUNTS.customer.label}
+          {t(ACCOUNTS.customer.label)}
         </button>
         <button type="button" className="btn-secondary" disabled={!ready || busy} onClick={() => open("admin")}>
-          {ACCOUNTS.admin.label}
+          {t(ACCOUNTS.admin.label)}
         </button>
       </div>
       <p className="mt-3" role="status">
-        {problem ?? (busy ? "Signing in" : "")}
+        {t(problem) ?? (busy ? t("Signing in") : "")}
       </p>
     </div>
   );

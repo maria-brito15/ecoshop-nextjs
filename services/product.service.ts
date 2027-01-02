@@ -30,6 +30,7 @@ import {
   productKey,
   TTL,
 } from "@/lib/cache";
+import { notifyFavorites } from "@/services/notification.service";
 import type {
   ListProductsQuery,
   ProductInput,
@@ -74,7 +75,7 @@ const ORDER_BY_SORT = {
  * @returns Paginated object with products, total, current page and size
  */
 export async function listProducts(query: ListProductsQuery) {
-  const { page, size, categoryId, brandId, maxPrice, sort, name } = query;
+  const { page, size, categoryId, brandId, maxPrice, sort, name, also } = query;
 
   // The key comes from the validated filters (REQ-CAT-10), never from the raw URL.
   const key = productListKey(query);
@@ -84,7 +85,9 @@ export async function listProducts(query: ListProductsQuery) {
       ...(categoryId !== undefined && { categoryId }),
       ...(brandId !== undefined && { brandId }),
       ...(maxPrice !== undefined && { price: { lte: maxPrice } }),
-      ...(name && { name: { contains: name, mode: "insensitive" as const } }),
+      ...(name && {
+        OR: [name, ...also].map((text) => ({ name: { contains: text, mode: "insensitive" as const } })),
+      }),
     };
 
     const [products, total] = await Promise.all([
@@ -168,10 +171,10 @@ export async function updateProduct(
   const { certificateIds, ...productData } = data;
 
   const product = await prisma.$transaction(async (tx) => {
+    const before = await tx.product.findUniqueOrThrow({ where: { id }, include: { brand: true } });
     if (Object.keys(productData).length > 0) {
-      await tx.product.update({ where: { id }, data: productData });
-    } else {
-      await tx.product.findUniqueOrThrow({ where: { id } });
+      const after = await tx.product.update({ where: { id }, data: productData, include: { brand: true } });
+      await notifyFavorites(tx, before, after);
     }
 
     if (certificateIds !== undefined) {

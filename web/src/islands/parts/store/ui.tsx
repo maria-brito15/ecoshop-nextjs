@@ -4,15 +4,15 @@ import type { OrderStatus, PaymentMethod, StoreOrder } from "@/types/store";
 import { formatPrice, materialOf } from "../../../lib/material";
 import { usePathname } from "next/navigation";
 import Icon from "../Icon";
+import { locale, t } from "../../../i18n";
 
 /** REQ-SHOP-18: on every screen of the store. */
 export function SimulationNotice() {
   return (
-    <p className="mb-8 flex items-start gap-3 rounded-[10px] bg-[#35102f] px-4 py-3 text-white">
-      <Icon name="tag" className="mt-0.5 text-[#ffc9d2]" />
+    <p className="mb-8 flex items-start gap-3 rounded-[20px] bg-[#0f3d26] px-4 py-3 text-white">
+      <Icon name="tag" className="mt-0.5 text-[#c8ee8f]" />
       <span>
-        <strong>This store is a simulation.</strong> Nothing is charged or delivered, and it never asks for your real card or
-        address.
+        <strong>{t("This store is a simulation.")}</strong> {t("Nothing is charged or delivered, and it never asks for your real card or address.")}
       </span>
     </p>
   );
@@ -21,17 +21,18 @@ export function SimulationNotice() {
 const ACCOUNT = [
   { href: "/orders", label: "My orders" },
   { href: "/favorites", label: "Favorites" },
+  { href: "/notifications", label: "Notifications" },
   { href: "/addresses", label: "Addresses" },
-  { href: "/profile", label: "Profile" },
+  { href: "/profile", label: "My account" },
 ];
 
 export function AccountNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Account" className="flex gap-1 overflow-x-auto">
+    <nav aria-label={t("Account")} className="flex gap-1 overflow-x-auto">
       {ACCOUNT.map(({ href, label }) => (
         <a key={href} href={href} aria-current={pathname === href ? "page" : undefined} className={`nav-link ${pathname === href ? "active" : ""}`}>
-          {label}
+          {t(label)}
         </a>
       ))}
     </nav>
@@ -60,14 +61,14 @@ export function StorePage({ title, lead, account, children }: { title: ReactNode
 export function Loading({ what }: { what: string }) {
   return (
     <p className="py-10 text-xl" role="status">
-      Loading {what}
+      {t("Loading")} {what}
     </p>
   );
 }
 
 export function Thumb({ product, size = "h-20 w-20" }: { product: { name: string; description?: string | null; photoUrl?: string | null }; size?: string }) {
   return (
-    <span className={`block shrink-0 overflow-hidden rounded-[6px] ${size} swatch-${materialOf(product)?.swatch ?? "blank"}`}>
+    <span className={`block shrink-0 overflow-hidden rounded-[14px] ${size} swatch-${materialOf(product)?.swatch ?? "blank"}`}>
       {product.photoUrl && <img src={product.photoUrl} alt="" className="h-full w-full object-cover" />}
     </span>
   );
@@ -76,14 +77,14 @@ export function Thumb({ product, size = "h-20 w-20" }: { product: { name: string
 export function Quantity({ value, max, disabled, label, onChange }: { value: number; max: number; disabled?: boolean; label: string; onChange: (n: number) => void }) {
   const button = "grid h-11 w-11 place-items-center text-xl font-bold hover:bg-[var(--color-bg-surface-hover)] disabled:cursor-not-allowed disabled:opacity-40";
   return (
-    <div role="group" aria-label={`Quantity of ${label}`} className="inline-flex items-center rounded-[6px] border-2 border-[var(--color-border-hover)] bg-[var(--color-bg-surface)]">
-      <button type="button" className={button} aria-label="One less" disabled={disabled || value <= 1} onClick={() => onChange(value - 1)}>
+    <div role="group" aria-label={t("Quantity of {label}", { label })} className="inline-flex items-center rounded-[14px] border-2 border-[var(--color-border-hover)] bg-[var(--color-bg-surface)]">
+      <button type="button" className={button} aria-label={t("One less")} disabled={disabled || value <= 1} onClick={() => onChange(value - 1)}>
         −
       </button>
       <span aria-live="polite" className="w-9 text-center font-extrabold">
         {value}
       </span>
-      <button type="button" className={button} aria-label="One more" disabled={disabled || value >= max} onClick={() => onChange(value + 1)}>
+      <button type="button" className={button} aria-label={t("One more")} disabled={disabled || value >= max} onClick={() => onChange(value + 1)}>
         +
       </button>
     </div>
@@ -95,12 +96,12 @@ export function Totals({ rows, total }: { rows: [string, string][]; total: numbe
     <dl>
       {rows.map(([key, value]) => (
         <div key={key} className="flex justify-between gap-4 py-1.5">
-          <dt>{key}</dt>
-          <dd className="font-bold">{value}</dd>
+          <dt>{t(key)}</dt>
+          <dd className="font-bold">{t(value)}</dd>
         </div>
       ))}
       <div className="stitch mt-3 flex items-baseline justify-between gap-4 border-[var(--color-border-hover)] pt-3">
-        <dt className="text-lg font-extrabold">Total</dt>
+        <dt className="text-lg font-extrabold">{t("Total")}</dt>
         <dd className="text-3xl font-black tracking-[-0.02em]">{formatPrice(total)}</dd>
       </div>
     </dl>
@@ -116,8 +117,8 @@ export const METHOD_NAMES: Record<PaymentMethod, string> = { PIX: "Pix", CARD: "
 
 const STATUS: Record<OrderStatus, { label: string; style: string }> = {
   PENDING_PAYMENT: { label: "Waiting for payment", style: "bg-[#ffe2a8] text-[#4d2c00]" },
-  PAID: { label: "Paid", style: "bg-[#35102f] text-white dark:bg-[#ffc9d2] dark:text-[#35102f]" },
-  SHIPPED: { label: "On its way", style: "bg-[#35102f] text-white dark:bg-[#ffc9d2] dark:text-[#35102f]" },
+  PAID: { label: "Paid", style: "bg-[#0f3d26] text-white dark:bg-[#c8ee8f] dark:text-[#0f3d26]" },
+  SHIPPED: { label: "On its way", style: "bg-[#0f3d26] text-white dark:bg-[#c8ee8f] dark:text-[#0f3d26]" },
   DELIVERED: { label: "Delivered", style: "bg-[#cdeee4] text-[#0d4537]" },
   CANCELED: { label: "Canceled", style: "bg-[#ffd9d5] text-[#8a1610]" },
   EXPIRED: { label: "Expired", style: "bg-[#ffd9d5] text-[#8a1610]" },
@@ -125,10 +126,10 @@ const STATUS: Record<OrderStatus, { label: string; style: string }> = {
 
 export function StatusChip({ status }: { status: OrderStatus }) {
   const { label, style } = STATUS[status];
-  return <span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-sm font-bold ${style}`}>{label}</span>;
+  return <span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-sm font-bold ${style}`}>{t(label)}</span>;
 }
 
 export const shortDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  new Date(iso).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
 export const dateTime = (iso: string): string =>
-  new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  new Date(iso).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

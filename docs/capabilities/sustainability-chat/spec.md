@@ -1,6 +1,6 @@
 # CHAT · Sustainability chat
 
-> Living spec. Source of truth for the expected behavior. Last review: 2026-11-10. ADRs: ADR-0012
+> Living spec. Source of truth for the expected behavior. Last review: 2027-01-01. ADRs: ADR-0012
 
 ## Goal
 
@@ -28,6 +28,7 @@ Authenticated user (any role).
 | REQ-CHAT-07 | If a visitor without a session sends a message, the system shall respond 401. | POST without a cookie → 401 |
 | REQ-CHAT-08 | If the chat `history` has more than 20 items, or any text exceeds 2000 characters, or any item has more than 5 parts, the system shall respond 400; the Gemini key shall go in the `x-goog-api-key` header, never in the URL. | 21 items → 400; the Gemini call has no `key=` in the URL |
 | REQ-CHAT-09 | If the call to Gemini throws or exceeds the time limit, the chat shall respond 502 (like REQ-CHAT-04), not 500. | A `fetch` that throws → 502 |
+| REQ-CHAT-10 | The chat shall ask the AI to answer in the language of the page. | The prompt names the language; an unknown language → 400 |
 
 ## Edge cases
 

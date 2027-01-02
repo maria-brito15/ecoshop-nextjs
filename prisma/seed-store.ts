@@ -132,6 +132,20 @@ export async function seedDemoAccount(prisma: PrismaClient, email: string): Prom
       },
     });
   }
+  const orders = await prisma.order.findMany({ where: { userId: user.id }, orderBy: { id: "asc" } });
+  await prisma.notification.createMany({
+    data: [
+      { kind: "ORDER_DELIVERED" as const, order: orders[0], readAt: new Date() },
+      { kind: "ORDER_SHIPPED" as const, order: orders[1], readAt: null },
+    ].map(({ kind, order, readAt }) => ({
+      userId: user.id,
+      kind,
+      readAt,
+      subject: order.number,
+      link: `/orders/${order.id}`,
+      createdAt: order.deliveredAt ?? order.shippedAt ?? order.createdAt,
+    })),
+  });
   console.log("Demo account filled with made-up purchases, favorites and addresses.");
 }
 

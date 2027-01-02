@@ -3,6 +3,7 @@ import { useEffect, useId, useRef } from "react";
 import Icon from "../Icon";
 import { ErrorNotice } from "../Notice";
 import type { Crud } from "./useCrud";
+import { t } from "../../../i18n";
 
 export function SectionHeader({ title, onAdd, addLabel }: { title: string; onAdd: () => void; addLabel: string }) {
   return (
@@ -68,7 +69,7 @@ export function ActionButton({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex min-h-[44px] items-center rounded-[6px] px-3 font-bold ${ACTION_STYLES[variant]}`}
+      className={`inline-flex min-h-[44px] items-center rounded-[14px] px-3 font-bold ${ACTION_STYLES[variant]}`}
     >
       {children}
     </button>
@@ -81,7 +82,7 @@ function LoadingRow({ cols }: { cols: number }) {
       <td colSpan={cols} className="px-4 py-8 text-center">
         <div className="flex items-center justify-center gap-2 text-[var(--color-text-secondary)]">
           <div className="w-4 h-4 border-2 border-[var(--color-primary)] border-t-transparent rounded-full animate-spin" />
-          <span className="text-sm">Loading...</span>
+          <span className="text-sm">{t("Loading...")}</span>
         </div>
       </td>
     </tr>
@@ -124,7 +125,7 @@ export function DataTable<T extends { id: number }>({
 }) {
   function body() {
     if (loading) return <LoadingRow cols={head.length} />;
-    if (error) return <EmptyRow cols={head.length} message={`Error loading: ${error}`} />;
+    if (error) return <EmptyRow cols={head.length} message={t("Error loading: {error}", { error: t(error) })} />;
     if (rows.length === 0) return <EmptyRow cols={head.length} message={empty} />;
     return rows.map((row) => (
       <tr key={row.id} className="transition-colors duration-150 hover:bg-[var(--color-bg-body)]">
@@ -137,7 +138,7 @@ export function DataTable<T extends { id: number }>({
       <thead>
         <tr>
           {head.map((title) => (
-            <Th key={title}>{title}</Th>
+            <Th key={title}>{t(title)}</Th>
           ))}
         </tr>
       </thead>
@@ -169,10 +170,10 @@ export function RowActions<T extends { id: number }, F extends object>({
       <div className="flex gap-2">
         {children}
         <ActionButton variant="edit" onClick={() => crud.openEdit(item)}>
-          Edit
+          {t("Edit")}
         </ActionButton>
         <ActionButton variant="delete" onClick={() => crud.destroy(item)}>
-          Delete
+          {t("Delete")}
         </ActionButton>
       </div>
     </Td>
@@ -195,7 +196,7 @@ export function Dialog({ title, subtitle, wide, onClose, children }: {
       ref={ref}
       onClose={onClose}
       aria-labelledby={titleId}
-      className={`m-auto max-h-[90vh] overflow-y-auto rounded-[22px_22px_6px_6px] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] backdrop:bg-[#35102f]/70 ${
+      className={`m-auto max-h-[90vh] overflow-y-auto rounded-[28px] bg-[var(--color-bg-surface)] text-[var(--color-text-primary)] backdrop:bg-[#0f3d26]/70 ${
         wide ? "w-[min(42rem,calc(100vw-2rem))]" : "w-[min(32rem,calc(100vw-2rem))]"
       }`}
     >
@@ -209,8 +210,8 @@ export function Dialog({ title, subtitle, wide, onClose, children }: {
         <button
           type="button"
           onClick={() => ref.current?.close()}
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-[6px] hover:bg-[var(--color-bg-surface-hover)]"
-          aria-label="Close"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] hover:bg-[var(--color-bg-surface-hover)]"
+          aria-label={t("Close")}
         >
           <Icon name="close" />
         </button>
@@ -232,16 +233,16 @@ export function CrudDialog<T extends { id: number }, F extends object>({
 }) {
   if (!crud.open) return null;
   return (
-    <Dialog title={`${crud.editing ? "Edit" : "New"} ${noun}`} onClose={crud.close}>
+    <Dialog title={t(`${crud.editing ? "Edit" : "New"} ${noun}`)} onClose={crud.close}>
       <form onSubmit={crud.submit} className="space-y-4">
         {crud.saveError && <ErrorMessage message={crud.saveError} />}
         {children}
         <div className="flex gap-2 pt-2">
           <button type="submit" disabled={crud.saving} className="btn-primary flex-1">
-            {crud.saving ? "Saving..." : "Save"}
+            {crud.saving ? t("Saving...") : t("Save")}
           </button>
           <button type="button" onClick={crud.close} className="btn-secondary flex-1">
-            Cancel
+            {t("Cancel")}
           </button>
         </div>
       </form>
@@ -282,10 +283,10 @@ export function Field<T extends { id: number }, F extends object>({
     if (options) {
       return (
         <select {...shared}>
-          <option value="">Select...</option>
+          <option value="">{t("Select...")}</option>
           {options.map((o) => (
             <option key={o.id} value={o.id}>
-              {o.name}
+              {t(o.name)}
             </option>
           ))}
         </select>

@@ -1,6 +1,6 @@
 # CONT · Institutional and educational content
 
-> Living spec. Source of truth for the expected behavior. Last review: 2027-01-01. ADRs: ADR-0023 (supersedes ADR-0022)
+> Living spec. Source of truth for the expected behavior. Last review: 2027-01-01. ADRs: ADR-0027 · ADR-0023 (supersedes ADR-0022)
 
 ## Goal
 
@@ -26,7 +26,9 @@ Visitor and users.
 | REQ-CONT-06 | The home, about and education pages shall be rendered to HTML on the server and stay readable without JavaScript. | The HTML of each contains its text; nothing is hidden with JavaScript disabled |
 | REQ-CONT-07 | Where an element scrolls into view, opens or appears, the interface shall animate it; when the system asks for reduced motion, it shall show the end state at once. | Elements end fully visible; with reduced motion nothing animates |
 | REQ-CONT-08 | Every page shall fit the width of a 390 px screen without sideways scrolling. | `scrollWidth` equals the window width on every route |
-| REQ-CONT-09 | The interface shall be in English and shall not use emoji as icons or pictures. | No emoji and none of the known Portuguese words in `web/src` |
+| REQ-CONT-09 | The interface shall be in English and in Brazilian Portuguese, chosen by the person or else by the browser, and shall not use emoji as icons or pictures. | `ecoshop_lang` cookie, then `Accept-Language`, then English; the button keeps the page; no emoji |
+| REQ-CONT-10 | When a visitor picks a habit on the home page, the landscape shall grow one plant for it; the choice stays in that browser and is never shown as an impact figure. | Six habits → six plants, kept after a reload |
+| REQ-CONT-11 | Every text of the interface, the sample catalog and the API messages it shows shall have a Portuguese translation; text typed by people stays as typed. | A text passed to `t()` without a translation fails the suite |
 
 ## Edge cases
 

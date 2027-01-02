@@ -4,8 +4,9 @@ import type { AddressLabel, StoreAddress } from "@/types/store";
 import { EmptyNotice, ErrorNotice } from "./parts/Notice";
 import { storeRequest, useStoreData } from "./parts/store/client";
 import { Loading, SimulationNotice, StorePage } from "./parts/store/ui";
+import { t } from "../i18n";
 
-const LABELS: Record<AddressLabel, string> = { HOME: "Home", WORK: "Work", OTHER: "Other" };
+const LABELS: Record<AddressLabel, string> = { HOME: "Home address", WORK: "Work", OTHER: "Other" };
 
 export default function AddressesPage() {
   const { data, error, reload } = useStoreData<{ addresses: StoreAddress[] }>("/api/addresses");
@@ -22,19 +23,19 @@ export default function AddressesPage() {
 
   const addresses = data?.addresses ?? [];
   return (
-    <StorePage title="Addresses" account>
+    <StorePage title={t("Addresses")} account>
       <SimulationNotice />
       {(problem ?? error) && (
         <div className="mb-6">
-          <ErrorNotice>{problem ?? error?.message}</ErrorNotice>
+          <ErrorNotice>{problem ?? t(error?.message)}</ErrorNotice>
         </div>
       )}
-      {!data && !error && <Loading what="your addresses" />}
+      {!data && !error && <Loading what={t("your addresses")} />}
       {data && (
         <>
           {addresses.length === 0 ? (
-            <EmptyNotice title="No address yet">
-              <p>The store makes one up: a person, a street and a city that do not exist.</p>
+            <EmptyNotice title={t("No address yet")}>
+              <p>{t("The store makes one up: a person, a street and a city that do not exist.")}</p>
             </EmptyNotice>
           ) : (
             <ul className="grid gap-4 md:grid-cols-2">
@@ -42,7 +43,7 @@ export default function AddressesPage() {
                 <li key={a.id} className="panel flex flex-col p-5">
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <label className="flex items-center gap-2 font-bold">
-                      Label
+                      {t("Label")}
                       <select
                         className="field !w-auto font-normal"
                         value={a.label}
@@ -51,12 +52,12 @@ export default function AddressesPage() {
                       >
                         {Object.entries(LABELS).map(([value, name]) => (
                           <option key={value} value={value}>
-                            {name}
+                            {t(name)}
                           </option>
                         ))}
                       </select>
                     </label>
-                    {a.isDefault && <span className="chip">Default</span>}
+                    {a.isDefault && <span className="chip">{t("Default")}</span>}
                   </div>
                   <p className="text-lg font-extrabold">{a.recipient}</p>
                   <p>{a.line}</p>
@@ -66,11 +67,11 @@ export default function AddressesPage() {
                   <div className="mt-auto flex flex-wrap gap-5 pt-3">
                     {!a.isDefault && (
                       <button type="button" disabled={busy} className="inline-link min-h-[44px]" onClick={() => run("PUT", `/api/addresses/${a.id}`, { isDefault: true })}>
-                        Make default
+                        {t("Make default")}
                       </button>
                     )}
                     <button type="button" disabled={busy} className="inline-link min-h-[44px]" onClick={() => run("DELETE", `/api/addresses/${a.id}`)}>
-                      Remove
+                      {t("Remove")}
                     </button>
                   </div>
                 </li>
@@ -78,9 +79,9 @@ export default function AddressesPage() {
             </ul>
           )}
           <button type="button" className="btn-primary mt-6" disabled={busy || addresses.length >= 5} onClick={() => run("POST", "/api/addresses", {})}>
-            Generate an address
+            {t("Generate an address")}
           </button>
-          {addresses.length >= 5 && <p className="mt-2">Five is the limit. Remove one to generate another.</p>}
+          {addresses.length >= 5 && <p className="mt-2">{t("Five is the limit. Remove one to generate another.")}</p>}
         </>
       )}
     </StorePage>

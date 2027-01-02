@@ -152,6 +152,13 @@ export const listProductsQuerySchema = z.object({
     .max(100, "name cannot exceed 100 characters")
     .optional()
     .transform((value) => value || undefined),
+  // REQ-CAT-13: other names for the same search, separated by "|". A page in another language
+  // shows translated names, and the catalog stores the original ones.
+  also: z
+    .string()
+    .max(1000, "also cannot exceed 1000 characters")
+    .optional()
+    .transform((value) => (value ?? "").split("|").map((v) => v.trim()).filter(Boolean).slice(0, 20)),
 });
 
 // Inferred types for use in the services

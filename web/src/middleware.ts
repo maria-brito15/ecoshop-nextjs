@@ -2,6 +2,12 @@
 import { defineMiddleware } from "astro:middleware";
 import { guardPage } from "./lib/guard";
 import { isProxied, proxy } from "./lib/proxy";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { LANG_COOKIE, pickLanguage, setLanguageSource, type Lang } from "./i18n";
+
+/** Language of each request: two people asking at the same time do not mix (ADR-0027). */
+const requestLanguage = new AsyncLocalStorage<Lang>();
+setLanguageSource(() => requestLanguage.getStore() ?? "en");
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname, search } = context.url;
@@ -26,5 +32,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
   });
   if (target) return context.redirect(target, 302);
 
-  return next();
+  const lang = pickLanguage(context.cookies.get(LANG_COOKIE)?.value, context.request.headers.get("accept-language"));
+  return requestLanguage.run(lang, async () => {
+    const res = await next();
+    if (!res.headers.get("content-type")?.startsWith("text/html")) return res;
+    // The page renders while it is read, so it is read here, where the language is known.
+    const page = new Response(await res.text(), res);
+    page.headers.append("Vary", "Accept-Language, Cookie");
+    return page;
+  });
 });

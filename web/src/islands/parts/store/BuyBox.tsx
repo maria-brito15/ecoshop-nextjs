@@ -6,6 +6,7 @@ import Icon from "../Icon";
 import { ErrorNotice } from "../Notice";
 import { storeRequest } from "./client";
 import { Quantity } from "./ui";
+import { t } from "../../../i18n";
 
 const MAX = 10;
 
@@ -34,7 +35,7 @@ function FavoriteButton({ productId }: { productId: number }) {
 
   return (
     <button type="button" onClick={toggle} disabled={busy} aria-pressed={on} className="btn-secondary">
-      <Icon name="heart" size={18} className={on ? "fill-current" : ""} /> {on ? "In your favorites" : "Add to favorites"}
+      <Icon name="heart" size={18} className={on ? "fill-current" : ""} /> {on ? t("In your favorites") : t("Add to favorites")}
     </button>
   );
 }
@@ -65,7 +66,7 @@ export default function BuyBox({ product }: { product: { id: number; name: strin
     return (
       <div className="mt-6">
         <p className="mb-4 text-[var(--color-text-secondary)]">
-          This brand is here as a catalog entry. You can only buy EcoShop’s own products.
+          {t("This brand is here as a catalog entry. You can only buy EcoShop’s own products.")}
         </p>
         <FavoriteButton productId={product.id} />
       </div>
@@ -75,36 +76,36 @@ export default function BuyBox({ product }: { product: { id: number; name: strin
   return (
     <div className="panel mt-7 p-5">
       <p className="mb-4 font-bold">
-        {product.stock === 0 ? "Sold out" : product.stock <= 5 ? `Only ${product.stock} left` : "In stock"}
+        {product.stock === 0 ? t("Sold out") : product.stock <= 5 ? t("Only {stock} left", { stock: product.stock }) : t("In stock")}
       </p>
       {product.stock > 0 && (
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <Quantity value={quantity} max={Math.min(MAX, product.stock)} disabled={busy} label={product.name} onChange={setQuantity} />
+          <Quantity value={quantity} max={Math.min(MAX, product.stock)} disabled={busy} label={t(product.name)} onChange={setQuantity} />
           <button type="button" className="btn-primary flex-1" disabled={busy} onClick={() => add(true)}>
-            Buy now
+            {t("Buy now")}
           </button>
           <button type="button" className="btn-secondary flex-1 whitespace-nowrap" disabled={busy} onClick={() => add(false)}>
-            <Icon name="bag" size={18} /> Add to cart
+            <Icon name="bag" size={18} /> {t("Add to cart")}
           </button>
         </div>
       )}
       <div role="status">
         {added !== null && (
           <p className="mb-3">
-            You have {added} in the cart.{" "}
+            {t("You have")} {added} {t("in the cart.")}{" "}
             <a href="/cart" className="inline-link">
-              Open the cart
+              {t("Open the cart")}
             </a>
           </p>
         )}
       </div>
       {error && (
         <div className="mb-3">
-          <ErrorNotice title="Not added">{error}</ErrorNotice>
+          <ErrorNotice title={t("Not added")}>{error}</ErrorNotice>
         </div>
       )}
       <FavoriteButton productId={product.id} />
-      <p className="mt-4 text-[var(--color-text-secondary)]">Simulated purchase: nothing is charged or delivered.</p>
+      <p className="mt-4 text-[var(--color-text-secondary)]">{t("Simulated purchase: nothing is charged or delivered.")}</p>
     </div>
   );
 }

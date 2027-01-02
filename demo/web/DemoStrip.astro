@@ -1,18 +1,19 @@
 ---
 // Under the header of every page: what this is, and the state of the in-browser database.
+import { t } from "../i18n";
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 
 <div class="deep on-deep demo-strip">
   <div class="container-eco flex flex-wrap items-center justify-between gap-x-6 py-1.5">
     <p>
-      <strong class="mr-1">Demo.</strong>
-      <span data-when="opening">Opening the store in your browser. The first time takes a few seconds.</span>
-      <span data-when="other-tab">EcoShop is open in another tab, so what you do in this one is not kept.</span>
-      <span data-when="failed">The database did not open. Reload the page to try again.</span>
-      <span data-when="ready">It runs in your browser. Nothing is charged and nothing is sent.</span>
+      <strong class="mr-1">{t("Demo.")}</strong>
+      <span data-when="opening">{t("Opening the store in your browser. The first time takes a few seconds.")}</span>
+      <span data-when="other-tab">{t("EcoShop is open in another tab, so what you do in this one is not kept.")}</span>
+      <span data-when="failed">{t("The database did not open. Reload the page to try again.")}</span>
+      <span data-when="ready">{t("It runs in your browser. Nothing is charged and nothing is sent.")}</span>
     </p>
-    <a href={`${base}/demo/`} class="inline-link inline-flex min-h-[44px] items-center">Accounts and tour</a>
+    <a href={`${base}/demo/`} class="inline-link inline-flex min-h-[44px] items-center">{t("Accounts and tour")}</a>
   </div>
 </div>
 <style is:global>

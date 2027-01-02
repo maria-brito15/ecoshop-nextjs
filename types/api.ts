@@ -58,6 +58,7 @@ export type ScanResponse = ScanResult;
  */
 export interface ChatBody {
   message: string;
+  language?: "en" | "pt";
   history?: {
     role: "user" | "model";
     parts: { text: string }[];

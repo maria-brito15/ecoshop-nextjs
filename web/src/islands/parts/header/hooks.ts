@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchSession, type SessionUser } from "@/lib/hooks/session";
 import type { Cart } from "@/types/store";
-import { CART_CHANGED } from "../store/client";
+import type { NotificationsResponse } from "@/types/notification";
+import { CART_CHANGED, NOTICES_CHANGED } from "../store/client";
 
 const STORAGE_KEY = "ecoShopTheme";
 
@@ -48,22 +49,27 @@ export function useDarkMode() {
   return { isDark, toggle };
 }
 
-/** Units in the cart; asked only when someone is signed in. */
-export function useCartCount(signedIn: boolean) {
+/** A number of the header; asked only when someone is signed in, and again on each `event`. */
+function useCount<T>(signedIn: boolean, url: string, event: string, read: (data: T) => number) {
   const [count, setCount] = useState(0);
   useEffect(() => {
     if (!signedIn) return setCount(0);
     const load = () =>
-      void fetch("/api/cart", { credentials: "include" })
+      void fetch(url, { credentials: "include" })
         .then((res) => (res.ok ? res.json() : null))
-        .then((data: { cart: Cart } | null) => data && setCount(data.cart.count))
+        .then((data: T | null) => data && setCount(read(data)))
         .catch(() => {});
     load();
-    window.addEventListener(CART_CHANGED, load);
-    return () => window.removeEventListener(CART_CHANGED, load);
-  }, [signedIn]);
+    window.addEventListener(event, load);
+    return () => window.removeEventListener(event, load);
+  }, [signedIn, url, event, read]);
   return count;
 }
+
+const units = (data: { cart: Cart }) => data.cart.count;
+const unreadNotices = (data: NotificationsResponse) => data.unread;
+export const useCartCount = (signedIn: boolean) => useCount(signedIn, "/api/cart", CART_CHANGED, units);
+export const useUnread = (signedIn: boolean) => useCount(signedIn, "/api/notifications", NOTICES_CHANGED, unreadNotices);
 
 /** Who is signed in, asked again on every page change. */
 export function useSession(pathname: string) {

@@ -37,9 +37,10 @@ import {
 } from "@/lib/ai/providers/gemini-chat";
 import { requireAuth } from "@/app/_middleware/auth";
 import { getSession } from "@/lib/auth";
+import { ANSWER_LANGUAGES, type AnswerLanguage } from "@/lib/ai/language";
 import { rateLimit } from "@/lib/rate-limit";
 
-const SYSTEM_PROMPT = `You are an expert assistant in sustainability and recycling for EcoShop. Answer in English. Be objective and informative. Give practical tips on proper disposal, recycling and sustainable alternatives.`;
+const systemPrompt = (language: AnswerLanguage) => `You are an expert assistant in sustainability and recycling for EcoShop. Answer in ${ANSWER_LANGUAGES[language]}. Be objective and informative. Give practical tips on proper disposal, recycling and sustainable alternatives.`;
 
 /**
  * POST /api/ai/chat - Chat with the AI assistant
@@ -79,7 +80,7 @@ export async function POST(req: NextRequest) {
     const parsed = chatSchema.safeParse(body);
     if (!parsed.success) return ERRORS.invalidData(parsed.error.flatten());
 
-    const { message, history } = parsed.data;
+    const { message, history, language } = parsed.data;
 
     if (!isGeminiConfigured()) {
       return NextResponse.json(
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest) {
     }
 
     const contents = [
-      { role: "user", parts: [{ text: SYSTEM_PROMPT }] },
+      { role: "user", parts: [{ text: systemPrompt(language) }] },
       {
         role: "model",
         parts: [

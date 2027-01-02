@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 export type Result<T> = { data: T; error: null; status: number } | { data: null; error: string; status: number };
 
 export const CART_CHANGED = "ecoshop:cart";
+export const NOTICES_CHANGED = "ecoshop:notices";
 
 async function send(method: string, url: string, body?: unknown): Promise<Response> {
   return fetch(url, {
@@ -29,6 +30,7 @@ export async function storeRequest<T>(method: "GET" | "POST" | "PUT" | "DELETE",
     const json = (await res.json()) as T & { error?: string };
     if (!res.ok) return { data: null, error: json.error ?? "Something went wrong", status: res.status };
     if (method !== "GET" && (url === "/api/cart" || url.startsWith("/api/orders"))) window.dispatchEvent(new Event(CART_CHANGED));
+    if (method !== "GET" && (url === "/api/notifications" || url.startsWith("/api/orders"))) window.dispatchEvent(new Event(NOTICES_CHANGED));
     return { data: json, error: null, status: res.status };
   } catch {
     return { data: null, error: "Connection failure. Try again.", status: 0 };

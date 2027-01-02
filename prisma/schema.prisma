@@ -32,6 +32,11 @@ model User {
   addresses Address[]
   orders    Order[]
 
+  // What this person wants to be told about (spec 022).
+  notifyOrders    Boolean        @default(true) @map("notify_orders")
+  notifyFavorites Boolean        @default(true) @map("notify_favorites")
+  notifications   Notification[]
+
   @@map("users")
 }
 
@@ -250,4 +255,32 @@ model Payment {
 
   @@index([orderId])
   @@map("payments")
+}
+
+// ---------------------------------------------------------------------------
+// Notices shown inside the site (spec 022). Nothing is sent by email or phone.
+// ---------------------------------------------------------------------------
+
+enum NotificationKind {
+  ORDER_PAID
+  ORDER_SHIPPED
+  ORDER_DELIVERED
+  ORDER_CANCELED
+  BACK_IN_STOCK
+  PRICE_DROP
+}
+
+/// `subject` and `link` are a snapshot: the notice stays readable if the product is deleted.
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int              @map("user_id")
+  kind      NotificationKind
+  subject   String
+  link      String
+  createdAt DateTime         @default(now()) @map("created_at")
+  readAt    DateTime?        @map("read_at")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, id])
+  @@map("notifications")
 }

@@ -1,77 +1,91 @@
 @import "tailwindcss";
 @import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/gabarito";
 
-/* Spec 018: the interface is a clothing label. Blush and plum carry the brand,
-   material swatches carry the colour, and green is not used as decoration. */
+/* Spec 022: the interface is a garden. Leaf, lime and sun carry the brand; the product
+   labels keep their material swatches. */
 @custom-variant dark (&:where(.dark-mode, .dark-mode *));
 
 @theme {
-  --color-bg-body: #fff6f7;
+  --color-bg-body: #f4faec;
   --color-bg-surface: #ffffff;
-  --color-bg-surface-hover: #ffe9ed;
+  --color-bg-surface-hover: #e4f3d3;
 
-  --color-text-primary: #35102f;
-  --color-text-secondary: #6a4562;
-  --color-text-tertiary: #7d5975;
+  --color-text-primary: #12301d;
+  --color-text-secondary: #3d5b47;
+  --color-text-tertiary: #4f6b58;
 
-  --color-border: #ecccd4;
-  --color-border-hover: #c98fa4;
+  --color-border: #cfe3bd;
+  --color-border-hover: #86ad7c;
 
   /* Fill for actions (always with white text) and its text-safe partner. */
-  --color-primary: #c2185b;
-  --color-primary-hover: #9f1049;
-  --color-link: #b01552;
-  --color-primary-light: #ffdfe5;
-  --color-primary-dark: #35102f;
+  --color-primary: #15803d;
+  --color-primary-hover: #0f5f2e;
+  --color-link: #106230;
+  --color-primary-light: #dcf2c4;
+  --color-primary-dark: #0f3d26;
 
   /* Large flat fields. */
-  --color-band: #ffc9d2;
-  --color-band-shade: #f29db0;
-  --color-deep: #35102f;
+  --color-band: #c8ee8f;
+  --color-band-shade: #9fd15f;
+  --color-deep: #0f3d26;
+  --color-sun: #ffc83d;
+  --color-petal: #ff8a66;
 
-  --color-success: #1c6b57;
+  /* Hills of the garden, from the far one to the near one. */
+  --color-hill-3: #8fce5a;
+  --color-hill-2: #4aa64b;
+  --color-hill-1: #1d7a3e;
+
+  --color-success: #166b41;
   --color-warning: #8a5200;
   --color-error: #b3261e;
 
-  --font-display: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Gabarito Variable", system-ui, sans-serif;
   --font-body: "Hanken Grotesk Variable", system-ui, sans-serif;
 
   --spacing-header: 72px;
 
-  --radius-pill: 6px;
-  --radius-card: 10px;
-  --radius-btn: 6px;
+  --radius-pill: 99px;
+  --radius-card: 24px;
+  --radius-btn: 99px;
+  --radius-field: 14px;
 
-  --shadow-card: 0 1px 0 rgba(53, 16, 47, 0.08);
-  --shadow-xl: 0 18px 48px rgba(53, 16, 47, 0.24);
-  --shadow-lg: 0 12px 32px rgba(53, 16, 47, 0.18);
+  --shadow-card: 0 1px 0 rgba(15, 61, 38, 0.08);
+  --shadow-xl: 0 18px 48px rgba(15, 61, 38, 0.24);
+  --shadow-lg: 0 12px 32px rgba(15, 61, 38, 0.18);
   --shadow-btn: none;
 }
 
 .dark-mode {
   color-scheme: dark;
-  --color-bg-body: #1e0a1b;
-  --color-bg-surface: #2c1028;
-  --color-bg-surface-hover: #43193c;
+  --color-bg-body: #0a1c12;
+  --color-bg-surface: #12291b;
+  --color-bg-surface-hover: #1c3d28;
 
-  --color-text-primary: #fff0f3;
-  --color-text-secondary: #e6c3d2;
-  --color-text-tertiary: #c9a3ba;
+  --color-text-primary: #effbe6;
+  --color-text-secondary: #bcd6bd;
+  --color-text-tertiary: #9dbb9f;
 
-  --color-border: #5b2d52;
-  --color-border-hover: #8d5480;
+  --color-border: #264a33;
+  --color-border-hover: #56865f;
 
-  --color-primary: #cf2767;
-  --color-primary-hover: #b01552;
-  --color-link: #ffa3bb;
-  --color-primary-light: #4d1b44;
-  --color-primary-dark: #ffdfe5;
+  --color-primary: #1a7a3c;
+  --color-primary-hover: #146030;
+  --color-link: #a9e873;
+  --color-primary-light: #1e4a2d;
+  --color-primary-dark: #dcf2c4;
 
-  --color-band: #4a1a42;
-  --color-band-shade: #6d2c60;
-  --color-deep: #12050f;
+  --color-band: #16402a;
+  --color-band-shade: #2a5d3d;
+  --color-deep: #06130b;
+  --color-sun: #f2c14e;
 
-  --color-success: #7fd6bd;
+  --color-hill-3: #246340;
+  --color-hill-2: #1a5234;
+  --color-hill-1: #114028;
+
+  --color-success: #7fd6a0;
   --color-warning: #f2c070;
   --color-error: #ff9c94;
 }
@@ -104,7 +118,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 850;
+    font-weight: 750;
     line-height: 1.08;
     letter-spacing: -0.025em;
     color: inherit;
@@ -132,7 +146,7 @@
   }
 
   .on-deep :focus-visible {
-    outline-color: #ffc9d2;
+    outline-color: #ffc83d;
   }
 }
 
@@ -155,17 +169,17 @@
 
 @layer components {
   .headline {
-    font-weight: 900;
+    font-weight: 800;
     font-size: clamp(2.75rem, 7.4vw, 6rem);
-    line-height: 0.95;
-    letter-spacing: -0.045em;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
   }
 
   .section-title {
-    font-weight: 900;
+    font-weight: 800;
     font-size: clamp(2rem, 4vw, 2.9rem);
     line-height: 1;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.02em;
   }
 
   .band {
@@ -225,8 +239,8 @@
   }
 
   .btn-light {
-    background-color: #ffc9d2;
-    color: #35102f;
+    background-color: #c8ee8f;
+    color: #0f3d26;
 
     &:hover:not(:disabled) {
       background-color: #ffffff;
@@ -245,7 +259,7 @@
   }
 
   .deep .inline-link {
-    color: #ffc9d2;
+    color: #c8ee8f;
   }
 
   .field {
@@ -253,7 +267,7 @@
     min-height: 48px;
     padding: 0.65rem 0.9rem;
     border: 2px solid var(--color-border-hover);
-    border-radius: var(--radius-btn);
+    border-radius: var(--radius-field);
     background-color: var(--color-bg-surface);
     color: var(--color-text-primary);
     font: inherit;
@@ -270,6 +284,22 @@
     }
   }
 
+  .switch {
+    appearance: none;
+    flex: none;
+    width: 56px;
+    height: 32px;
+    border: 2px solid var(--color-text-secondary);
+    border-radius: 99px;
+    background: radial-gradient(circle at 14px 50%, var(--color-text-secondary) 9px, transparent 10px) var(--color-bg-surface);
+    cursor: pointer;
+
+    &:checked {
+      border-color: var(--color-primary);
+      background: radial-gradient(circle at 38px 50%, #ffffff 9px, transparent 10px) var(--color-primary);
+    }
+  }
+
   .panel {
     background-color: var(--color-bg-surface);
     border: 2px solid var(--color-border);
@@ -281,7 +311,7 @@
     align-items: center;
     padding: 0.25rem 0.7rem;
     border-radius: 99px;
-    background-color: #35102f;
+    background-color: #0f3d26;
     color: #ffffff;
     font-size: 0.875rem;
     font-weight: 650;
@@ -289,8 +319,8 @@
   }
 
   .dark-mode .chip {
-    background-color: #ffc9d2;
-    color: #35102f;
+    background-color: #c8ee8f;
+    color: #0f3d26;
   }
 
   .main-header {
@@ -330,7 +360,7 @@
     flex-direction: column;
     height: 100%;
     color: var(--color-text-primary);
-    border-radius: 22px 22px 6px 6px;
+    border-radius: 26px;
     transform-origin: 50% 28px;
     transition: transform 0.25s ease;
   }
@@ -343,7 +373,7 @@
     position: relative;
     height: 200px;
     overflow: hidden;
-    border-radius: 22px 22px 0 0;
+    border-radius: 26px 26px 0 0;
     -webkit-mask: radial-gradient(circle at 50% 30px, transparent 11px, #000 12px);
     mask: radial-gradient(circle at 50% 30px, transparent 11px, #000 12px);
   }
@@ -374,7 +404,7 @@
     gap: 0.35rem;
     padding: 1.15rem 1.2rem 1.25rem;
     background-color: var(--color-bg-surface);
-    border-radius: 0 0 6px 6px;
+    border-radius: 0 0 26px 26px;
   }
 
   /* ---- Material swatches --------------------------------------------------- */
@@ -458,8 +488,8 @@
     background-image: repeating-linear-gradient(90deg, #c99d6c 0 7px, #ab7f4f 7px 10px);
   }
   .swatch-blank {
-    background-color: #d9a3c0;
-    background-image: repeating-linear-gradient(-45deg, #d9a3c0 0 14px, #e6bcd2 14px 28px);
+    background-color: #a9d68a;
+    background-image: repeating-linear-gradient(-45deg, #a9d68a 0 14px, #bfe3a4 14px 28px);
   }
 
   /* Initial state; motion animates it in (web/src/islands/motion/useScrollReveal.ts). */
@@ -471,6 +501,35 @@
   .animate-on-scroll.visible {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* ---- The garden (spec 022) ------------------------------------------------ */
+.plant {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plant {
+    animation: grow 0.9s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+  .sway {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: sway 5s ease-in-out 1s infinite alternate;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2.5deg);
   }
 }
 

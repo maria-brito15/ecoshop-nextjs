@@ -13,17 +13,21 @@ Catálogo de produtos sustentáveis com um identificador de materiais por IA. Os
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![Gemini API](https://img.shields.io/badge/Gemini_API-8E75B2?logo=googlegemini&logoColor=white)
 
-**Demonstração:** https://maria-brito15.github.io/ecoshop-nextjs/
+**Demonstração:** https://maria-brito15.github.io/ecoshop-nextjs/pt/ ([em inglês](https://maria-brito15.github.io/ecoshop-nextjs/))
 
 > **Status:** em desenvolvimento, fora de produção. O que já existe e o que falta está em [`docs/capabilities/`](docs/capabilities/README.md).
 
-<img src="prints/home.png" alt="Página inicial do EcoShop" width="420" />
-<img src="prints/checkout.png" alt="Pedido aguardando um Pix simulado" width="420" />
+<img src="prints/home-pt.png" alt="Página inicial do EcoShop" width="420" />
+<img src="prints/account-pt.png" alt="Conta com dados pessoais, acesso e avisos" width="420" />
+<img src="prints/checkout-pt.png" alt="Pedido aguardando um Pix simulado" width="420" />
 
 ## Funcionalidades
 
 - Catálogo com busca, filtro por categoria e página de cada produto, com certificações
-- Cadastro, login e perfil de usuário
+- Cadastro, login e conta com dados pessoais, troca de e-mail e senha, e escolha de avisos
+- Notificações no site sobre pedidos e favoritos
+- Interface em português e inglês, com tema claro e escuro
+- Página inicial com um jardim que cresce com os hábitos que a pessoa escolhe
 - Loja simulada: favoritos, carrinho, endereço, frete, Pix, cartão, PayPal, boleto, recibo e acompanhamento do pedido
 - Painel administrativo de pedidos, produtos, estoque, categorias, marcas e certificados
 - EcoScan: identifica o material de uma foto e explica a sustentabilidade dele
@@ -46,11 +50,11 @@ Os motivos estão na [ADR-0025](docs/architecture/adr/0025-simulated-store-for-o
 
 ### A demonstração
 
-[A demonstração](https://maria-brito15.github.io/ecoshop-nextjs/) tem todas as funcionalidades e abre sem instalar nada. Ela fica no GitHub Pages, que é gratuito, mas só serve arquivos: hospedar a API, o PostgreSQL e o Redis custaria dinheiro. Por isso, a API e o banco de dados rodam dentro do navegador de quem visita.
+[A demonstração](https://maria-brito15.github.io/ecoshop-nextjs/pt/) tem todas as funcionalidades e abre sem instalar nada. Ela fica no GitHub Pages, que é gratuito, mas só serve arquivos: hospedar a API, o PostgreSQL e o Redis custaria dinheiro. Por isso, a API e o banco de dados rodam dentro do navegador de quem visita.
 
 - As páginas, as rotas da API, as regras, as migrações e os dados iniciais são os mesmos do aplicativo.
 - O Redis, a pasta de fotos, o EcoScan e a conversa são substituídos. O EcoScan e a conversa dão respostas de exemplo, com aviso.
-- O que cada pessoa faz fica só no navegador dela.
+- O que cada pessoa faz fica só no navegador dela, e é o mesmo nos dois idiomas.
 
 O comando `npm run demo:build` gera o site em `.demo/out`. Os motivos estão na [ADR-0026](docs/architecture/adr/0026-static-demo-running-the-api-in-the-browser.md).
 
@@ -145,7 +149,7 @@ O `npm test` precisa do PostgreSQL e do Redis. Use um banco separado, pois os te
 
 Situação verificada em 01/01/2027, requisito por requisito em [`docs/capabilities/`](docs/capabilities/README.md):
 
-- Dos 221 testes de integração, 220 passam e 1 é ignorado.
+- Dos 233 testes de integração, 232 passam e 1 é ignorado.
 - Só a demonstração está no ar. A versão completa precisa de um servidor para a API, o PostgreSQL e o Redis.
 - A integração real com o Azure Custom Vision e com o Gemini não foi testada.
 - A loja não tem cupons, avaliações nem devoluções, e exige uma conta para comprar.

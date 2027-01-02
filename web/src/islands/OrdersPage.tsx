@@ -4,20 +4,21 @@ import { formatPrice } from "../lib/material";
 import { EmptyNotice, ErrorNotice } from "./parts/Notice";
 import { useStoreData } from "./parts/store/client";
 import { Loading, SimulationNotice, StatusChip, StorePage, Thumb, shortDate } from "./parts/store/ui";
+import { t } from "../i18n";
 
 export default function OrdersPage() {
   const { data, error } = useStoreData<{ orders: StoreOrder[] }>("/api/orders");
   return (
-    <StorePage title="My orders" account>
+    <StorePage title={t("My orders")} account>
       <SimulationNotice />
       {error ? (
-        <ErrorNotice>{error.message}</ErrorNotice>
+        <ErrorNotice>{t(error.message)}</ErrorNotice>
       ) : !data ? (
-        <Loading what="your orders" />
+        <Loading what={t("your orders")} />
       ) : data.orders.length === 0 ? (
-        <EmptyNotice title="No orders yet">
+        <EmptyNotice title={t("No orders yet")}>
           <a href="/products?store=1" className="btn-primary">
-            See what is for sale
+            {t("See what is for sale")}
           </a>
         </EmptyNotice>
       ) : (

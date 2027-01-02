@@ -20,3 +20,4 @@ The browser walk is a script outside the repository: ◐ marks what has no autom
 | REQ-DEMO-10 | ◐ | manual: 2027-01-01 browser walk over the built site: `/cart` signed out, `/dashboard` as a customer | 2027-01-01 |
 | REQ-DEMO-11 | ✅ | test: tests/integration/demo.test.ts | 2027-01-01 |
 | REQ-DEMO-12 | ◐ | manual: 2027-01-01 browser walk over the built site: 16 pages at 1360 light, 390 light and 390 dark; axe does not replace a test with a screen reader | 2027-01-01 |
+| REQ-DEMO-13 | ◐ | manual: 2027-01-01 browser walk over the built site: language button keeps the page; an email changed in `/pt/` shows in `/` | 2027-01-01 |

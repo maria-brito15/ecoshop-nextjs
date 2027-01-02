@@ -2,6 +2,7 @@
 // it is built today.
 import Link from "next/link";
 import { useScrollReveal } from "./motion/useScrollReveal";
+import { t } from "../i18n";
 
 const TEAM = [
   {
@@ -55,7 +56,7 @@ function Social({ href, label, path }: { href: string; label: string; path: stri
       target="_blank"
       rel="noopener noreferrer"
       aria-label={label}
-      className="grid h-11 w-11 place-items-center rounded-[6px] hover:bg-[var(--color-band)]"
+      className="grid h-11 w-11 place-items-center rounded-[14px] hover:bg-[var(--color-band)]"
     >
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true">
         <path d={path} />
@@ -71,48 +72,45 @@ export default function AboutPage() {
     <main>
       <section className="band">
         <div className="container-eco pb-16 pt-10 md:pb-20 md:pt-16">
-          <h1 className="headline">About EcoShop</h1>
+          <h1 className="headline">{t("About EcoShop")}</h1>
           <p className="mt-6 max-w-[34em] text-xl">
-            Academic project, finalist among the best works of its semester at PUC Minas. A team built it in Java. Later one
-            of them rebuilt it from scratch.
+            {t("Academic project, finalist among the best works of its semester at PUC Minas. A team built it in Java. Later one of them rebuilt it from scratch.")}
           </p>
         </div>
       </section>
 
       <section className="container-eco grid gap-x-16 gap-y-10 py-16 md:py-20 lg:grid-cols-2">
         <div className="animate-on-scroll">
-          <h2 className="section-title">Why it exists</h2>
+          <h2 className="section-title">{t("Why it exists")}</h2>
           <p className="mt-5 max-w-[34em] text-xl">
-            People who want to buy better struggle to compare products. A package can say “eco” on the front
-            and keep what it is made of in small type on the back.
+            {t("People who want to buy better struggle to compare products. A package can say “eco” on the front and keep what it is made of in small type on the back.")}
           </p>
           <p className="mt-4 max-w-[36em] text-[var(--color-text-secondary)]">
-            EcoShop turns the label around. The material comes first, followed by the maker and the certificates, each with the
-            body that issued it. The project relates to two UN goals: climate action (SDG 13) and life on land (SDG 15).
+            {t("EcoShop turns the label around. The material comes first, followed by the maker and the certificates, each with the body that issued it. The project relates to two UN goals: climate action (SDG 13) and life on land (SDG 15).")}
           </p>
         </div>
         <figure className="animate-on-scroll">
           <img
             src="/evento.png"
-            alt="Stage of the PUC Minas awards for the best course projects"
-            className="w-full rounded-[22px_22px_6px_6px]"
+            alt={t("Stage of the PUC Minas awards for the best course projects")}
+            className="w-full rounded-[28px]"
           />
           <figcaption className="mt-3 text-[var(--color-text-secondary)]">
-            Awards for the best course projects, PUC Minas, second semester of 2025. EcoShop was a finalist.
+            {t("Awards for the best course projects, PUC Minas, second semester of 2025. EcoShop was a finalist.")}
           </figcaption>
         </figure>
       </section>
 
       <section className="deep on-deep">
         <div className="container-eco py-16 md:py-20">
-          <h2 className="section-title mb-8">Four sprints</h2>
+          <h2 className="section-title mb-8">{t("Four sprints")}</h2>
           <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {SPRINTS.map((sprint, i) => (
-              <li key={sprint.title} className="stitch border-[#ffc9d2] pt-4">
+              <li key={sprint.title} className="stitch border-[#c8ee8f] pt-4">
                 <h3 className="text-2xl">
-                  {i + 1}. {sprint.title}
+                  {i + 1}. {t(sprint.title)}
                 </h3>
-                <p className="mt-2 text-[#f3cfdb]">{sprint.text}</p>
+                <p className="mt-2 text-[#d3ebc4]">{t(sprint.text)}</p>
               </li>
             ))}
           </ol>
@@ -120,17 +118,17 @@ export default function AboutPage() {
       </section>
 
       <section className="container-eco py-16 md:py-20">
-        <h2 className="section-title mb-8">Then and now</h2>
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison of the two versions">
+        <h2 className="section-title mb-8">{t("Then and now")}</h2>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("Comparison of the two versions")}>
           <table className="w-full min-w-[40rem] border-collapse text-left">
             <thead>
               <tr className="text-xl">
                 <td className="w-32" />
                 <th scope="col" className="py-3 pr-6 font-extrabold">
-                  2025, original
+                  {t("2025, original")}
                 </th>
                 <th scope="col" className="bg-[var(--color-band)] px-5 py-3 font-extrabold">
-                  Today
+                  {t("Today")}
                 </th>
               </tr>
             </thead>
@@ -138,10 +136,10 @@ export default function AboutPage() {
               {COMPARISON.map(([topic, before, after]) => (
                 <tr key={topic} className="stitch border-[var(--color-border-hover)]">
                   <th scope="row" className="py-4 pr-5 align-top font-bold">
-                    {topic}
+                    {t(topic)}
                   </th>
-                  <td className="py-4 pr-6 align-top text-[var(--color-text-secondary)]">{before}</td>
-                  <td className="bg-[var(--color-band)] px-5 py-4 align-top font-semibold">{after}</td>
+                  <td className="py-4 pr-6 align-top text-[var(--color-text-secondary)]">{t(before)}</td>
+                  <td className="bg-[var(--color-band)] px-5 py-4 align-top font-semibold">{t(after)}</td>
                 </tr>
               ))}
             </tbody>
@@ -150,7 +148,7 @@ export default function AboutPage() {
       </section>
 
       <section className="container-eco pb-16 md:pb-20">
-        <h2 className="section-title mb-6">The original team</h2>
+        <h2 className="section-title mb-6">{t("The original team")}</h2>
         <ul className="grid gap-x-12 md:grid-cols-2">
           {TEAM.map((member) => (
             <li
@@ -159,22 +157,22 @@ export default function AboutPage() {
             >
               <span className="text-xl font-extrabold tracking-[-0.02em]">{member.name}</span>
               <span className="flex">
-                <Social href={member.linkedin} label={`${member.name} on LinkedIn`} path={LINKEDIN} />
-                <Social href={member.github} label={`${member.name} on GitHub`} path={GITHUB} />
+                <Social href={member.linkedin} label={t("{name} on LinkedIn", { name: member.name })} path={LINKEDIN} />
+                <Social href={member.github} label={t("{name} on GitHub", { name: member.name })} path={GITHUB} />
               </span>
             </li>
           ))}
         </ul>
         <p className="mt-6 text-[var(--color-text-secondary)]">
-          Advisors: Prof. Amália Soares Vieira de Vasconcelos and Prof. Rommel Vieira Carneiro.
+          {t("Advisors: Prof. Amália Soares Vieira de Vasconcelos and Prof. Rommel Vieira Carneiro.")}
         </p>
       </section>
 
       <section className="band">
         <div className="container-eco flex flex-wrap items-center justify-between gap-x-12 gap-y-6 py-14">
-          <h2 className="section-title">See how a label reads</h2>
+          <h2 className="section-title">{t("See how a label reads")}</h2>
           <Link href="/products" className="btn-primary">
-            See the products
+            {t("See the products")}
           </Link>
         </div>
       </section>

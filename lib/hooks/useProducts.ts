@@ -47,6 +47,8 @@ export interface ListProductsFilters {
   brandId?: number;
   maxPrice?: number;
   sort?: ProductOrder;
+  /** Original names that match the search in the language of the page (REQ-CAT-13). */
+  also?: string[];
 }
 
 /**
@@ -86,6 +88,7 @@ export function useListProducts(
   if (name) params.set("name", name);
   if (filters?.brandId) params.set("brandId", String(filters.brandId));
   if (filters?.maxPrice) params.set("maxPrice", String(filters.maxPrice));
+  if (name && filters?.also?.length) params.set("also", filters.also.join("|"));
   if (filters?.sort) params.set("sort", filters.sort);
 
   return useFetch<ListProductsResponse>(`/api/products?${params}`);

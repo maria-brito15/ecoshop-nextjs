@@ -20,10 +20,11 @@
 export const dynamic = "force-dynamic";
 
 import { NextRequest, NextResponse } from "next/server";
-import { getSession } from "@/lib/auth";
+import { getSession, setSessionCookies } from "@/lib/auth";
 import { ERRORS, mapError } from "@/lib/http/responses";
 import { routeId } from "@/lib/http/params";
 import { updateUserSchema } from "@/lib/schemas/user";
+import { startSession } from "@/services/session.service";
 import {
   getUser,
   updateUser,
@@ -100,7 +101,12 @@ export async function PUT(
     if (!parsed.success) return ERRORS.invalidData(parsed.error.flatten());
 
     const user = await updateUser(id, parsed.data, session.id);
-    return NextResponse.json({ user });
+    const res = NextResponse.json({ user });
+    // REQ-PERF-08: a new password ends every session; this one goes on with new cookies.
+    if (parsed.data.password && session.id === id) {
+      setSessionCookies(res, await startSession({ id, email: user.email, type: user.type }));
+    }
+    return res;
   } catch (err) {
     return mapError(err, "User") ?? ERRORS.internal("update user", err);
   }

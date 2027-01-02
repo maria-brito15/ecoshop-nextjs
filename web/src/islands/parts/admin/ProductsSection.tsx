@@ -9,6 +9,7 @@ import { formatPrice } from "../../../lib/material";
 import PhotosDialog from "./PhotosDialog";
 import { ActionButton, CrudDialog, DataTable, ErrorMessage, Field, RowActions, SectionHeader, Td } from "./ui";
 import { useCrud } from "./useCrud";
+import { t } from "../../../i18n";
 
 /** Largest page the API gives (REQ-CAT-05). */
 const MAX_ROWS = 100;
@@ -39,8 +40,8 @@ function CertificatePicker({ selected, onChange }: { selected: number[]; onChang
   const toggle = (id: number) => onChange(selected.includes(id) ? selected.filter((c) => c !== id) : [...selected, id]);
   return (
     <fieldset>
-      <legend className="mb-1.5 font-bold">Certificates</legend>
-      {certificates.length === 0 && <p className="text-[var(--color-text-secondary)]">No certificates registered yet.</p>}
+      <legend className="mb-1.5 font-bold">{t("Certificates")}</legend>
+      {certificates.length === 0 && <p className="text-[var(--color-text-secondary)]">{t("No certificates registered yet.")}</p>}
       <div className="max-h-44 overflow-y-auto">
         {certificates.map((c) => (
           <label key={c.id} className="flex min-h-[44px] cursor-pointer items-center gap-3">
@@ -50,7 +51,7 @@ function CertificatePicker({ selected, onChange }: { selected: number[]; onChang
               onChange={() => toggle(c.id)}
               className="h-5 w-5 accent-[var(--color-primary)]"
             />
-            {c.name}
+            {t(c.name)}
           </label>
         ))}
       </div>
@@ -78,35 +79,35 @@ export default function ProductsSection() {
   return (
     <section>
       {crud.deleteError && <ErrorMessage message={crud.deleteError} />}
-      <SectionHeader title="Product List" onAdd={crud.openNew} addLabel="New Product" />
+      <SectionHeader title={t("Product List")} onAdd={crud.openNew} addLabel={t("New Product")} />
       <DataTable
         head={["Name", "Price", "Category", "Brand", "Actions"]}
         rows={data?.products ?? []}
         loading={loading}
         error={error}
-        empty="No products registered"
+        empty={t("No products registered")}
       >
         {(p) => (
           <>
-            <Td>{p.name}</Td>
+            <Td>{t(p.name)}</Td>
             <Td>{formatPrice(p.price)}</Td>
-            <Td>{p.category?.name || "Category not set"}</Td>
-            <Td>{p.brand?.name || "Brand not set"}</Td>
+            <Td>{t(p.category?.name) || t("Category not set")}</Td>
+            <Td>{t(p.brand?.name) || t("Brand not set")}</Td>
             <RowActions crud={crud} item={p}>
               <ActionButton variant="edit" onClick={() => setWithPhotos(p)}>
-                Photos
+                {t("Photos")}
               </ActionButton>
             </RowActions>
           </>
         )}
       </DataTable>
       <CrudDialog crud={crud} noun="Product">
-        <Field crud={crud} name="name" label="Name" placeholder="Product name" required />
-        <Field crud={crud} name="description" label="Description" placeholder="Description" multiline />
-        <Field crud={crud} name="price" label="Price" type="number" step="0.01" placeholder="0.00" required />
-        <Field crud={crud} name="stock" label="Stock (only the store brand sells)" type="number" placeholder="0" required />
-        <Field crud={crud} name="categoryId" label="Category" options={categories} required />
-        <Field crud={crud} name="brandId" label="Brand" options={brands} required />
+        <Field crud={crud} name="name" label={t("Name")} placeholder={t("Product name")} required />
+        <Field crud={crud} name="description" label={t("Description")} placeholder={t("Description")} multiline />
+        <Field crud={crud} name="price" label={t("Price")} type="number" step="0.01" placeholder="0.00" required />
+        <Field crud={crud} name="stock" label={t("Stock (only the store brand sells)")} type="number" placeholder="0" required />
+        <Field crud={crud} name="categoryId" label={t("Category")} options={categories} required />
+        <Field crud={crud} name="brandId" label={t("Brand")} options={brands} required />
         {crud.editing && (
           <CertificatePicker selected={crud.form.certificateIds} onChange={(certificateIds) => crud.change({ certificateIds })} />
         )}

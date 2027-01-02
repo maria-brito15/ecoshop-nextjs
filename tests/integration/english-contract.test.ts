@@ -33,6 +33,8 @@ const SOURCE_EXT = /\.(ts|tsx|astro|mjs|prisma|sql)$/;
 
 /** This file lists the old names on purpose. */
 const SELF = "tests/integration/english-contract.test.ts";
+/** Portuguese on purpose: the translations (ADR-0027) and what reads them. */
+const TRANSLATIONS = new Set(["web/src/i18n/pt.ts", "demo/web/pt.ts", "tests/integration/i18n.test.ts"]);
 
 function walk(dir: string): string[] {
   const out: string[] = [];
@@ -49,7 +51,7 @@ function sourceFiles(): string[] {
   files.push(...SOURCE_FILES.filter((f) => existsSync(f)));
   return files
     .map((f) => f.split(path.sep).join("/"))
-    .filter((f) => SOURCE_EXT.test(f) && f !== SELF);
+    .filter((f) => SOURCE_EXT.test(f) && f !== SELF && !TRANSLATIONS.has(f));
 }
 
 test("REQ-OPS-21: the migrations start with an English `init` and only English names follow", () => {

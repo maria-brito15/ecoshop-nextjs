@@ -4,23 +4,24 @@ import "../styles.css";
 import Header from "../islands/Header";
 import FloatingChat from "../islands/FloatingChat";
 import Footer from "./Footer.astro";
+import { getLang, t } from "../i18n";
 
 interface Props {
   title?: string;
   /** The admin panel fills the screen and has no footer. */
   footer?: boolean;
 }
-const defaultTitle = "EcoShop: know what it’s made of";
+const defaultTitle = t("EcoShop: change the world, start small");
 const { title, footer = true } = Astro.props;
-const fullTitle = title ? `${title} | EcoShop` : defaultTitle;
-const description = "A catalog that starts with the material: what each product is made of, who makes it and which certificates it holds.";
+const fullTitle = title ? `${t(title)} | EcoShop` : defaultTitle;
+const description = t("Pick a habit, see it grow, and shop knowing what each product is made of, who makes it and which certificates it holds.");
 ---
 
-<html lang="en">
+<html lang={getLang() === "pt" ? "pt-BR" : "en"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffc9d2" />
+    <meta name="theme-color" content="#c8ee8f" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

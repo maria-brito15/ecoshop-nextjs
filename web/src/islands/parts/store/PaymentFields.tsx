@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ONLY_TEST_CARDS, TEST_CARDS, findTestCard } from "@/lib/store/test-cards";
 import type { PaymentMethod } from "@/types/store";
 import { formatPrice } from "../../../lib/material";
+import { t } from "../../../i18n";
 
 const METHODS: { value: PaymentMethod; name: string; hint: string }[] = [
   { value: "PIX", name: "Pix", hint: "A QR code to confirm on the next page" },
@@ -37,16 +38,16 @@ export default function PaymentFields({ payment, total }: { payment: ReturnType<
 
   return (
     <div>
-      <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Payment method">
+      <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label={t("Payment method")}>
         {METHODS.map((m) => (
           <label
             key={m.value}
             className={`panel flex cursor-pointer items-start gap-3 p-4 ${method === m.value ? "!border-[var(--color-primary)]" : ""}`}
           >
-            <input type="radio" name="method" value={m.value} checked={method === m.value} onChange={() => setMethod(m.value)} className="mt-1 h-5 w-5 accent-[#c2185b]" />
+            <input type="radio" name="method" value={m.value} checked={method === m.value} onChange={() => setMethod(m.value)} className="mt-1 h-5 w-5 accent-[#15803d]" />
             <span>
-              <strong className="block text-lg leading-tight">{m.name}</strong>
-              <span className="text-[var(--color-text-secondary)]">{m.hint}</span>
+              <strong className="block text-lg leading-tight">{t(m.name)}</strong>
+              <span className="text-[var(--color-text-secondary)]">{t(m.hint)}</span>
             </span>
           </label>
         ))}
@@ -56,7 +57,7 @@ export default function PaymentFields({ payment, total }: { payment: ReturnType<
         <div className="mt-5 grid gap-5">
           <div>
             <p className="mb-2 font-bold" id="test-cards">
-              Pick a test card
+              {t("Pick a test card")}
             </p>
             <div className="flex flex-wrap gap-2" role="group" aria-labelledby="test-cards">
               {TEST_CARDS.map((c) => (
@@ -65,11 +66,11 @@ export default function PaymentFields({ payment, total }: { payment: ReturnType<
                   type="button"
                   aria-pressed={card?.number === c.number}
                   onClick={() => setCardNumber(grouped(c.number))}
-                  className={`min-h-[44px] rounded-[6px] border-2 px-3 font-semibold ${
-                    card?.number === c.number ? "border-[#35102f] bg-[#35102f] text-white dark:border-[#ffc9d2]" : "border-[var(--color-border-hover)]"
+                  className={`min-h-[44px] rounded-[14px] border-2 px-3 font-semibold ${
+                    card?.number === c.number ? "border-[#0f3d26] bg-[#0f3d26] text-white dark:border-[#c8ee8f]" : "border-[var(--color-border-hover)]"
                   }`}
                 >
-                  {c.label}
+                  {t(c.label)}
                 </button>
               ))}
             </div>
@@ -77,7 +78,7 @@ export default function PaymentFields({ payment, total }: { payment: ReturnType<
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="test-card-number" className="mb-1.5 block font-bold">
-                Test card number
+                {t("Test card number")}
               </label>
               <input
                 id="test-card-number"
@@ -91,18 +92,18 @@ export default function PaymentFields({ payment, total }: { payment: ReturnType<
               />
             </div>
             <label className="font-bold">
-              Installments
+              {t("Installments")}
               <select className="field mt-1.5 font-normal" value={installments} onChange={(e) => setInstallments(Number(e.target.value))}>
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <option key={n} value={n}>
-                    {n === 1 ? `1 payment of ${formatPrice(total)}` : `${n} payments of about ${formatPrice(total / n)}`}
+                    {n === 1 ? t("1 payment of {total}", { total: formatPrice(total) }) : t("{n} payments of about {each}", { n, each: formatPrice(total / n) })}
                   </option>
                 ))}
               </select>
             </label>
           </div>
           <p id="test-card-help" className={card ? "text-[var(--color-text-secondary)]" : "font-bold text-[var(--color-error)]"}>
-            {card ? "No name, date or security code: a test card does not need them." : ONLY_TEST_CARDS}
+            {card ? t("No name, date or security code: a test card does not need them.") : t(ONLY_TEST_CARDS)}
           </p>
         </div>
       )}

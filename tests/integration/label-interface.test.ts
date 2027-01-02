@@ -65,10 +65,10 @@ test("REQ-CONT-09: no emoji in the interface", () => {
   }
 });
 
-test("REQ-CONT-09: no Portuguese left in the interface", () => {
+test("REQ-CONT-09: no Portuguese outside the translations", () => {
   const words =
     /encontrado|Anterior\b|Novidades|Empresa\b|Conhecimento|Centro Educativo|Fundamentos|Consumidores|Decompositores|Pilares\b|Conceito|O Problema|Compra\b|Segura\b|Evitado|Membro desde|Vistos|Fazer login|Explorador|Continue explorando|Digitando|acerto|Incorreto|Correto!|Ver result|Papel\b|Vidro\b|Terrestre|Explore a\b|EcoScan IA/;
-  for (const { file, text } of sources) {
+  for (const { file, text } of sources.filter((s) => s.file !== "i18n/pt.ts")) {
     const line = text.split("\n").find((l) => words.test(l));
     assert.equal(line, undefined, file);
   }

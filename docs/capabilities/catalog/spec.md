@@ -31,6 +31,7 @@ Visitor · CUSTOMER · BRAND · ADMIN (all can read).
 | REQ-CAT-10 | The system shall build the listing cache key from the validated filters, in a fixed order and only with the known parameters (the `name` search ignores case and trims the ends and has at most 100 characters; more than that → 400). | The order of the parameters and unknown parameters do not change the key; a 101-character `name` → 400 |
 | REQ-CAT-11 | The product list and detail pages shall offer the brand filter, price sort, photo gallery, and linked certificates of the catalog API. | The list sorts by price, lowest first; a product opens from the list with no page error |
 | REQ-CAT-12 | When a product's name or description names a material, its tag and its page shall lead with that material; otherwise they shall say that the material is not listed. | "made from pineapple peel" → "Pineapple peel"; "Zero plastic" does not produce plastic |
+| REQ-CAT-13 | When the search comes from a page in Portuguese, the system shall also find the products whose translated name or material matches. | "xampu" finds "Rosemary Solid Shampoo" |
 
 ## Edge cases
 

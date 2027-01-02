@@ -1,5 +1,7 @@
 // lib/ai/prompts/sustainability.ts
 
+import { ANSWER_LANGUAGES, type AnswerLanguage } from "@/lib/ai/language";
+
 /**
  * SUSTAINABILITY PROMPT
  *
@@ -30,7 +32,7 @@
  * const response = await generateText(prompt);
  * const analysis = parseAnalysis(response);
  */
-export function buildSustainabilityPrompt(material: string): string {
+export function buildSustainabilityPrompt(material: string, language: AnswerLanguage = "en"): string {
   return `
 You are a renowned expert in environmental sustainability and ecology, with deep knowledge of waste management and the circular economy. Analyze the following recyclable material in detail: ${material}
 
@@ -45,6 +47,7 @@ Provide a COMPLETE analysis in JSON format with the following fields:
 
 RULES:
 - Answer ONLY with a valid JSON object, without markdown and without extra text.
+- Keep the field names as they are and write the values in ${ANSWER_LANGUAGES[language]}.
 - Use \\n for line breaks inside the strings.
 - Focus on the Brazilian context.
 
